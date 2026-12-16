@@ -1,0 +1,383 @@
+// 单一数据源：所有面板通过本模块读写状态。
+//
+// 状态分两层保存：
+// - 本机镜像：localStorage 里的纯状态 JSON，格式与旧版完全一致。它是同步读写的，
+//   所以新标签页首屏立刻有数据，不会先闪一下默认内容。
+// - 账号存储：chrome.storage.sync，跟随 Chrome 登录的 Google 账号，换设备后数据跟过来。
+//   接口是异步的，所以写入先落镜像、防抖后再上传；读取靠启动时对账和 onChanged 监听。
+//   没登录或没开同步时，Chrome 把它当普通本机存储用，功能不受影响。
+//
+// 冲突策略：按写入时间戳后写覆盖，整份替换。两台设备同时改，只保留较晚的那一份。
+// 对组件的契约不变：读取同步返回，写入同步生效，调用方不需要关心账号存储。
+import { useSyncExternalStore } from "react";
+import { dateKey } from "./dates";
+import { decodeSync, encodeSync, isSyncKey, SYNC_CHUNK_PREFIX, SYNC_META_KEY, SYNC_TOTAL_BYTES } from "./sync-codec";
+import type { AppState, QuickLink, Settings, TodoItem } from "./types";
+import { isWallpaperPhoto, isWallpaperSourceId } from "./wallpaper-sources";
+
+const KEY = "todaydesk.state.v1";
+/** 镜像对应的写入时间戳（毫秒）。旧版本没有这个键，读到 0 就按旧数据处理 */
+const STAMP_KEY = "todaydesk.state.v1.u";
+
+export function createId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+const DEFAULT_LINKS: QuickLink[] = [
+  { id: "l-gmail", title: "邮箱", url: "https://mail.google.com" },
+  { id: "l-gh", title: "GitHub", url: "https://github.com" },
+  { id: "l-yt", title: "YouTube", url: "https://www.youtube.com" },
+  { id: "l-zhihu", title: "知乎", url: "https://www.zhihu.com" },
+  { id: "l-bili", title: "哔哩哔哩", url: "https://www.bilibili.com" },
+  { id: "l-x", title: "X", url: "https://x.com" },
+  { id: "l-figma", title: "Figma", url: "https://www.figma.com" },
+  { id: "l-cal", title: "日历", url: "https://calendar.google.com" },
+];
+
+export const DEFAULT_SETTINGS: Settings = {
+  displayName: "",
+  theme: "auto",
+  wallpaper: "dawn",
+  wallpaperSource: "builtin",
+  showLinks: true,
+  showTodos: true,
+  showCalendar: true,
+  showWeekReview: true,
+  showTimer: true,
+  focusMinutes: 25,
+  breakMinutes: 5,
+};
+
+export const DEFAULT_STATE: AppState = {
+  links: DEFAULT_LINKS,
+  todos: [],
+  settings: DEFAULT_SETTINGS,
+  focusLog: {},
+  dayNotes: {},
+  wallpaperPhoto: null,
+};
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+/** 只接受网页地址。导入的备份、旧数据里可能混着 javascript: 这类协议，不能让它们进到快捷入口里 */
+const WEB_URL = /^https?:\/\//i;
+
+/** 兼容旧版本数据：逐字段兜底，缺什么补什么，不整体覆盖 */
+function normalize(raw: unknown): AppState {
+  if (!raw || typeof raw !== "object") return clone(DEFAULT_STATE);
+  const o = raw as Partial<AppState>;
+  const links = Array.isArray(o.links)
+    ? o.links.filter(
+        (l): l is QuickLink => !!l && typeof l.url === "string" && WEB_URL.test(l.url) && typeof l.title === "string",
+      )
+    : clone(DEFAULT_LINKS);
+  // 旧版本待办没有 day 字段：按创建时间回填归属日期，保证历史数据仍可编辑
+  const todos = Array.isArray(o.todos)
+    ? o.todos
+        .filter((t): t is TodoItem => !!t && typeof t.text === "string")
+        .map((t) => ({
+          ...t,
+          day: typeof t.day === "string" && t.day ? t.day : dateKey(new Date(t.createdAt ?? Date.now())),
+        }))
+    : [];
+  // 搜索框删除后 settings 里不再有引擎字段。这里显式剔除，否则展开旧数据时会把它们原样带回来，
+  // 下次写入又照抄进存储；字符串数组里的 search 同样不再需要
+  const { engines: _engines, activeEngine: _activeEngine, ...keptSettings } = (o.settings ?? {}) as Partial<Settings> &
+    Record<string, unknown>;
+  const settings: Settings = { ...DEFAULT_SETTINGS, ...keptSettings };
+  // 导入备份 / 旧版本可能写着未知的源；不认识的源一律退回内置壁纸。custom 是本机自定义背景，也要保住
+  if (settings.wallpaperSource !== "custom" && !isWallpaperSourceId(settings.wallpaperSource)) {
+    settings.wallpaperSource = "builtin";
+  }
+  const wallpaperPhoto = isWallpaperPhoto(o.wallpaperPhoto) ? o.wallpaperPhoto : null;
+  const focusLog = o.focusLog && typeof o.focusLog === "object" ? (o.focusLog as Record<string, number>) : {};
+  const dayNotes = o.dayNotes && typeof o.dayNotes === "object" ? (o.dayNotes as Record<string, string>) : {};
+  return { links, todos, settings, focusLog, dayNotes, wallpaperPhoto };
+}
+
+type Mirror = { state: AppState; stamp: number };
+
+function readMirror(): Mirror | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    return { state: normalize(JSON.parse(raw)), stamp: Number(localStorage.getItem(STAMP_KEY)) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+function writeMirror(): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(cache));
+    localStorage.setItem(STAMP_KEY, String(stamp));
+  } catch {
+    // 配额异常时保持内存态可用，不让页面崩溃
+  }
+}
+
+/** 扩展页面里才有 chrome.storage.sync；主站预览（localhost）没有，只用本机镜像 */
+const remote = typeof chrome !== "undefined" ? (chrome.storage?.sync ?? null) : null;
+
+const initialMirror = readMirror();
+let cache: AppState = initialMirror ? initialMirror.state : clone(DEFAULT_STATE);
+/** cache 对应的写入时间戳（毫秒）；0 表示来自旧版本数据，写入时间未知 */
+let stamp = initialMirror ? initialMirror.stamp : 0;
+const listeners = new Set<(snapshot: AppState) => void>();
+
+function emit(): void {
+  for (const listener of listeners) listener(cache);
+}
+
+// ---------- 账号同步 ----------
+
+const UPLOAD_DELAY_MS = 1500;
+let timer: ReturnType<typeof setTimeout> | undefined;
+/** 有改动还没上传 */
+let pending = false;
+let uploading = false;
+let retryDelayMs = 1000;
+/** 每次本机状态变化加一。用来发现「上传还在路上时状态又变了」 */
+let revision = 0;
+/** 账号存储里现有的分片键，状态变小后用来清理多出来的旧分片 */
+let chunkKeys = new Set<string>();
+
+export type SyncIssue = "quota" | "retry" | null;
+let issue: SyncIssue = null;
+const issueListeners = new Set<(issue: SyncIssue) => void>();
+
+function setIssue(next: SyncIssue): void {
+  if (next === issue) return;
+  issue = next;
+  for (const listener of issueListeners) listener(issue);
+}
+
+function scheduleUpload(delay = UPLOAD_DELAY_MS): void {
+  pending = true;
+  if (timer !== undefined || uploading) return;
+  timer = setTimeout(() => {
+    timer = undefined;
+    void upload();
+  }, delay);
+}
+
+/** 放弃还没上传的改动：本机即将被更新的数据覆盖，旧内容不该再传上去 */
+function cancelUpload(): void {
+  if (timer !== undefined) clearTimeout(timer);
+  timer = undefined;
+  pending = false;
+}
+
+function uploadNow(): void {
+  if (!pending || uploading) return;
+  cancelUpload();
+  pending = true;
+  void upload();
+}
+
+async function upload(): Promise<void> {
+  if (!remote || !pending || uploading) return;
+  pending = false;
+  uploading = true;
+  const version = revision;
+  try {
+    const { meta, items, bytes } = encodeSync({ u: stamp, state: cache });
+    // 超限要等用户精简数据，下一次写入会重新调度
+    if (bytes > SYNC_TOTAL_BYTES) {
+      setIssue("quota");
+      return;
+    }
+    await remote.set({ ...items, [SYNC_META_KEY]: meta });
+    // 状态变小后分片数会减少。旧分片不会再被读取，但会一直占着配额，顺手清掉
+    const stale = [...chunkKeys].filter((key) => !(key in items));
+    if (stale.length) await remote.remove(stale);
+    chunkKeys = new Set(Object.keys(items));
+    setIssue(null);
+    retryDelayMs = 1000;
+  } catch (error) {
+    // 只有容量类错误才需要等用户处理；其余（限流、断网）都是暂时的，会自行恢复
+    const overQuota = /QUOTA_BYTES|MAX_ITEMS/.test(String(error));
+    setIssue(overQuota ? "quota" : "retry");
+    if (!overQuota) {
+      // 临时失败按指数退避重试
+      scheduleUpload(retryDelayMs);
+      retryDelayMs = Math.min(retryDelayMs * 2, 300_000);
+    }
+  } finally {
+    uploading = false;
+    if (revision !== version) {
+      // 上传期间状态又变了（本机继续编辑，或采用了更新的账号数据）：刚传出去的已经过期，
+      // 不补传的话它会盖住更新的那份。立即用当前状态再传一次
+      cancelUpload();
+      scheduleUpload(0);
+    } else if (pending && timer === undefined) {
+      // 上传期间又有改动，当时排不上队，这里补一次调度
+      scheduleUpload();
+    }
+  }
+}
+
+/** 用一份更新的状态覆盖本机。来源是账号存储或同设备的其他标签页，总之比当前这份新 */
+function adopt(next: AppState, nextStamp: number): void {
+  cancelUpload();
+  revision += 1;
+  stamp = nextStamp;
+  cache = next;
+  writeMirror();
+  setIssue(null);
+  retryDelayMs = 1000;
+  emit();
+}
+
+/** 启动对账：决定本机和账号谁覆盖谁 */
+async function hydrate(): Promise<void> {
+  if (!remote) return;
+  try {
+    const items = await remote.get(null);
+    chunkKeys = new Set(Object.keys(items).filter((key) => key.startsWith(SYNC_CHUNK_PREFIX)));
+    const data = decodeSync(items);
+    // 账号里的数据更新，以账号为准
+    if (data && data.u > stamp) {
+      adopt(normalize(data.state), data.u);
+      return;
+    }
+    // 元数据在、分片却凑不齐：账号数据还在陆续到达。这时不能当成账号是空的去上传，
+    // 否则会把本机数据盖到一份更新的账号数据上。等 onChanged 通知再读
+    if (!data && SYNC_META_KEY in items) return;
+    // 走到这里：要么账号还是空的（把本机数据传上去，完成绑定），要么本机有还没传上去的改动
+    if (!initialMirror) return;
+    if (!stamp) {
+      // 旧版本的数据没有写入时间。按现在计，否则别的设备会认为它比谁都旧
+      stamp = Date.now();
+      writeMirror();
+    }
+    if (encodeSync({ u: stamp, state: cache }).bytes > SYNC_TOTAL_BYTES) setIssue("quota");
+    else scheduleUpload();
+  } catch {
+    // 账号存储读不到就先用本机数据，下一次写入时会再试
+  }
+}
+void hydrate();
+
+/** 账号存储变化后读取。自己上传后的回声时间戳相同，不会被采用 */
+async function pull(): Promise<void> {
+  // 本机数据超限时这台设备暂时独立：它的数据传不上去，也不该被账号里的数据覆盖
+  if (!remote || issue === "quota") return;
+  try {
+    const data = decodeSync(await remote.get(null));
+    if (data && data.u > stamp) adopt(normalize(data.state), data.u);
+  } catch {
+    // 读不到就等下一次变更事件
+  }
+}
+
+if (remote) {
+  // sync 区域自己的事件，其他存储区域的变化不会进来
+  remote.onChanged.addListener((changes) => {
+    if (Object.keys(changes).some(isSyncKey)) void pull();
+  });
+}
+
+// 同设备其他标签页写入镜像时同步：镜像里永远是最新值，直接采用
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== KEY) return;
+    const next = readMirror();
+    if (next) {
+      adopt(next.state, next.stamp);
+      return;
+    }
+    // 镜像被整个清掉（比如清除浏览数据）：先回到默认值，再试着从账号存储找回。
+    // 时间戳记为 0，这样只要账号里还有数据就会被采用，而不会反过来用空状态盖掉它
+    cancelUpload();
+    revision += 1;
+    stamp = 0;
+    cache = clone(DEFAULT_STATE);
+    emit();
+    void pull();
+  });
+  // 关标签页前把还没上传的改动发出去。发不出去也没关系，下次打开时对账会补上
+  window.addEventListener("pagehide", uploadNow);
+}
+
+export function getSnapshot(): AppState {
+  return cache;
+}
+
+export function subscribe(listener: (snapshot: AppState) => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** 所有写入的统一出口：同步更新内存态与镜像，再择机上传到账号存储 */
+function commit(next: AppState): void {
+  revision += 1;
+  cache = next;
+  stamp = Date.now();
+  writeMirror();
+  emit();
+  if (remote) scheduleUpload();
+}
+
+export function setState(patch: Partial<AppState> | ((prev: AppState) => Partial<AppState>)): void {
+  const delta = typeof patch === "function" ? patch(cache) : patch;
+  commit({ ...cache, ...delta });
+}
+
+export function patchSettings(delta: Partial<Settings>): void {
+  setState((prev) => ({ settings: { ...prev.settings, ...delta } }));
+}
+
+export function resetState(): void {
+  commit(clone(DEFAULT_STATE));
+}
+
+export function exportState(): string {
+  return JSON.stringify(cache, null, 2);
+}
+
+/** 至少要带着朝夕状态的某一块（链接、待办或设置），否则不是本扩展的备份 */
+function looksLikeBackup(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const o = value as Record<string, unknown>;
+  return Array.isArray(o.links) || Array.isArray(o.todos) || (!!o.settings && typeof o.settings === "object");
+}
+
+export function importState(text: string): { ok: boolean; error?: string } {
+  try {
+    const parsed = JSON.parse(text) as unknown;
+    // 以前任何 JSON 对象都能"导入成功"，结果是把全部数据换成默认值
+    if (!looksLikeBackup(parsed)) return { ok: false, error: "内容不是朝夕的备份文件" };
+    commit(normalize(parsed));
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "解析失败" };
+  }
+}
+
+/** 是否处于扩展环境（账号存储可用）。主站预览里为 false，此时只有本机镜像 */
+export const SYNC_ACTIVE = remote !== null;
+
+/** 账号同步的问题：quota 表示数据超过上限、只保存在本机；retry 表示正在自动重试 */
+export function getSyncIssue(): SyncIssue {
+  return issue;
+}
+
+function subscribeIssue(listener: (issue: SyncIssue) => void): () => void {
+  issueListeners.add(listener);
+  return () => issueListeners.delete(listener);
+}
+
+export function useSyncIssue(): SyncIssue {
+  return useSyncExternalStore(subscribeIssue, getSyncIssue, getSyncIssue);
+}
+
+/** 组件侧统一入口：返回最新状态，任何写入都会触发重渲染 */
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}

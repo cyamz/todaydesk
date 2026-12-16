@@ -1,0 +1,52 @@
+/** 跨组件共享的数据契约：所有面板都通过 lib/storage 读写这一份状态。 */
+import type { WallpaperPhoto, WallpaperSourceId } from "./wallpaper-sources";
+
+export type QuickLink = {
+  id: string;
+  /** 显示名称，用于卡片文字与「直达」匹配 */
+  title: string;
+  /** 完整地址，必须带协议头 */
+  url: string;
+};
+
+export type TodoItem = {
+  id: string;
+  text: string;
+  done: boolean;
+  /** 归属日期 YYYY-MM-DD：可在日历里编辑任意历史/未来日期 */
+  day: string;
+  /** 创建时间戳，用于稳定排序 */
+  createdAt: number;
+  /** 完成时间戳，未完成为 null */
+  doneAt: number | null;
+};
+
+export type ThemePref = "auto" | "light" | "dark";
+
+export type Settings = {
+  displayName: string;
+  theme: ThemePref;
+  /** 壁纸预设 id，见 lib/wallpapers */
+  wallpaper: string;
+  /** "builtin" = 内置渐变壁纸；"custom" = 本机上传的图片或视频；其他 = 订阅中的在线壁纸源（见 lib/wallpaper-sources） */
+  wallpaperSource: "builtin" | "custom" | WallpaperSourceId;
+  showLinks: boolean;
+  showTodos: boolean;
+  showCalendar: boolean;
+  showWeekReview: boolean;
+  showTimer: boolean;
+  focusMinutes: number;
+  breakMinutes: number;
+};
+
+export type AppState = {
+  links: QuickLink[];
+  todos: TodoItem[];
+  settings: Settings;
+  /** 日期键 YYYY-MM-DD → 当天完成的专注段数 */
+  focusLog: Record<string, number>;
+  /** 日期键 YYYY-MM-DD → 当天一句话备注（可在日历里编辑任意日期） */
+  dayNotes: Record<string, string>;
+  /** 当前订阅的在线壁纸照片；内置或自定义背景时为 null */
+  wallpaperPhoto: WallpaperPhoto | null;
+};

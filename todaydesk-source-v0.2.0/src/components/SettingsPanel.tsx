@@ -1,0 +1,563 @@
+// 设置抽屉：自研遮罩 + 右侧面板，不依赖 shadcn Dialog（避免 portal 层级与额外交互栈）。
+// open=false 时整棵子树卸载，遮罩不会残留拦截页面点击。
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { Check, Download, FileUp, ImagePlus, RefreshCw, RotateCcw, Trash2, X } from "lucide-react";
+import {
+  exportState,
+  importState,
+  patchSettings,
+  resetState,
+  setState,
+  SYNC_ACTIVE,
+  useAppState,
+  useSyncIssue,
+} from "@/lib/storage";
+import type { ThemePref } from "@/lib/types";
+import { WALLPAPERS } from "@/lib/wallpapers";
+import { WALLPAPER_SOURCES, getWallpaperSource, type WallpaperSource } from "@/lib/wallpaper-sources";
+import { loadWallpaperPhoto, setBuiltinWallpaper, subscribeWallpaperSource, useWallpaperLoadState } from "@/lib/wallpaper-subscription";
+import {
+  CUSTOM_WALLPAPER_ACCEPT,
+  activateCustomWallpaper,
+  ensureCustomWallpaperLoaded,
+  formatCustomWallpaperSize,
+  removeCustomWallpaper,
+  uploadCustomWallpaper,
+  useCustomWallpaper,
+} from "@/lib/custom-wallpaper";
+
+type Props = {
+  open: boolean;
+  onClose: () => void;
+};
+
+const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
+  { value: "auto", label: "跟随系统" },
+  { value: "light", label: "浅色" },
+  { value: "dark", label: "深色" },
+];
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3 border-b border-border/50 px-6 py-5 last:border-b-0">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+        {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function SwitchRow({ label, desc, checked, onChange }: { label: string; desc: string; checked: boolean; onChange: (next: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex w-full items-center justify-between gap-4 rounded-xl px-1 py-2 text-left transition-colors hover:bg-muted/50"
+    >
+      <span className="flex flex-col gap-0.5">
+        <span className="text-sm text-foreground">{label}</span>
+        <span className="text-xs text-muted-foreground">{desc}</span>
+      </span>
+      <span
+        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${checked ? "bg-primary" : "bg-muted-foreground/30"}`}
+      >
+        <span
+          className={`absolute top-0.5 size-4 rounded-full bg-background shadow transition-all ${checked ? "left-[18px]" : "left-0.5"}`}
+        />
+      </span>
+    </button>
+  );
+}
+
+function WallpaperSourcePicker() {
+  const { settings, wallpaperPhoto } = useAppState();
+  const load = useWallpaperLoadState();
+  const activeSource = settings.wallpaperSource === "builtin" || settings.wallpaperSource === "custom" ? null : settings.wallpaperSource;
+
+  const choose = (source: WallpaperSource) => {
+    if (settings.wallpaperSource === source.id) {
+      void loadWallpaperPhoto(source.id, { fresh: true });
+    } else {
+      void subscribeWallpaperSource(source.id);
+    }
+  };
+
+  return (
+    <Section
+      title="在线壁纸 · 订阅"
+      hint="公开 API 的每日 / 随机壁纸，全部无需 API Key；选择即订阅，只在需要时联网。"
+    >
+      <div className="grid grid-cols-2 gap-2.5">
+        {WALLPAPER_SOURCES.map((source) => {
+          const active = settings.wallpaperSource === source.id;
+          return (
+            <button
+              key={source.id}
+              type="button"
+              onClick={() => choose(source)}
+              aria-pressed={active}
+              title={source.blurb}
+              className={`relative flex h-[76px] flex-col justify-end overflow-hidden rounded-xl border p-2 text-left text-white transition-transform hover:scale-[1.02] ${
+                active ? "border-transparent ring-2 ring-primary ring-offset-2 ring-offset-card" : "border-border/70"
+              }`}
+              style={{ background: source.swatch }}
+            >
+              <span className="absolute right-1.5 top-1.5 rounded-full bg-black/35 px-1.5 py-0.5 text-[10px]">
+                {source.kind === "daily" ? "每日" : "随机"}
+              </span>
+              {active ? (
+                <span className="absolute left-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-black/35">
+                  <Check className="size-2.5 text-white" strokeWidth={3} />
+                </span>
+              ) : null}
+              <span className="text-xs font-semibold">{source.name}</span>
+              <span className="truncate text-[10px] text-white/75">{source.license}</span>
+            </button>
+          );
+        })}
+      </div>
+      {load.error ? (
+        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-500">
+          {load.error}
+        </p>
+      ) : null}
+      {load.loading && load.source !== activeSource ? (
+        <p className="text-[11px] text-muted-foreground">
+          正在请求「{getWallpaperSource(load.source ?? undefined)?.name ?? "在线壁纸"}」的访问许可…
+        </p>
+      ) : null}
+      {activeSource ? (
+        <div className="td-inset flex flex-col gap-2 rounded-xl px-3 py-2.5">
+          {load.source === activeSource && load.loading ? (
+            <span className="text-xs text-muted-foreground">正在获取壁纸…</span>
+          ) : null}
+          {wallpaperPhoto?.source === activeSource ? (
+            <>
+              <div className="flex items-start justify-between gap-2">
+                <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground" title={wallpaperPhoto.title}>
+                  {wallpaperPhoto.title}
+                </span>
+                <span className="shrink-0 text-[10px] text-muted-foreground">{wallpaperPhoto.day}</span>
+              </div>
+              <span className="text-[11px] leading-relaxed text-muted-foreground">{wallpaperPhoto.credit}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <a
+                  href={wallpaperPhoto.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                >
+                  查看来源
+                </a>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void loadWallpaperPhoto(activeSource, { fresh: true })}
+                    disabled={load.loading}
+                    className="td-btn td-inset px-2.5 py-1 text-[11px] text-foreground disabled:opacity-50"
+                  >
+                    <RefreshCw className="size-3" />
+                    换一张
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBuiltinWallpaper(settings.wallpaper)}
+                    className="td-btn px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+                  >
+                    取消订阅
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        必应每日与 Wallhaven 首次使用时会请求 Chrome 授权访问对应站点（只用来拉取壁纸，可随时在扩展详情里收回）。点任一内置壁纸或自定义背景即可取消在线订阅。
+      </p>
+    </Section>
+  );
+}
+
+
+function CustomWallpaperPicker() {
+  const { settings } = useAppState();
+  const custom = useCustomWallpaper();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const busy = custom.status === "saving";
+  const active = settings.wallpaperSource === "custom";
+  const meta = custom.meta;
+
+  useEffect(() => {
+    void ensureCustomWallpaperLoaded();
+  }, []);
+
+  const pick = () => fileRef.current?.click();
+
+  return (
+    <Section
+      title="自定义背景"
+      hint="上传一张图片或一段视频当背景；文件只保存在这台设备的浏览器里，不上传、不跟随账号同步。"
+    >
+      <input
+        ref={fileRef}
+        type="file"
+        accept={CUSTOM_WALLPAPER_ACCEPT}
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void uploadCustomWallpaper(file);
+        }}
+      />
+      {meta ? (
+        <div className="td-inset flex flex-col gap-2.5 rounded-xl p-2.5">
+          <div className="relative h-24 overflow-hidden rounded-lg bg-muted">
+            {meta.kind === "image" ? (
+              <img src={custom.url ?? undefined} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <video
+                src={custom.url ?? undefined}
+                className="h-full w-full object-cover"
+                muted
+                loop
+                autoPlay
+                playsInline
+              />
+            )}
+          </div>
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground" title={meta.name}>
+              {meta.name}
+            </span>
+            <span className="shrink-0 text-[10px] text-muted-foreground">
+              {meta.kind === "video" ? "视频" : "图片"} · {formatCustomWallpaperSize(meta.size)}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {active ? (
+              <span className="td-inset rounded-full px-2.5 py-1 text-[11px] text-foreground">正在使用</span>
+            ) : (
+              <button
+                type="button"
+                onClick={activateCustomWallpaper}
+                disabled={busy}
+                className="td-btn td-inset px-2.5 py-1 text-[11px] text-foreground disabled:opacity-50"
+              >
+                设为背景
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={pick}
+              disabled={busy}
+              className="td-btn td-inset px-2.5 py-1 text-[11px] text-foreground disabled:opacity-50"
+            >
+              {busy ? "正在保存…" : "换一个"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void removeCustomWallpaper()}
+              disabled={busy}
+              className="td-btn gap-1 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-50"
+            >
+              <Trash2 className="size-3" />
+              移除
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={pick}
+          disabled={busy || custom.status === "loading"}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/70 px-3 py-4 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:opacity-50"
+        >
+          <ImagePlus className="size-4" />
+          {busy ? "正在保存…" : custom.status === "loading" ? "正在读取…" : "选择图片或视频"}
+        </button>
+      )}
+      {custom.error ? (
+        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-500">
+          {custom.error}
+        </p>
+      ) : null}
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        支持 JPG / PNG / WebP / GIF / AVIF 图片和 MP4 / WebM 视频，最大 512 MB。背景视频会铺满并循环播放；系统要求减少动态效果时只显示静态渐变。
+      </p>
+    </Section>
+  );
+}
+
+export function SettingsPanel({ open, onClose }: Props) {
+  const { settings } = useAppState();
+  const syncIssue = useSyncIssue();
+  const [importError, setImportError] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      // 输入法组字时按 Esc 是在取消候选，不关面板
+      if (event.key !== "Escape" || event.isComposing) return;
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  // 打开时把键盘焦点移进面板，关闭后还回原来的位置（通常是右上角的设置按钮）
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
+    return () => {
+      if (previous?.isConnected) previous.focus();
+    };
+  }, [open]);
+
+  // 关闭后清理一次性状态，下次打开是干净表单
+  useEffect(() => {
+    if (open) return;
+    setConfirmReset(false);
+    setImportError("");
+  }, [open]);
+
+  if (!open) return null;
+
+  function handleExport() {
+    const blob = new Blob([exportState()], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "todaydesk-data.json";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleImportFile(file: File) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = importState(String(reader.result ?? ""));
+      setImportError(result.ok ? "" : `导入失败：${result.error ?? "未知错误"}`);
+    };
+    reader.onerror = () => setImportError("导入失败：无法读取文件");
+    reader.readAsText(file);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50">
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="设置"
+        className="td-panel td-scroll absolute inset-y-3 right-3 flex w-full max-w-md flex-col overflow-y-auto rounded-3xl sm:inset-y-5 sm:right-5"
+      >
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border/60 bg-inherit px-6 py-4 backdrop-blur">
+          <h2 className="text-base font-semibold tracking-tight">设置</h2>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="关闭设置"
+            className="td-btn size-8 text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
+        </header>
+
+        <Section title="称呼" hint="用于新标签页的问候语">
+          <div className="td-inset flex items-center rounded-xl px-3 py-2">
+            <input
+              className="td-input text-sm"
+              value={settings.displayName}
+              maxLength={12}
+              placeholder="例如：思远"
+              onChange={(event) => patchSettings({ displayName: event.target.value })}
+            />
+          </div>
+        </Section>
+
+        <Section title="主题" hint="选择「跟随系统」时随系统外观自动切换">
+          <div className="td-inset flex gap-1 rounded-xl p-1">
+            {THEME_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => patchSettings({ theme: option.value })}
+                className={`flex-1 rounded-lg px-2 py-1.5 text-xs transition-colors ${
+                  settings.theme === option.value
+                    ? "bg-background font-medium text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="壁纸" hint="5 套内置渐变壁纸，完全离线；点一下回到内置壁纸">
+          <div className="grid grid-cols-3 gap-2.5">
+            {WALLPAPERS.map((preset) => {
+              const active = settings.wallpaperSource === "builtin" && settings.wallpaper === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setBuiltinWallpaper(preset.id)}
+                  aria-pressed={active}
+                  title={preset.name}
+                  className={`relative aspect-square overflow-hidden rounded-xl border transition-transform hover:scale-[1.04] ${
+                    active ? "border-transparent ring-2 ring-primary ring-offset-2 ring-offset-card" : "border-border/70"
+                  }`}
+                  style={{ background: preset.swatch }}
+                >
+                  {active ? (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/20">
+                      <Check className="size-4 text-white" strokeWidth={3} />
+                    </span>
+                  ) : null}
+                  <span className="absolute inset-x-0 bottom-0 bg-black/25 py-0.5 text-center text-[10px] text-white">
+                    {preset.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </Section>
+
+        <CustomWallpaperPicker />
+
+        <WallpaperSourcePicker />
+
+        <Section title="面板显示" hint="关掉不需要的主区，界面会更聚焦">
+          <div className="flex flex-col divide-y divide-border/40">
+            <SwitchRow
+              label="快捷入口"
+              desc="可拖拽排序的磁贴网格"
+              checked={settings.showLinks}
+              onChange={(next) => patchSettings({ showLinks: next })}
+            />
+            <SwitchRow
+              label="今日待办"
+              desc="只列归属于今天的待办，其他日期在日历里编辑"
+              checked={settings.showTodos}
+              onChange={(next) => patchSettings({ showTodos: next })}
+            />
+            <SwitchRow
+              label="日历"
+              desc="农历、法定节假日与调休，可按任意日期编辑"
+              checked={settings.showCalendar}
+              onChange={(next) => patchSettings({ showCalendar: next })}
+            />
+            <SwitchRow
+              label="每周总结"
+              desc="按周回看完成率、专注段数与每日备注"
+              checked={settings.showWeekReview}
+              onChange={(next) => patchSettings({ showWeekReview: next })}
+            />
+            <SwitchRow
+              label="专注计时"
+              desc="番茄钟与当日专注段统计"
+              checked={settings.showTimer}
+              onChange={(next) => patchSettings({ showTimer: next })}
+            />
+          </div>
+        </Section>
+
+        <Section
+          title="数据"
+          hint={
+            SYNC_ACTIVE
+              ? "数据保存在本机；在 Chrome 登录 Google 账号并开启同步后，会随账号在各设备间保持一致"
+              : "所有内容仅保存在本机浏览器，卸载扩展即随之清除"
+          }
+        >
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={handleExport} className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs">
+              <Download className="size-3.5" />
+              导出备份
+            </button>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs"
+            >
+              <FileUp className="size-3.5" />
+              导入备份
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs text-destructive"
+            >
+              <RotateCcw className="size-3.5" />
+              恢复默认
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) handleImportFile(file);
+                event.target.value = "";
+              }}
+            />
+          </div>
+          {importError ? <span className="text-xs text-red-500">{importError}</span> : null}
+          {syncIssue === "quota" ? (
+            <span className="text-xs text-amber-700 dark:text-amber-400">
+              数据量已超过账号同步上限（约 100 KB），目前只保存在本机；清理已完成的待办后会自动恢复同步
+            </span>
+          ) : null}
+          {syncIssue === "retry" ? (
+            <span className="text-xs text-muted-foreground">账号同步暂时失败，正在自动重试</span>
+          ) : null}
+          {confirmReset ? (
+            <div className="td-inset flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-2.5">
+              <span className="text-xs text-foreground">确认重置？此操作不可撤销</span>
+              <span className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="td-btn px-3 py-1 text-xs text-muted-foreground"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetState();
+                    void removeCustomWallpaper();
+                    setState({ links: [], todos: [], focusLog: {} });
+                    setConfirmReset(false);
+                  }}
+                  className="rounded-full bg-destructive px-3 py-1 text-xs font-medium text-destructive-foreground transition-opacity hover:opacity-90"
+                >
+                  确认重置
+                </button>
+              </span>
+            </div>
+          ) : null}
+        </Section>
+      </aside>
+    </div>
+  );
+}

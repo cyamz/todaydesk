@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="128" viewBox="0 0 260 128" role="img" aria-label="朝夕 ZHAOXI">
+  <title>朝夕 · 横向组合标识</title>
+  <g transform="translate(8 16) scale(0.75)">
+    <path d="M36 74 A28 28 0 0 1 92 74 Z" fill="#d97757"/>
+    <rect x="24" y="74" width="80" height="12" rx="6" fill="#faf9f5"/>
+  </g>
+  <text x="126" y="70" font-size="46" letter-spacing="8" fill="#faf9f5" style="font-family:'PingFang SC','Microsoft YaHei','Hiragino Sans GB','Noto Sans SC',sans-serif">朝夕</text>
+  <text x="128" y="96" font-size="15" letter-spacing="6" fill="#6a9bcc" style="font-family:Poppins,Arial,Helvetica,sans-serif">ZHAOXI</text>
+</svg>

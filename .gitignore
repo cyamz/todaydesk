@@ -1,0 +1,24 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-extension/
+
+# 本机工具状态
+.codegraph/
+.video_agent/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 环境变量与密钥
+.env
+.env.local
+*.pem
+*.key
+# 本地代理的临时状态与调试截图
+.todo/
+.websearch/
+.verify-*.png
