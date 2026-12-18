@@ -99,7 +99,12 @@ export function QuoteOfDay({ className = "" }: { className?: string }) {
               </p>
               {hoverTranslation ? (
                 <span id="quote-translation-tip" role="tooltip" className="td-quote-translation">
-                  <span className="td-quote-translation-label">中文译文</span>
+                  <span className="td-quote-translation-label">
+                    中文译文
+                    {activeQuote.author ? (
+                      <span className="td-quote-translation-author">作者：{activeQuote.author}</span>
+                    ) : null}
+                  </span>
                   <span className="td-quote-translation-text">{hoverTranslation}</span>
                 </span>
               ) : null}
