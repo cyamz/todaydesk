@@ -15,8 +15,17 @@ import {
 } from "@/lib/storage";
 import type { ThemePref } from "@/lib/types";
 import { WALLPAPERS } from "@/lib/wallpapers";
+import { REFRESH_INTERVAL_OPTIONS } from "@/lib/refresh-interval";
 import { WALLPAPER_SOURCES, getWallpaperSource, type WallpaperSource } from "@/lib/wallpaper-sources";
 import { loadWallpaperPhoto, setBuiltinWallpaper, subscribeWallpaperSource, useWallpaperLoadState } from "@/lib/wallpaper-subscription";
+import { builtinQuoteCount, getQuoteSource, QUOTE_SOURCES, quoteCredit, type QuoteSource } from "@/lib/quote-sources";
+import {
+  clearQuoteRequestState,
+  loadQuote,
+  setBuiltinQuote,
+  subscribeQuoteSource,
+  useQuoteLoadState,
+} from "@/lib/quote-subscription";
 import {
   CUSTOM_WALLPAPER_ACCEPT,
   activateCustomWallpaper,
@@ -71,6 +80,42 @@ function SwitchRow({ label, desc, checked, onChange }: { label: string; desc: st
         />
       </span>
     </button>
+  );
+}
+
+function RefreshIntervalSelect({
+  label,
+  value,
+  onChange,
+  disabled = false,
+  hint,
+}: {
+  label: string;
+  value: number;
+  onChange: (seconds: number) => void;
+  disabled?: boolean;
+  hint: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1 border-t border-border/40 pt-2">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[11px] text-muted-foreground">刷新频率</span>
+        <select
+          aria-label={label}
+          value={value}
+          disabled={disabled}
+          onChange={(event) => onChange(Number(event.target.value))}
+          className="rounded-lg border border-border/70 bg-background/50 px-2 py-1 text-[11px] text-foreground outline-none transition-colors focus:border-ring/60 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {REFRESH_INTERVAL_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="text-[10px] leading-relaxed text-muted-foreground">{hint}</p>
+    </div>
   );
 }
 
@@ -175,6 +220,12 @@ function WallpaperSourcePicker() {
               </div>
             </>
           ) : null}
+          <RefreshIntervalSelect
+            label="在线壁纸刷新频率"
+            value={settings.wallpaperRefreshSec}
+            onChange={(seconds) => patchSettings({ wallpaperRefreshSec: seconds })}
+            hint="默认每天一换；可选 10 秒到 6 小时，到期后自动换一张。"
+          />
         </div>
       ) : null}
       <p className="text-[11px] leading-relaxed text-muted-foreground">
@@ -184,6 +235,154 @@ function WallpaperSourcePicker() {
   );
 }
 
+function QuoteSourcePicker() {
+  const { settings, quote } = useAppState();
+  const load = useQuoteLoadState();
+  const activeQuote = quote && quote.source === settings.quoteSource ? quote : null;
+  const activeSource = getQuoteSource(settings.quoteSource);
+  const busy = load.loading && load.source === settings.quoteSource;
+  const awaitingPermission =
+    load.loading &&
+    load.source !== null &&
+    load.source !== settings.quoteSource &&
+    Boolean(getQuoteSource(load.source)?.origins?.length);
+
+  const choose = (source: QuoteSource) => {
+    if (settings.quoteSource === source.id) {
+      if (!source.refreshable) return;
+      if (source.origins?.length) {
+        // 已订阅但许可被收回时，点卡片也能重新发起授权，而不是只报错
+        void subscribeQuoteSource(source.id);
+        return;
+      }
+      void loadQuote(source.id, { fresh: true, excludeText: activeQuote?.text });
+      return;
+    }
+    void subscribeQuoteSource(source.id).then((ok) => {
+      if (ok) patchSettings({ showQuote: true });
+    });
+  };
+
+  return (
+    <Section
+      title="每日金句 · 订阅"
+      hint="页眉时钟旁的一句中英文短句或古诗词；内置摘句完全离线，其余只在需要时联网。"
+    >
+      <div className="grid grid-cols-2 gap-2.5">
+        {QUOTE_SOURCES.map((source) => {
+          const active = settings.quoteSource === source.id;
+          return (
+            <button
+              key={source.id}
+              type="button"
+              onClick={() => choose(source)}
+              aria-pressed={active}
+              title={source.blurb}
+              className={`relative flex h-[76px] flex-col justify-end overflow-hidden rounded-xl border p-2 text-left text-white transition-transform hover:scale-[1.02] ${
+                active ? "border-transparent ring-2 ring-primary ring-offset-2 ring-offset-card" : "border-border/70"
+              }`}
+              style={{ background: source.swatch }}
+            >
+              <span className="absolute right-1.5 top-1.5 rounded-full bg-black/35 px-1.5 py-0.5 text-[10px]">
+                {source.kind === "offline" ? "离线" : source.kind === "daily" ? "每日" : "随机"}
+              </span>
+              {active ? (
+                <span className="absolute left-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-black/35">
+                  <Check className="size-2.5 text-white" strokeWidth={3} />
+                </span>
+              ) : null}
+              <span className="text-xs font-semibold">{source.name}</span>
+              <span className="truncate text-[10px] text-white/75">
+                {source.id === "builtin" ? `${builtinQuoteCount()} 条 · 无需联网` : source.license}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {load.error ? (
+        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-500">
+          {load.error}
+        </p>
+      ) : null}
+      {awaitingPermission ? (
+        <p className="text-[11px] text-muted-foreground">
+          正在请求「{getQuoteSource(load.source ?? undefined)?.name ?? "在线金句"}」的访问许可…
+        </p>
+      ) : null}
+      <div className="td-inset flex flex-col gap-2 rounded-xl px-3 py-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <span className="min-w-0 flex-1 text-xs font-medium text-foreground">{activeSource?.name ?? "内置摘句"}</span>
+          <span className="shrink-0 text-[10px] text-muted-foreground">
+            {activeSource?.kind === "offline" ? "每日轮换" : "订阅中"}
+          </span>
+        </div>
+        {activeQuote ? (
+          <>
+            <p className="line-clamp-2 text-[11px] leading-relaxed text-foreground/90">“{activeQuote.text}”</p>
+            {activeQuote.translation ? (
+              <p className="line-clamp-1 text-[10px] text-muted-foreground">{activeQuote.translation}</p>
+            ) : null}
+            <span className="text-[10px] text-muted-foreground">{quoteCredit(activeQuote)}</span>
+          </>
+        ) : (
+          <span className="text-[11px] text-muted-foreground">
+            {busy ? "正在获取今日的这一句…" : "还没有取到金句，换一句试试。"}
+          </span>
+        )}
+        <RefreshIntervalSelect
+          label="每日金句刷新频率"
+          value={activeSource?.refreshable === false ? 0 : settings.quoteRefreshSec}
+          onChange={(seconds) => patchSettings({ quoteRefreshSec: seconds })}
+          disabled={activeSource?.refreshable === false}
+          hint={
+            activeSource?.refreshable === false
+              ? "今日诗词每天固定一首，不支持定时刷新；切换其他来源后会沿用这里的设置。"
+              : "默认每天一换；可选 10 秒到 6 小时，到点自动换一句。"
+          }
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {activeSource?.homepage ? (
+            <a
+              href={activeSource.homepage}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            >
+              查看来源
+            </a>
+          ) : (
+            <span className="text-[10px] text-muted-foreground">共 {builtinQuoteCount()} 条摘句</span>
+          )}
+          <div className="flex items-center gap-1.5">
+            {activeSource?.refreshable ? (
+              <button
+                type="button"
+                onClick={() => void loadQuote(settings.quoteSource, { fresh: true, excludeText: activeQuote?.text })}
+                disabled={busy}
+                className="td-btn td-inset px-2.5 py-1 text-[11px] text-foreground disabled:opacity-50"
+              >
+                <RefreshCw className={`size-3 ${busy ? "animate-spin motion-reduce:animate-none" : ""}`} />
+                换一句
+              </button>
+            ) : null}
+            {settings.quoteSource !== "builtin" ? (
+              <button
+                type="button"
+                onClick={setBuiltinQuote}
+                className="td-btn px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+              >
+                取消订阅
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        词霸每日一句首次使用时会请求 Chrome 授权访问 open.iciba.com（只用来读取每日一句，可随时在扩展详情里收回）；今日诗词与一言诗词允许跨域，无需授权。点「内置摘句」即可取消在线订阅。
+      </p>
+    </Section>
+  );
+}
 
 function CustomWallpaperPicker() {
   const { settings } = useAppState();
@@ -445,8 +644,16 @@ export function SettingsPanel({ open, onClose }: Props) {
 
         <WallpaperSourcePicker />
 
+        <QuoteSourcePicker />
+
         <Section title="面板显示" hint="关掉不需要的主区，界面会更聚焦">
           <div className="flex flex-col divide-y divide-border/40">
+            <SwitchRow
+              label="每日一句"
+              desc="页眉时钟旁的一句中英文短句或古诗词"
+              checked={settings.showQuote}
+              onChange={(next) => patchSettings({ showQuote: next })}
+            />
             <SwitchRow
               label="快捷入口"
               desc="可拖拽排序的磁贴网格"
@@ -545,6 +752,7 @@ export function SettingsPanel({ open, onClose }: Props) {
                   type="button"
                   onClick={() => {
                     resetState();
+                    clearQuoteRequestState();
                     void removeCustomWallpaper();
                     setState({ links: [], todos: [], focusLog: {} });
                     setConfirmReset(false);

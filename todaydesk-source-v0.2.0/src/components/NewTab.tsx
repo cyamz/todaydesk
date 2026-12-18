@@ -11,8 +11,11 @@ import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { useTodayKey } from "@/hooks/use-today";
 import { isWallpaperPhotoFresh } from "@/lib/wallpaper-sources";
 import { loadWallpaperPhoto } from "@/lib/wallpaper-subscription";
+import { getQuoteSource, isQuoteFresh } from "@/lib/quote-sources";
+import { loadQuote } from "@/lib/quote-subscription";
 import { ensureCustomWallpaperLoaded, useCustomWallpaper } from "@/lib/custom-wallpaper";
 import { ClockGreeting } from "./ClockGreeting";
+import { QuoteOfDay } from "./QuoteOfDay";
 import { QuickLinks } from "./QuickLinks";
 import { TodoPanel } from "./TodoPanel";
 import { CalendarPanel } from "./CalendarPanel";
@@ -66,25 +69,54 @@ function BrandMark({ className }: { className?: string }) {
 }
 
 export function NewTab() {
-  const { settings, wallpaperPhoto } = useAppState();
+  const { settings, wallpaperPhoto, quote } = useAppState();
   const customWallpaper = useCustomWallpaper();
   const { resolvedTheme, setTheme } = useTheme();
   const [panelOpen, setPanelOpen] = useState(false);
   const todayKey = useTodayKey();
   const onlineSource =
     settings.wallpaperSource === "builtin" || settings.wallpaperSource === "custom" ? null : settings.wallpaperSource;
+  const quoteSource = getQuoteSource(settings.quoteSource);
+  // 今日诗词每天固定一首，即便之前为别的来源设过定时刷新，也不在这里空转
+  const quoteRefreshSec = quoteSource?.refreshable === false ? 0 : settings.quoteRefreshSec;
 
   // 主题偏好由设置面板写入，next-themes 负责落到 <html class="dark">
   useEffect(() => {
     setTheme(settings.theme === "auto" ? "system" : settings.theme);
   }, [settings.theme, setTheme]);
 
-  // 在线壁纸订阅：当天还没有照片（刚订阅 / 跨天 / 上次失败）就补一张
+  // 在线壁纸订阅：当天还没有照片（刚订阅 / 跨天 / 上次失败）就补一张；
+  // 设置了定时刷新时，按 fetchedAt 起算的间隔判断是否到期
   useEffect(() => {
     if (!onlineSource) return;
-    if (isWallpaperPhotoFresh(wallpaperPhoto, onlineSource, todayKey)) return;
-    void loadWallpaperPhoto(onlineSource);
-  }, [onlineSource, wallpaperPhoto, todayKey]);
+    if (isWallpaperPhotoFresh(wallpaperPhoto, onlineSource, todayKey, settings.wallpaperRefreshSec)) return;
+    void loadWallpaperPhoto(onlineSource, { fresh: settings.wallpaperRefreshSec > 0 });
+  }, [onlineSource, wallpaperPhoto, todayKey, settings.wallpaperRefreshSec]);
+
+  // 每日一句：关闭显示时不发请求；跨天、换源、到期或上次没取到就补一句
+  useEffect(() => {
+    if (!settings.showQuote) return;
+    if (isQuoteFresh(quote, settings.quoteSource, todayKey, quoteRefreshSec)) return;
+    void loadQuote(settings.quoteSource, { fresh: quoteRefreshSec > 0 });
+  }, [quote, settings.quoteSource, settings.showQuote, todayKey, quoteRefreshSec]);
+
+  // 定时刷新：每次换成功后 effect 重跑，下一轮从新照片的 fetchedAt 重新计时
+  useEffect(() => {
+    if (!onlineSource || !wallpaperPhoto || wallpaperPhoto.source !== onlineSource) return;
+    if (settings.wallpaperRefreshSec <= 0) return;
+    const timer = window.setInterval(() => {
+      void loadWallpaperPhoto(onlineSource, { fresh: true });
+    }, settings.wallpaperRefreshSec * 1000);
+    return () => window.clearInterval(timer);
+  }, [onlineSource, wallpaperPhoto, settings.wallpaperRefreshSec]);
+
+  useEffect(() => {
+    if (!settings.showQuote || quoteRefreshSec <= 0 || !quote || quote.source !== settings.quoteSource) return;
+    const timer = window.setInterval(() => {
+      void loadQuote(settings.quoteSource, { fresh: true, excludeText: quote.text });
+    }, quoteRefreshSec * 1000);
+    return () => window.clearInterval(timer);
+  }, [quote, settings.quoteSource, settings.showQuote, quoteRefreshSec]);
 
   // 自定义背景存在 IndexedDB 里，启动时读一次；只读本机，不发任何网络请求
   useEffect(() => {
@@ -98,7 +130,9 @@ export function NewTab() {
   const mode = settings.theme === "dark" || (settings.theme === "auto" && systemDark) ? "dark" : "light";
   const wallpaper = getWallpaper(settings.wallpaper);
   const remotePhoto =
-    onlineSource && isWallpaperPhotoFresh(wallpaperPhoto, onlineSource, todayKey) ? wallpaperPhoto : null;
+    onlineSource && isWallpaperPhotoFresh(wallpaperPhoto, onlineSource, todayKey, settings.wallpaperRefreshSec)
+      ? wallpaperPhoto
+      : null;
   const customKind = settings.wallpaperSource === "custom" ? customWallpaper.meta?.kind : undefined;
   const customImage = customKind === "image" ? customWallpaper.url : null;
   const customVideo = customKind === "video" ? customWallpaper.url : null;
@@ -139,14 +173,21 @@ export function NewTab() {
         />
       ) : null}
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[1180px] flex-col gap-7 px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
-        <header className="td-page-header flex items-start justify-between gap-6">
-          <ClockGreeting />
+        <header className="td-page-header relative flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-end lg:gap-6">
+          <div className="min-w-0 lg:col-span-7">
+            <ClockGreeting />
+          </div>
+          {settings.showQuote ? (
+            <div className="min-w-0 lg:col-span-5 lg:pb-1 lg:pr-14">
+              <QuoteOfDay className="lg:items-end lg:text-right" />
+            </div>
+          ) : null}
           <button
             type="button"
             onClick={() => setPanelOpen(true)}
             aria-label="打开设置"
             title="设置"
-            className="td-btn td-inset mt-1 size-9 shrink-0 text-muted-foreground hover:text-foreground"
+            className="td-btn td-inset absolute right-0 top-1 size-9 shrink-0 text-muted-foreground hover:text-foreground"
           >
             <SettingsIcon className="size-4" />
           </button>

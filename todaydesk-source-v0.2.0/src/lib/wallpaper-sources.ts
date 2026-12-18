@@ -108,8 +108,12 @@ export function isWallpaperPhotoFresh(
   photo: WallpaperPhoto | null | undefined,
   source: string,
   today: string = dateKey(),
+  refreshSec = 0,
 ): photo is WallpaperPhoto {
-  return !!photo && photo.source === source && photo.day === today;
+  if (!photo || photo.source !== source) return false;
+  if (refreshSec <= 0) return photo.day === today;
+  const age = Date.now() - photo.fetchedAt;
+  return age >= 0 && age < refreshSec * 1000;
 }
 
 type FetchOptions = { fresh?: boolean; excludeUrl?: string };

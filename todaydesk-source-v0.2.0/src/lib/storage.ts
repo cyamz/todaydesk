@@ -11,7 +11,9 @@
 // 对组件的契约不变：读取同步返回，写入同步生效，调用方不需要关心账号存储。
 import { useSyncExternalStore } from "react";
 import { dateKey } from "./dates";
+import { builtinTranslationFor, isQuote, isQuoteSourceId } from "./quote-sources";
 import { decodeSync, encodeSync, isSyncKey, SYNC_CHUNK_PREFIX, SYNC_META_KEY, SYNC_TOTAL_BYTES } from "./sync-codec";
+import { normalizeRefreshSeconds } from "./refresh-interval";
 import type { AppState, QuickLink, Settings, TodoItem } from "./types";
 import { isWallpaperPhoto, isWallpaperSourceId } from "./wallpaper-sources";
 
@@ -42,11 +44,15 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "auto",
   wallpaper: "dawn",
   wallpaperSource: "builtin",
+  wallpaperRefreshSec: 0,
   showLinks: true,
   showTodos: true,
   showCalendar: true,
   showWeekReview: true,
   showTimer: true,
+  showQuote: true,
+  quoteSource: "builtin",
+  quoteRefreshSec: 0,
   focusMinutes: 25,
   breakMinutes: 5,
 };
@@ -58,6 +64,7 @@ export const DEFAULT_STATE: AppState = {
   focusLog: {},
   dayNotes: {},
   wallpaperPhoto: null,
+  quote: null,
 };
 
 function clone<T>(value: T): T {
@@ -94,10 +101,22 @@ function normalize(raw: unknown): AppState {
   if (settings.wallpaperSource !== "custom" && !isWallpaperSourceId(settings.wallpaperSource)) {
     settings.wallpaperSource = "builtin";
   }
+  // 未知的金句来源（旧备份、手改过的文件）退回内置摘句，保证离线也有内容
+  if (!isQuoteSourceId(settings.quoteSource)) {
+    settings.quoteSource = "builtin";
+  }
+  settings.wallpaperRefreshSec = normalizeRefreshSeconds(settings.wallpaperRefreshSec);
+  settings.quoteRefreshSec = normalizeRefreshSeconds(settings.quoteRefreshSec);
   const wallpaperPhoto = isWallpaperPhoto(o.wallpaperPhoto) ? o.wallpaperPhoto : null;
+  let quote = isQuote(o.quote) ? o.quote : null;
+  // v0.9.0 新增英文译文：旧版本存下的内置英文摘句没有 translation，按正文补上
+  if (quote && quote.source === "builtin" && quote.lang === "en" && !quote.translation) {
+    const translation = builtinTranslationFor(quote.text);
+    if (translation) quote = { ...quote, translation };
+  }
   const focusLog = o.focusLog && typeof o.focusLog === "object" ? (o.focusLog as Record<string, number>) : {};
   const dayNotes = o.dayNotes && typeof o.dayNotes === "object" ? (o.dayNotes as Record<string, string>) : {};
-  return { links, todos, settings, focusLog, dayNotes, wallpaperPhoto };
+  return { links, todos, settings, focusLog, dayNotes, wallpaperPhoto, quote };
 }
 
 type Mirror = { state: AppState; stamp: number };
