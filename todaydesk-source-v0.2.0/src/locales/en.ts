@@ -370,7 +370,7 @@ const en: Record<string, string> = {
   "在「今日待办」里记几件事，或让日历帮你安排某一天。":
     "Add a few things in “Today's to-dos”, or schedule a day with the calendar.",
   "已复制 CSV": "CSV copied",
-  "复制本周 CSV": "Copy this week's CSV",
+  "下载本周 CSV": "Download this week's CSV",
   "本周 CSV 文本，可手动复制": "This week's CSV text; copy manually",
 
   // Holidays, festivals & solar terms

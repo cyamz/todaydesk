@@ -2,9 +2,10 @@
 // 只读展示 + 就地编辑备注，新增待办由 TodoPanel / CalendarPanel 负责。
 // 数据读写全部走 @/lib/storage 单一数据源，本文件不接收任何 props。
 import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ClipboardCopy, Pencil } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { dateKey, dateOfKey, weekdayLabel } from "@/lib/dates";
-import { buildTodoCsv } from "@/lib/csv-export";
+import { buildTodoCsv, downloadCsv } from "@/lib/csv-export";
 import { dayMetaOfKey } from "@/lib/holidays";
 import { useTodayKey } from "@/hooks/use-today";
 import { useLanguage, useT } from "@/hooks/use-i18n";
@@ -58,8 +59,6 @@ export function WeekReview() {
   const allTodos = todos?.length ? todos : [];
 
   const [weekOffset, setWeekOffset] = useState(0);
-  const [copied, setCopied] = useState(false);
-  const [fallbackText, setFallbackText] = useState("");
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [draftNote, setDraftNote] = useState("");
   const noteInputRef = useRef<HTMLInputElement>(null);
@@ -151,18 +150,9 @@ export function WeekReview() {
     return buildTodoCsv(days, lang);
   }
 
-  async function copyCsv(): Promise<void> {
-    const text = buildCsv();
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
-      await navigator.clipboard.writeText(text);
-      setFallbackText("");
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // 降级：给出可选中复制的 CSV 文本域
-      setFallbackText(text);
-    }
+  function exportCsv(): void {
+    downloadCsv(`todaydesk-week-${dateKey(weekStart)}.csv`, buildCsv());
+    toast.success(t("已导出{label} CSV（{count} 天）", { label: t("本周"), count: 7 }));
   }
 
   const canGoPrev = true;
@@ -326,27 +316,17 @@ export function WeekReview() {
         </p>
       )}
 
-      {/* 复制小结 */}
+      {/* 下载本周 CSV */}
       <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
-          onClick={() => void copyCsv()}
+          onClick={exportCsv}
           className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
         >
-          {copied ? <Check className="size-3.5" /> : <ClipboardCopy className="size-3.5" />}
-          {copied ? t("已复制 CSV") : t("复制本周 CSV")}
+          <Download className="size-3.5" />
+          {t("下载本周 CSV")}
         </button>
       </div>
-
-      {fallbackText ? (
-        <textarea
-          readOnly
-          value={fallbackText}
-          aria-label={t("本周 CSV 文本，可手动复制")}
-          onFocus={(event) => event.currentTarget.select()}
-          className="td-scroll mt-2 h-32 w-full resize-none rounded-xl border border-border/70 bg-background/60 p-2.5 font-mono text-[11px] leading-relaxed text-foreground/80 outline-none focus:border-ring/60"
-        />
-      ) : null}
     </section>
   );
 }

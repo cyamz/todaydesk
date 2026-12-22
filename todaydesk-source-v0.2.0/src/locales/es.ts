@@ -337,7 +337,7 @@ const es: Record<string, string> = {
   "这一周还是空的。": "Esta semana aún está vacía.",
   "在「今日待办」里记几件事，或让日历帮你安排某一天。": "Anota algunas cosas en «Tareas de hoy» o programa un día con el calendario.",
   "已复制 CSV": "CSV copiado",
-  "复制本周 CSV": "Copiar CSV de esta semana",
+  "下载本周 CSV": "Descargar CSV de esta semana",
   "本周 CSV 文本，可手动复制": "Texto CSV de esta semana; cópialo manualmente",
 
   // Festivos, celebraciones y términos solares
