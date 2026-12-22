@@ -8,6 +8,10 @@ export type QuoteDetails = {
   authorBio?: string;
   analysis?: string;
   background?: string;
+  /** 创作时间（目前古诗词逐篇背景提供） */
+  createdAt?: string;
+  /** 诗人创作时的年龄（约数） */
+  poetAge?: string;
   story?: string;
 };
 

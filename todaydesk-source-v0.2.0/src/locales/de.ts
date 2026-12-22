@@ -410,6 +410,8 @@ const de: Record<string, string> = {
   "作者生平": "Über den Autor",
   "金句解析": "Interpretation",
   "背景介绍": "Hintergrund",
+  "创作时间": "Entstehungszeit",
+  "诗人当时": "Alter des Dichters",
   "相关故事": "Geschichte",
   "出处": "Quelle",
   "这条摘句暂时没有更多解读，先读一读原文，或换一句看看。": "Für dieses Zitat gibt es noch keine weiteren Notizen. Lies den Originaltext oder versuche ein anderes.",

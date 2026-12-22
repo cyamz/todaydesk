@@ -202,7 +202,7 @@ export function QuoteOfDay({ className = "" }: { className?: string }) {
 
       {detailOpen && activeQuote ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-start p-4 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={t("金句详情")}
@@ -210,9 +210,9 @@ export function QuoteOfDay({ className = "" }: { className?: string }) {
           <div
             aria-hidden="true"
             onClick={() => setDetailOpen(false)}
-            className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
           />
-          <div className="td-panel td-scroll relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto p-6">
+          <div className="td-panel td-scroll relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto p-6 shadow-2xl">
             <header className="mb-4 flex items-start justify-between gap-4">
               <div className="flex items-center gap-2 text-[11px] tracking-[0.18em] text-muted-foreground">
                 <span>{t("金句详情")}</span>
@@ -262,10 +262,30 @@ export function QuoteOfDay({ className = "" }: { className?: string }) {
                   <p className="text-xs leading-relaxed text-muted-foreground">{activeQuote.details.analysis}</p>
                 </section>
               ) : null}
-              {activeQuote.details?.background ? (
+              {activeQuote.details?.background ||
+              activeQuote.details?.createdAt ||
+              activeQuote.details?.poetAge ? (
                 <section className="flex flex-col gap-1">
                   <h3 className="text-xs font-semibold text-foreground">{t("背景介绍")}</h3>
-                  <p className="text-xs leading-relaxed text-muted-foreground">{activeQuote.details.background}</p>
+                  {activeQuote.details?.createdAt || activeQuote.details?.poetAge ? (
+                    <div className="flex flex-wrap gap-1.5 text-[11px] leading-none text-muted-foreground">
+                      {activeQuote.details?.createdAt ? (
+                        <span className="rounded-full border border-border/60 bg-foreground/5 px-2 py-1">
+                          {t("创作时间")} · {activeQuote.details.createdAt}
+                        </span>
+                      ) : null}
+                      {activeQuote.details?.poetAge ? (
+                        <span className="rounded-full border border-border/60 bg-foreground/5 px-2 py-1">
+                          {t("诗人当时")} · {activeQuote.details.poetAge}
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {activeQuote.details?.background ? (
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {activeQuote.details.background}
+                    </p>
+                  ) : null}
                 </section>
               ) : null}
               {activeQuote.details?.story ? (
@@ -278,6 +298,8 @@ export function QuoteOfDay({ className = "" }: { className?: string }) {
               (!activeQuote.details.authorBio &&
                 !activeQuote.details.analysis &&
                 !activeQuote.details.background &&
+                !activeQuote.details.createdAt &&
+                !activeQuote.details.poetAge &&
                 !activeQuote.details.story) ? (
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   {t("这条摘句暂时没有更多解读，先读一读原文，或换一句看看。")}
