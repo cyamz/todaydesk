@@ -1,10 +1,11 @@
 /**
- * 为内置古诗词摘句生成详情（作者生平、诗句解析、背景介绍、相关故事）。
- * 5000 条诗词只有「诗句 / 作者 / 标题 / 朝代」元数据，这里按作者档案与题目题材
- * 离线组合出稳定的解读，避免把大量重复文本塞进数据文件。
+ * 为内置古诗词摘句组装详情（作者生平、诗句解析、背景介绍、相关故事）。
+ * 逐篇创作时间、诗人年龄与写作前因后果来自 poetry-backgrounds.ts（人工整理，覆盖全部选目）；
+ * 作者生平与相关故事按诗人档案离线生成，缺少逐篇背景时才退回通用模板。
  */
 import type { Language } from "./i18n";
 import type { QuoteDetails } from "./builtin-curated";
+import { getPoetryBackground } from "./poetry-backgrounds";
 
 type PoetProfile = { bio: string; style: string; anecdote: string };
 type Category = "farewell" | "reply" | "object" | "travel" | "lyric";
@@ -396,6 +397,71 @@ function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 }
 
+type BackgroundLocale = {
+  approxYear: (year: number) => string;
+  exactAge: (age: number) => string;
+  unsureDate: string;
+  unsureAge: string;
+  sentence: (date: string, age: string) => string;
+};
+
+const BACKGROUND_LOCALES: Record<Exclude<Language, "zh-CN" | "zh-TW">, BackgroundLocale> = {
+  en: {
+    approxYear: (y) => `c. ${y}`,
+    exactAge: (a) => `about ${a} years old`,
+    unsureDate: "The exact year is uncertain",
+    unsureAge: "",
+    sentence: (date, age) => `${date}${age ? `, when the poet was ${age}` : ""}.`,
+  },
+  ja: {
+    approxYear: (y) => `西暦${y}年頃`,
+    exactAge: (a) => `当時${a}歳頃`,
+    unsureDate: "年代は不詳",
+    unsureAge: "",
+    sentence: (date, age) => `${date}${age ? `、${age}` : ""}の作です。`,
+  },
+  ko: {
+    approxYear: (y) => `서기 ${y}년경`,
+    exactAge: (a) => `당시 약 ${a}세`,
+    unsureDate: "연대는 불확실",
+    unsureAge: "",
+    sentence: (date, age) => `${date}${age ? `, ${age}` : ""}에 지은 작품입니다.`,
+  },
+  fr: {
+    approxYear: (y) => `vers ${y}`,
+    exactAge: (a) => `à environ ${a} ans`,
+    unsureDate: "La date exacte reste incertaine",
+    unsureAge: "",
+    sentence: (date, age) => `${date}${age ? `, lorsque le poète avait ${age}` : ""}.`,
+  },
+  de: {
+    approxYear: (y) => `um ${y}`,
+    exactAge: (a) => `im Alter von etwa ${a} Jahren`,
+    unsureDate: "Das genaue Jahr ist ungewiss",
+    unsureAge: "",
+    sentence: (date, age) => `${date}${age ? `, als der Dichter ${age} war` : ""}.`,
+  },
+  es: {
+    approxYear: (y) => `hacia ${y}`,
+    exactAge: (a) => `con unos ${a} años`,
+    unsureDate: "La fecha exacta es incierta",
+    unsureAge: "",
+    sentence: (date, age) => `${date}${age ? `, cuando el poeta tenía ${age}` : ""}.`,
+  },
+};
+
+function localizedBackstory(language: Language, year: number | null, ageNum: number | null) {
+  if (language === "zh-CN" || language === "zh-TW") return undefined;
+  const loc = BACKGROUND_LOCALES[language] ?? BACKGROUND_LOCALES.en;
+  const date = year !== null ? loc.approxYear(year) : loc.unsureDate;
+  const age = ageNum !== null ? loc.exactAge(ageNum) : loc.unsureAge;
+  return {
+    createdAt: year !== null ? loc.approxYear(year) : loc.unsureDate,
+    poetAge: ageNum !== null ? loc.exactAge(ageNum) : undefined,
+    background: loc.sentence(date, age),
+  };
+}
+
 export function buildPoetryDetails(
   text: string,
   author: string,
@@ -418,6 +484,19 @@ export function buildPoetryDetails(
     style: profile?.style ?? tpl.unknownStyle,
     anecdote: profile?.anecdote ?? tpl.unknownStory,
   };
+  const bg = getPoetryBackground(author, title, language);
+  if (bg) {
+    const isChinese = language === "zh-CN" || language === "zh-TW";
+    const localized = isChinese ? undefined : localizedBackstory(language, bg.year, bg.ageNum);
+    return {
+      authorBio: profile?.bio ?? fill(tpl.unknownBio, values),
+      analysis: fill(tpl.analysis, values),
+      background: isChinese ? bg.context : localized?.background,
+      createdAt: isChinese ? bg.time : localized?.createdAt,
+      poetAge: isChinese ? bg.age : localized?.poetAge,
+      story: fill(tpl.story, values),
+    };
+  }
   return {
     authorBio: profile?.bio ?? fill(tpl.unknownBio, values),
     analysis: fill(tpl.analysis, values),

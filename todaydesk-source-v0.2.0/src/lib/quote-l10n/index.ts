@@ -34,7 +34,7 @@ export function localizeBuiltinQuote(quote: Quote, language: Language): Quote {
   if (!entry) {
     const sameLanguage =
       quote.lang === language || (language === "zh-TW" && quote.lang === "zh");
-    // 5000 条古诗词没有逐条手写解读，按作者档案与题目题材离线生成当前语言详情
+    // 精选古诗词的逐篇创作背景来自 poetry-backgrounds.ts，作者生平与相关故事按诗人档案离线生成当前语言详情
     const generated =
       quote.lang === "zh" && quote.author && quote.title
         ? buildPoetryDetails(

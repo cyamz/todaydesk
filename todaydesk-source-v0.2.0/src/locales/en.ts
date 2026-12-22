@@ -443,6 +443,8 @@ const en: Record<string, string> = {
   "作者生平": "About the author",
   "金句解析": "Interpretation",
   "背景介绍": "Background",
+  "创作时间": "Written",
+  "诗人当时": "Poet's age",
   "相关故事": "Story",
   "出处": "Source",
   "这条摘句暂时没有更多解读，先读一读原文，或换一句看看。": "No extended notes for this quote yet. Read it once more, or try another one.",
