@@ -1139,6 +1139,161 @@ const de: Record<string, LocalizedQuoteEntry> = {
         "Man sagt ihn zu jemandem, der sich etwas wünscht, aber weder Mühe noch Geduld aufbringen will.",
     },
   },
+  "zh:学而不思则罔，思而不学则殆。": {
+    translation:
+      "Lernen ohne Denken ist verlorene Mühe; Denken ohne Lernen ist gefährlich.",
+    details: {
+      authorBio:
+        "Konfuzius (551–479 v. Chr.), mit Namen Kong Qiu, war ein Denker und Lehrer der Frühlings- und Herbstperiode und gilt als Begründer des Konfuzianismus; seine Aussprüche wurden von Schülern in den Gesprächen (Lunyu) gesammelt.",
+      analysis:
+        "Wer liest, ohne nachzudenken, bleibt verwirrt und ohne Gewinn; wer denkt, ohne zu lernen, bleibt unsicher und zweifelnd. Lernen und Nachdenken müssen Hand in Hand gehen.",
+      background:
+        "Aus den Gesprächen, Kapitel „Wei Zheng“ (Regieren); eine der bekannten Aussagen des Konfuzius über das Studieren.",
+      story:
+        "Zhu Xi erklärte: „Wer es nicht im Herzen sucht, bleibt im Dunkeln und gewinnt nichts; wer es nicht übt, ist unsicher und findet keinen Halt.“ Bis heute zitiert man den Satz, um zum Mitdenken beim Lesen zu mahnen.",
+    },
+  },
+  "zh:知人者智，自知者明。胜人者有力，自胜者强。": {
+    translation:
+      "Wer andere kennt, ist klug; wer sich selbst kennt, ist weise. Wer andere besiegt, hat Kraft; wer sich selbst besiegt, ist stark.",
+    details: {
+      authorBio:
+        "Laozi, traditionell mit Namen Li Er, war ein Denker der Frühlings- und Herbstperiode und gilt als Begründer des Daoismus; das Daodejing wird ihm zugeschrieben.",
+      analysis:
+        "Andere zu erkennen ist Klugheit, sich selbst zu erkennen aber wahre Klarheit; andere zu besiegen braucht Kraft, sich selbst zu besiegen ist wahre Stärke.",
+      background:
+        "Kapitel 33 des Daodejing: Laozi schreitet vom Äußeren zum Inneren fort und spricht über Selbsterziehung und Selbstprüfung.",
+      story:
+        "Spätere Generationen zitieren die Sätze oft, um Menschen zu ermutigen, sich selbst ins Auge zu sehen – denn sich selbst zu besiegen ist am schwersten.",
+    },
+  },
+  "zh:千里之行，始于足下。": {
+    translation:
+      "Eine Reise von tausend Meilen beginnt mit dem ersten Schritt.",
+    details: {
+      authorBio:
+        "Laozi, traditionell mit Namen Li Er, war ein Denker der Frühlings- und Herbstperiode und gilt als Begründer des Daoismus; das Daodejing wird ihm zugeschrieben.",
+      analysis:
+        "Eine Reise von tausend Meilen beginnt direkt unter den Füßen; große Ziele erreicht man, indem man mit den kleinen Dingen vor Ort anfängt.",
+      background:
+        "Kapitel 64 des Daodejing; im Zusammenhang heißt es vorher: „Ein Baum, so dick wie eine Umarmung, wächst aus einem winzigen Keim; eine neunstöckige Terrasse erhebt sich aus einem Erdhaufen.“",
+      story:
+        "Der Satz wird oft benutzt, um Menschen zu ermahnen, bodenständig zu bleiben und jeden kleinen Schritt zu schätzen.",
+    },
+  },
+  "zh:天行健，君子以自强不息。": {
+    translation:
+      "Der Himmel bewegt sich rastlos stark; so stärkt der Edle sich unermüdlich selbst.",
+    details: {
+      authorBio:
+        "Das Buch der Wandlungen (Zhouyi) ist ein altes Wahrsagebuch, das später von Konfuzianern als erstes der Klassiker gedeutet wurde; es stammt weder von einem einzigen Verfasser noch aus einer einzigen Zeit.",
+      analysis:
+        "Der Himmel bewegt sich kräftig und ohne Unterlass; der Edle soll diesem Vorbild folgen und unaufhörlich nach oben streben.",
+      background:
+        "Aus dem „Xiang“-Kommentar zur Qian-Hexagramm im Buch der Wandlungen; oft zitiert zusammen mit: „Die Erde ist empfänglich ergeben; der Edle trägt alle Dinge mit großer Tugend.“",
+      story:
+        "Der Ausdruck „sich unermüdlich selbst stärken“ (ziqiang buxi) wurde später zu einer zentralen Formel des chinesischen Selbstverständnisses und dient häufig als Schulmotto.",
+    },
+  },
+  "zh:不积跬步，无以至千里；不积小流，无以成江海。": {
+    translation:
+      "Ohne halbe Schritte zu sammeln, erreicht man keine tausend Meilen; ohne kleine Bäche zu vereinen, entstehen keine Flüsse und Meere.",
+    details: {
+      authorBio:
+        "Xunzi (um 313–238 v. Chr.) war Denker und Lehrer am Ende der Zeit der Streitenden Reiche und ein führender Konfuzianer; das Buch Xunzi trägt seinen Namen.",
+      analysis:
+        "Man kann keine tausend Meilen zurücklegen, ohne Schritt für Schritt zu sammeln, und keine Flüsse und Meere bilden, ohne kleine Bäche zu vereinen; der Satz betont die Bedeutung der Anhäufung.",
+      background:
+        "Aus Xunzis Abhandlung „Vom Ermuntern zum Lernen“, die mit einer Kette von Gleichnissen zeigt, dass Lernen von Anhäufung, Ausdauer und Konzentration abhängt.",
+      story:
+        "Ein „kui“ ist ein halber Schritt; der Satz ermahnt dazu, die kleinen täglichen Fortschritte zu schätzen.",
+    },
+  },
+  "zh:非淡泊无以明志，非宁静无以致远。": {
+    translation:
+      "Ohne Gleichmut gegenüber Ruhm und Gewinn lässt sich der eigene Wille nicht klären; ohne innere Ruhe gelangt man nicht weit.",
+    details: {
+      authorBio:
+        "Zhuge Liang (181–234) war Kanzler von Shu Han während der Zeit der Drei Reiche, Staatsmann und Stratege, Verfasser der „Denkschrift zum Auszug der Truppen“ und der „Ermahnung an seinen Sohn“.",
+      analysis:
+        "Wer Ruhm und Gewinn nicht gering achtet, kann seine Ziele nicht klar erkennen; wer die innere Ruhe nicht wahrt, kann ferne Ziele nicht erreichen.",
+      background:
+        "Aus der „Ermahnung an seinen Sohn“ (Jie Zi Shu), einem Brief Zhuge Liangs an seinen Sohn Zhuge Zhan.",
+      story:
+        "Der vorangehende Satz lautet: „Das Handeln des Edlen besteht darin, sich in Stille zu bilden und die Tugend durch Genügsamkeit zu nähren.“ Man sieht: Es ist der Rat eines Vaters zu Charakter und Studium.",
+    },
+  },
+  "zh:为天地立心，为生民立命，为往圣继绝学，为万世开太平。": {
+    translation:
+      "Dem Himmel und der Erde ein Herz setzen, dem Volk seinen Lebenssinn sichern, das verlorene Wissen der Weisen fortführen und für alle Zeiten dauerhaften Frieden eröffnen.",
+    details: {
+      authorBio:
+        "Zhang Zai (1020–1077) war ein Denker und Lehrer der Nördlichen Song-Zeit und Begründer der Guan-Schule des Neokonfuzianismus, bekannt als Meister Hengqu.",
+      analysis:
+        "Dem Himmel und der Erde ein unermüdlich wirkendes Herz geben, das Leben des Volkes sichern, das gefährdete Wissen der Weisen fortsetzen und für künftige Generationen dauerhaften Frieden schaffen.",
+      background:
+        "Dies war Zhang Zais selbst gesetztes Ziel für Wissenschaft und Leben; später auf die „Vier Sätze von Hengqu“ gebracht und oft als Ideal chinesischer Gelehrter angesehen.",
+      story:
+        "Die vier Sätze schreiten von Himmel und Erde über das Volk und die Weisen bis zu allen Zeiten fort; sie werden bis heute viel rezitiert.",
+    },
+  },
+  "zh:读万卷书，行万里路。": {
+    translation:
+      "Zehntausend Bücher lesen, zehntausend Meilen reisen.",
+    details: {
+      authorBio:
+        "Dong Qichang (1555–1636) war Maler, Kalligraph und Theoretiker der Ming-Zeit aus Huating in Songjiang; er vertrat die Theorie der „Süd- und Nordschule“ der Malerei.",
+      analysis:
+        "Man soll viel lesen und zugleich viel reisen und üben, um Buchwissen mit eigener Erfahrung zu verbinden.",
+      background:
+        "Aus Dong Qichangs Huazhi (Vom Sinn der Malerei); im vollständigen Wortlaut: „Zehntausend Bücher lesen, zehntausend Meilen reisen, den Weltenstaub aus der Brust entfernen – dann bilden sich die Berge und Täler von selbst im Inneren.“",
+      story:
+        "Der Satz wurde später zu einer geläufigen Maxime für die Einheit von Wissen und Handeln.",
+    },
+  },
+  "zh:其实地上本没有路，走的人多了，也便成了路。": {
+    translation:
+      "Eigentlich gab es auf der Erde von Anfang an keinen Weg; doch wenn viele Menschen ihn gehen, wird einer daraus.",
+    details: {
+      authorBio:
+        "Lu Xun (1881–1936), mit bürgerlichem Namen Zhou Shuren, war ein moderner chinesischer Schriftsteller und Denker und eine führende Figur der Neuen Kulturbewegung.",
+      analysis:
+        "Wege entstehen durch das Gehen der Menschen; der Satz besagt, dass Hoffnung und Zukunft gemeinsam erschlossen werden müssen, statt auf sie zu warten.",
+      background:
+        "Aus dem Schluss von Lu Xuns Erzählung „Meine alte Heimat“ (Guxiang), als der Erzähler beim Abschied über die Hoffnung nachdenkt.",
+      story:
+        "Kurz davor heißt es: „Hoffnung ist eigentlich weder etwas noch nichts“; das Bild vom Weg wurde zu einem von Lu Xuns meistzitierten Sätzen.",
+    },
+  },
+  "zh:路遥知马力，日久见人心。": {
+    translation:
+      "Auf langem Weg erkennt man die Kraft des Pferdes; nach langer Zeit erkennt man das Herz eines Menschen.",
+    details: {
+      authorBio:
+        "Das Zengguang Xianwen ist eine unter der Ming-Dynastie zusammengetragene Sammlung von Volkssprichwörtern und Maximen; der Verfasser ist unbekannt.",
+      analysis:
+        "Erst eine weite Reise zeigt die Ausdauer des Pferdes, und erst langer Umgang zeigt, was wirklich im Herzen eines Menschen ist.",
+      background:
+        "Ein weit verbreitetes Volkssprichwort, das in das Zengguang Xianwen und andere alte Lesebücher aufgenommen wurde.",
+      story:
+        "Oft zitiert man es als Mahnung, dass man Zeit braucht, um einen Menschen zu erkennen, und nicht vorschnell urteilen soll.",
+    },
+  },
+  "zh:生于忧患，死于安乐。": {
+    translation:
+      "In Sorge und Not geboren, in Behagen und Vergnügen gestorben.",
+    details: {
+      authorBio:
+        "Mencius (um 372–289 v. Chr.), mit Namen Meng Ke, war ein Denker und Lehrer der Zeit der Streitenden Reiche und ein großer Konfuzianer, verehrt als „Zweiter Weiser“.",
+      analysis:
+        "Not und Sorge treiben die Menschen zu Anstrengung und Fortbestand, während Bequemlichkeit und Genuss zu Niedergang und Verfall führen.",
+      background:
+        "Aus dem Mencius, Kapitel „Gaozi II“, in der Passage, in der Mencius davon spricht, dass der Himmel jemandem eine große Aufgabe auferlegen will.",
+      story:
+        "Der Satz dient oft als Warnung, in ruhigen Zeiten der Gefahr eingedenk zu bleiben.",
+    },
+  },
+
 };
 
 export default de;

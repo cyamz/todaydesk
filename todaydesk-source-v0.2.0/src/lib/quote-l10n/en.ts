@@ -1122,6 +1122,161 @@ const en: Record<string, LocalizedQuoteEntry> = {
         "It is said when someone wants something without being willing to make an effort or wait.",
     },
   },
+  "zh:学而不思则罔，思而不学则殆。": {
+    translation:
+      "Learning without thought is labor lost; thought without learning is perilous.",
+    details: {
+      authorBio:
+        "Confucius (551–479 BCE), born Kong Qiu, was a thinker and educator of the Spring and Autumn period and the founder of Confucianism; his sayings were compiled by his disciples into the Analects.",
+      analysis:
+        "Reading without reflecting leaves the mind confused and empty; thinking without studying leaves it unsettled and doubtful. Learning and reflection must go together.",
+      background:
+        "From the Analects, chapter 'Wei Zheng' (Governance), one of Confucius's well-known remarks on how to study.",
+      story:
+        "Zhu Xi's commentary explains: 'Without seeking it in the heart, one is benighted and gains nothing; without practising it, one is uneasy and insecure.' Today the line is often quoted to urge people to think while they read.",
+    },
+  },
+  "zh:知人者智，自知者明。胜人者有力，自胜者强。": {
+    translation:
+      "He who knows others is wise; he who knows himself is enlightened. He who conquers others has strength; he who conquers himself is truly strong.",
+    details: {
+      authorBio:
+        "Laozi, traditionally named Li Er, was a thinker of the Spring and Autumn period and the founder of Daoism; the Daodejing is attributed to him.",
+      analysis:
+        "To know others is intelligence, but to know oneself is true clarity; to overcome others takes force, but to overcome oneself is real strength.",
+      background:
+        "From chapter 33 of the Daodejing, where Laozi moves from the outer world toward inner cultivation and self-examination.",
+      story:
+        "Later generations often quote 'he who knows himself is enlightened' and 'he who conquers himself is strong' to encourage people to face themselves honestly.",
+    },
+  },
+  "zh:千里之行，始于足下。": {
+    translation:
+      "A journey of a thousand miles begins with a single step.",
+    details: {
+      authorBio:
+        "Laozi, traditionally named Li Er, was a thinker of the Spring and Autumn period and the founder of Daoism; the Daodejing is attributed to him.",
+      analysis:
+        "A thousand-mile journey starts right under your feet; great goals are reached by attending to the small things at hand.",
+      background:
+        "From chapter 64 of the Daodejing; in context it follows 'a tree as big as a man's embrace grows from a tiny sprout; a nine-storey terrace rises from a heap of earth.'",
+      story:
+        "The line is often used to encourage people to keep their feet on the ground and value every small step.",
+    },
+  },
+  "zh:天行健，君子以自强不息。": {
+    translation:
+      "As Heaven's movement is ever strong, the noble person strives unceasingly to strengthen himself.",
+    details: {
+      authorBio:
+        "The Book of Changes (Zhouyi) is an ancient divination classic later interpreted by Confucians as the first of the classics; it was not the work of a single author or age.",
+      analysis:
+        "The heavens move with vigour and never rest; the noble person should follow that example and keep striving upward.",
+      background:
+        "From the 'Xiang' commentary on the Qian hexagram in the Book of Changes; it is often paired with 'As the earth's condition is receptive devotion, the noble person carries all things with broad virtue.'",
+      story:
+        "The phrase 'striving unceasingly' (ziqiang buxi) later became a key expression of the Chinese spirit and is often used as a school motto.",
+    },
+  },
+  "zh:不积跬步，无以至千里；不积小流，无以成江海。": {
+    translation:
+      "Without accumulating single steps, there is no way to reach a thousand miles; without gathering small streams, there is no way to form rivers and seas.",
+    details: {
+      authorBio:
+        "Xunzi (c. 313–238 BCE) was a thinker and educator at the end of the Warring States period and a leading Confucian; the book Xunzi is named after him.",
+      analysis:
+        "One cannot reach a thousand miles without piling up half-steps, nor form rivers and seas without gathering small streams; the line stresses the value of accumulation.",
+      background:
+        "From Xunzi's essay 'Encouraging Learning', which uses a chain of analogies to argue that learning depends on accumulation, perseverance and focus.",
+      story:
+        "A 'kui step' is half a pace; the saying is often used to urge people to value small daily progress.",
+    },
+  },
+  "zh:非淡泊无以明志，非宁静无以致远。": {
+    translation:
+      "Without detachment from fame and gain, one cannot clarify one's purpose; without inner calm, one cannot reach far.",
+    details: {
+      authorBio:
+        "Zhuge Liang (181–234) was chancellor of Shu Han during the Three Kingdoms period, a statesman and strategist, and author of the 'Memorial on Sending Out the Troops' and 'Admonition to His Son'.",
+      analysis:
+        "If one does not take fame and profit lightly, one's aims cannot become clear; if one does not keep a calm mind, one cannot reach distant goals.",
+      background:
+        "From 'Admonition to His Son' (Jie Zi Shu), a letter Zhuge Liang wrote to his son Zhuge Zhan.",
+      story:
+        "The preceding line reads 'The conduct of a noble person is to cultivate himself in stillness and nurture virtue through frugality', showing this was a father's advice on character and study.",
+    },
+  },
+  "zh:为天地立心，为生民立命，为往圣继绝学，为万世开太平。": {
+    translation:
+      "To establish a heart for Heaven and Earth, to secure life and purpose for the people, to carry on the lost learning of the sages, and to open lasting peace for all generations.",
+    details: {
+      authorBio:
+        "Zhang Zai (1020–1077) was a Northern Song thinker and educator, founder of the Guan school of Neo-Confucianism, known as Master Hengqu.",
+      analysis:
+        "To set up the enduring heart of Heaven and Earth, to settle the lives of the people, to continue the endangered learning of the sages, and to open an age of lasting peace for all generations.",
+      background:
+        "This was Zhang Zai's stated purpose in scholarship and life; later summarised as the 'Four Lines of Hengqu' and often seen as the ideal of Chinese intellectuals.",
+      story:
+        "The four lines move outward from Heaven and Earth to the people, the sages and all ages; they remain widely recited today.",
+    },
+  },
+  "zh:读万卷书，行万里路。": {
+    translation:
+      "Read ten thousand volumes and travel ten thousand miles.",
+    details: {
+      authorBio:
+        "Dong Qichang (1555–1636) was a Ming-dynasty painter, calligrapher and theorist from Huating, Songjiang, who advocated the 'Southern and Northern schools' theory of painting.",
+      analysis:
+        "One should read widely and also travel and practise widely, joining book learning with first-hand experience.",
+      background:
+        "From Dong Qichang's Huazhi (Purpose of Painting); the full passage reads: 'Read ten thousand volumes, travel ten thousand miles, cast worldly dust from the breast, and the hills and valleys will naturally take shape within.'",
+      story:
+        "The line later became a common maxim urging the unity of knowledge and practice.",
+    },
+  },
+  "zh:其实地上本没有路，走的人多了，也便成了路。": {
+    translation:
+      "In fact, there was no road on the ground to begin with; but when many people walk over it, a road is made.",
+    details: {
+      authorBio:
+        "Lu Xun (1881–1936), born Zhou Shuren, was a modern Chinese writer and thinker and a leading figure of the New Culture Movement.",
+      analysis:
+        "Roads are made by people walking; the line suggests that hope and the future must be opened up together rather than waited for.",
+      background:
+        "From the ending of Lu Xun's short story 'My Old Home', when the narrator 'I' reflects on hope while leaving his hometown.",
+      story:
+        "Just before it the text says 'Hope is neither something nor nothing'; the image of the road has become one of Lu Xun's most quoted lines.",
+    },
+  },
+  "zh:路遥知马力，日久见人心。": {
+    translation:
+      "A long road tests a horse's strength; long time reveals a person's heart.",
+    details: {
+      authorBio:
+        "The Zengguang Xianwen is a Ming-dynasty collection of popular proverbs and maxims; its compiler is unknown.",
+      analysis:
+        "Only a long journey shows a horse's endurance, and only long acquaintance shows what is truly in a person's heart.",
+      background:
+        "A widely circulated folk proverb included in Zengguang Xianwen and other old primers.",
+      story:
+        "It is often used to remind people that knowing someone takes time, so one should not judge too quickly.",
+    },
+  },
+  "zh:生于忧患，死于安乐。": {
+    translation:
+      "Born in hardship, one thrives; sunk in ease and pleasure, one perishes.",
+    details: {
+      authorBio:
+        "Mencius (c. 372–289 BCE), born Meng Ke, was a Warring States thinker and educator, a leading Confucian honoured as the 'Second Sage'.",
+      analysis:
+        "Hardship spurs people to strive and survive, while ease and indulgence lead to decline and ruin.",
+      background:
+        "From the Mencius, chapter 'Gaozi II', in the passage where Mencius speaks of Heaven about to lay a great charge on someone.",
+      story:
+        "The line is often used as a warning to stay alert to danger in times of peace.",
+    },
+  },
+
 };
 
 export default en;
