@@ -202,7 +202,7 @@ export function QuoteOfDay({ className = "" }: { className?: string }) {
 
       {detailOpen && activeQuote ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-start p-4 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={t("金句详情")}
@@ -210,9 +210,9 @@ export function QuoteOfDay({ className = "" }: { className?: string }) {
           <div
             aria-hidden="true"
             onClick={() => setDetailOpen(false)}
-            className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
           />
-          <div className="td-panel td-scroll relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto p-6 shadow-2xl">
+          <div className="td-panel td-scroll relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto p-6 text-left">
             <header className="mb-4 flex items-start justify-between gap-4">
               <div className="flex items-center gap-2 text-[11px] tracking-[0.18em] text-muted-foreground">
                 <span>{t("金句详情")}</span>
