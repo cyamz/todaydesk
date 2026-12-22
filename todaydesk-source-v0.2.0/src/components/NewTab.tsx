@@ -22,6 +22,7 @@ import { CalendarPanel } from "./CalendarPanel";
 import { WeekReview } from "./WeekReview";
 import { FocusTimer } from "./FocusTimer";
 import { SettingsPanel } from "./SettingsPanel";
+import { useT } from "@/hooks/use-i18n";
 
 function ProgressStat({ label, value, caption }: { label: string; value: number; caption: string }) {
   return (
@@ -46,14 +47,15 @@ function ProgressStats() {
   const now = useSyncExternalStore(subscribeClock, nowDate, nowDate);
   const year = yearProgress(now);
   const week = weekProgress(now);
+  const t = useT();
   return (
     <div className="flex flex-wrap gap-8">
       <ProgressStat
-        label="年度进度"
+        label={t("年度进度")}
         value={Math.round((year.done / year.total) * 100)}
-        caption={`第 ${year.done} / ${year.total} 天`}
+        caption={t("第 {done} / {total} 天", { done: year.done, total: year.total })}
       />
-      <ProgressStat label="本周进度" value={week} caption="周一为一周起点" />
+      <ProgressStat label={t("本周进度")} value={week} caption={t("周一为一周起点")} />
     </div>
   );
 }
@@ -70,6 +72,7 @@ function BrandMark({ className }: { className?: string }) {
 
 export function NewTab() {
   const { settings, wallpaperPhoto, quote } = useAppState();
+  const t = useT();
   const customWallpaper = useCustomWallpaper();
   const { resolvedTheme, setTheme } = useTheme();
   const [panelOpen, setPanelOpen] = useState(false);
@@ -96,9 +99,20 @@ export function NewTab() {
   // 每日一句：关闭显示时不发请求；跨天、换源、到期或上次没取到就补一句
   useEffect(() => {
     if (!settings.showQuote) return;
-    if (isQuoteFresh(quote, settings.quoteSource, todayKey, quoteRefreshSec)) return;
+    if (
+      isQuoteFresh(quote, settings.quoteSource, todayKey, quoteRefreshSec, settings.builtinQuoteLangs)
+    ) {
+      return;
+    }
     void loadQuote(settings.quoteSource, { fresh: quoteRefreshSec > 0 });
-  }, [quote, settings.quoteSource, settings.showQuote, todayKey, quoteRefreshSec]);
+  }, [
+    quote,
+    settings.quoteSource,
+    settings.showQuote,
+    settings.builtinQuoteLangs,
+    todayKey,
+    quoteRefreshSec,
+  ]);
 
   // 定时刷新：每次换成功后 effect 重跑，下一轮从新照片的 fetchedAt 重新计时
   useEffect(() => {
@@ -128,6 +142,7 @@ export function NewTab() {
     resolvedTheme === "dark" ||
     (resolvedTheme === undefined && typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-color-scheme: dark)").matches));
   const mode = settings.theme === "dark" || (settings.theme === "auto" && systemDark) ? "dark" : "light";
+  const panelTone = settings.panelTone === "auto" ? mode : settings.panelTone;
   const wallpaper = getWallpaper(settings.wallpaper);
   const remotePhoto =
     onlineSource && isWallpaperPhotoFresh(wallpaperPhoto, onlineSource, todayKey, settings.wallpaperRefreshSec)
@@ -144,6 +159,8 @@ export function NewTab() {
 
   return (
     <div
+      data-panel-tone={panelTone}
+      data-panel-blur={settings.panelBlur}
       className={
         "relative min-h-[100dvh] text-foreground" +
         (wallpaperVideo ? " td-video-wallpaper" : "") +
@@ -185,8 +202,8 @@ export function NewTab() {
           <button
             type="button"
             onClick={() => setPanelOpen(true)}
-            aria-label="打开设置"
-            title="设置"
+            aria-label={t("打开设置")}
+            title={t("设置")}
             className="td-btn td-inset absolute right-0 top-1 size-9 shrink-0 text-muted-foreground hover:text-foreground"
           >
             <SettingsIcon className="size-4" />
@@ -209,7 +226,7 @@ export function NewTab() {
           <div className="flex min-w-0 flex-col items-start gap-1.5">
             <span className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-muted-foreground">
               <BrandMark className="size-3.5" />
-              朝夕
+              {t("朝夕")}
             </span>
             {remotePhoto ? (
               <a
@@ -227,7 +244,7 @@ export function NewTab() {
                 className="max-w-[min(70vw,520px)] truncate text-[11px] text-muted-foreground/85"
                 title={customName}
               >
-                本地背景 · {customName}
+                {t("本地背景 · {name}", { name: customName })}
               </span>
             ) : null}
           </div>

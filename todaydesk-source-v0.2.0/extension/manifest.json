@@ -12,7 +12,7 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "identity", "identity.email", "favicon"],
   "optional_host_permissions": [
     "https://www.bing.com/*",
     "https://wallhaven.cc/*",

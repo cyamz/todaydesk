@@ -9,6 +9,7 @@ import { Check, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { dateOfKey, relativeDayLabel, shortDateLabel } from "@/lib/dates";
 import { useTodayKey } from "@/hooks/use-today";
 import { createId, setState, useAppState } from "@/lib/storage";
+import { useLanguage, useT } from "@/hooks/use-i18n";
 import type { TodoItem } from "@/lib/types";
 
 /** 未完成在前（按创建时间升序），已完成沉底（按完成时间降序） */
@@ -43,6 +44,7 @@ type TodoRowProps = {
 };
 
 function TodoRow({ todo, dayLabel, onMoveToToday }: TodoRowProps) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(todo.text);
 
@@ -69,7 +71,7 @@ function TodoRow({ todo, dayLabel, onMoveToToday }: TodoRowProps) {
       <button
         type="button"
         onClick={() => toggleTodo(todo.id)}
-        aria-label={todo.done ? `标记「${todo.text}」为未完成` : `完成「${todo.text}」`}
+        aria-label={todo.done ? t("把「{text}」标记为未完成", { text: todo.text }) : t("完成「{text}」", { text: todo.text })}
         aria-pressed={todo.done}
         className={`flex size-[18px] shrink-0 items-center justify-center rounded-full border transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
           todo.done
@@ -89,7 +91,7 @@ function TodoRow({ todo, dayLabel, onMoveToToday }: TodoRowProps) {
           autoFocus
           value={draft}
           maxLength={140}
-          aria-label="编辑待办内容"
+          aria-label={t("编辑待办内容")}
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
@@ -109,7 +111,7 @@ function TodoRow({ todo, dayLabel, onMoveToToday }: TodoRowProps) {
       ) : (
         <span
           onDoubleClick={startEdit}
-          title="双击编辑"
+          title={t("双击编辑")}
           className={`flex-1 break-words text-sm leading-relaxed transition-colors duration-200 ${
             todo.done ? "text-muted-foreground/60 line-through decoration-muted-foreground/40" : "text-foreground"
           }`}
@@ -122,10 +124,10 @@ function TodoRow({ todo, dayLabel, onMoveToToday }: TodoRowProps) {
         <button
           type="button"
           onClick={() => onMoveToToday(todo.id)}
-          aria-label={`把「${todo.text}」移到今天`}
+          aria-label={t("把「{text}」移到今天", { text: todo.text })}
           className="td-btn shrink-0 px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
         >
-          移到今天
+          {t("移到今天")}
         </button>
       ) : null}
 
@@ -133,7 +135,7 @@ function TodoRow({ todo, dayLabel, onMoveToToday }: TodoRowProps) {
         <button
           type="button"
           onClick={startEdit}
-          aria-label={`编辑「${todo.text}」`}
+          aria-label={t("编辑「{text}」", { text: todo.text })}
           className="td-btn size-7 shrink-0 text-muted-foreground opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-foreground"
         >
           <Pencil className="size-3.5" />
@@ -143,7 +145,7 @@ function TodoRow({ todo, dayLabel, onMoveToToday }: TodoRowProps) {
       <button
         type="button"
         onClick={() => removeTodo(todo.id)}
-        aria-label={`删除「${todo.text}」`}
+        aria-label={t("删除「{text}」", { text: todo.text })}
         className="td-btn size-7 shrink-0 text-muted-foreground opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-destructive"
       >
         <Trash2 className="size-3.5" />
@@ -154,6 +156,8 @@ function TodoRow({ todo, dayLabel, onMoveToToday }: TodoRowProps) {
 
 export function TodoPanel() {
   const { todos, dayNotes } = useAppState();
+  const t = useT();
+  const lang = useLanguage();
   const [draft, setDraft] = useState("");
   const [showArchive, setShowArchive] = useState(false);
   const today = useTodayKey();
@@ -181,8 +185,8 @@ export function TodoPanel() {
     }
     return [...groups]
       .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([day, items]) => ({ day, items: sortTodos(items), label: shortDateLabel(dateOfKey(day), todayDate), note: dayNotes[day] ?? "" }));
-  }, [todos, dayNotes, today, todayDate]);
+      .map(([day, items]) => ({ day, items: sortTodos(items), label: shortDateLabel(dateOfKey(day), todayDate, lang), note: dayNotes[day] ?? "" }));
+  }, [todos, dayNotes, today, todayDate, lang]);
   const archiveCount = archive.reduce((sum, group) => sum + group.items.length, 0);
   const futureCount = todos.reduce((sum, t) => sum + (t.day > today ? 1 : 0), 0);
 
@@ -207,9 +211,9 @@ export function TodoPanel() {
   return (
     <section className="td-panel td-rise flex flex-col p-5">
       <header className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-semibold tracking-tight text-foreground">今日待办</h2>
+        <h2 className="text-sm font-semibold tracking-tight text-foreground">{t("今日待办")}</h2>
         <span className="text-xs tabular-nums text-muted-foreground">
-          {total === 0 ? "今天还没有安排" : `已完成 ${doneCount}/${total}`}
+          {total === 0 ? t("今天还没有安排") : t("已完成 {done}/{total}", { done: doneCount, total })}
         </span>
       </header>
 
@@ -224,8 +228,8 @@ export function TodoPanel() {
               submit();
             }
           }}
-          placeholder="记一件今天要完成的事"
-          aria-label="新增待办事项"
+          placeholder={t("记一件今天要完成的事")}
+          aria-label={t("新增待办事项")}
           maxLength={140}
           className="td-input text-sm"
         />
@@ -233,7 +237,7 @@ export function TodoPanel() {
           type="button"
           onClick={submit}
           disabled={!draft.trim()}
-          aria-label="添加待办"
+          aria-label={t("添加待办")}
           className="td-btn size-7 shrink-0 bg-primary/90 text-primary-foreground hover:bg-primary disabled:pointer-events-none disabled:opacity-35"
         >
           <Plus className="size-4" />
@@ -253,15 +257,15 @@ export function TodoPanel() {
               onClick={clearDone}
               className="td-btn mt-2 self-start text-xs text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
             >
-              清除已完成（{doneCount}）
+              {t("清除已完成（{count}）", { count: doneCount })}
             </button>
           ) : null}
         </>
       ) : (
         <p className="py-6 text-center text-xs leading-relaxed text-muted-foreground/80">
-          先写下一件要做的事，
+          {t("先写下一件要做的事，")}
           <br />
-          让今天有个明确的起点。
+          {t("让今天有个明确的起点。")}
         </p>
       )}
 
@@ -269,14 +273,14 @@ export function TodoPanel() {
         <div className="mt-4 border-t border-border/50 pt-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="text-xs font-medium text-muted-foreground">
-              之前未完成 <span className="tabular-nums text-foreground/70">{overdue.length}</span>
+              {t("之前未完成")} <span className="tabular-nums text-foreground/70">{overdue.length}</span>
             </h3>
             <button
               type="button"
               onClick={() => moveToToday(overdue.map((t) => t.id))}
               className="td-btn text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
-              全部移到今天
+              {t("全部移到今天")}
             </button>
           </div>
           <ul className="td-scroll flex max-h-[24vh] flex-col gap-2 overflow-y-auto pr-1">
@@ -284,7 +288,7 @@ export function TodoPanel() {
               <TodoRow
                 key={todo.id}
                 todo={todo}
-                dayLabel={relativeDayLabel(todo.day, todayDate)}
+                dayLabel={relativeDayLabel(todo.day, todayDate, lang)}
                 onMoveToToday={(id) => moveToToday([id])}
               />
             ))}
@@ -301,7 +305,7 @@ export function TodoPanel() {
             className="td-btn -ml-1 gap-1 text-xs text-muted-foreground hover:text-foreground"
           >
             <ChevronRight className={`size-3.5 transition-transform duration-200 ${showArchive ? "rotate-90" : ""}`} />
-            {showArchive ? "收起往期" : `查看往期已完成（${archiveCount}）`}
+            {showArchive ? t("收起往期") : t("查看往期已完成（{count}）", { count: archiveCount })}
           </button>
           {showArchive ? (
             <ul className="td-scroll mt-2 flex max-h-[30vh] flex-col gap-3 overflow-y-auto pr-1">
@@ -324,7 +328,9 @@ export function TodoPanel() {
       ) : null}
 
       {futureCount > 0 ? (
-        <p className="mt-3 text-[11px] text-muted-foreground/70">另有 {futureCount} 条安排在之后的日期，可在日历里查看</p>
+        <p className="mt-3 text-[11px] text-muted-foreground/70">
+          {t("另有 {count} 条安排在之后的日期，可在日历里查看", { count: futureCount })}
+        </p>
       ) : null}
     </section>
   );

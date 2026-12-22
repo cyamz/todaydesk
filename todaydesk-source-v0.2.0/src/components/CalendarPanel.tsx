@@ -2,11 +2,14 @@
 // DayCell、DayEditor、DayTodoRow 与本容器共享选中态和写入回调，属紧耦合父子组件，全部内联在本文件。
 // 数据读写只用 @/lib/storage 的 useAppState / setState，不通过 props 传业务数据。
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Minus, Pencil, Plus, X } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, Minus, Pencil, Plus, X } from "lucide-react";
+import { toast } from "sonner";
 import { dateKey, dateOfKey, formatFullDate, pad2 } from "@/lib/dates";
+import { buildTodoCsv, downloadCsv } from "@/lib/csv-export";
 import { dayMeta } from "@/lib/holidays";
-import { lunarLabel } from "@/lib/lunar";
+import { lunarLabel, solarTerm } from "@/lib/lunar";
 import { useTodayKey } from "@/hooks/use-today";
+import { useLanguage, useT } from "@/hooks/use-i18n";
 import { createId, setState, useAppState } from "@/lib/storage";
 import type { TodoItem } from "@/lib/types";
 
@@ -43,12 +46,25 @@ type DayCellProps = {
 };
 
 function DayCell({ cell, todayKey, selectedKey, todoCount, onSelect }: DayCellProps) {
+  const t = useT();
+  const lang = useLanguage();
   const { date, key, inMonth } = cell;
   const meta = dayMeta(date);
-  const label = meta.holiday ?? meta.festival ?? "";
-  const lunar = lunarLabel(date);
+  const term = solarTerm(date);
+  const rawLabel = meta.holiday ?? meta.festival ?? term ?? "";
+  const label = rawLabel ? t(rawLabel) : "";
+  // 节气与节日用不同颜色区分，只有节气时用青绿色
+  const isTermOnly = !meta.holiday && !meta.festival && !!term;
+  const lunar = lunarLabel(date, lang);
   const isToday = key === todayKey;
   const isSelected = key === selectedKey;
+  const dateText = formatFullDate(date, lang);
+  const dateWithLabel = label ? t("{date}，{name}", { date: dateText, name: label }) : dateText;
+  const ariaLabel = meta.rest
+    ? t("{date}，休息", { date: dateWithLabel })
+    : meta.workday
+      ? t("{date}，调休上班", { date: dateWithLabel })
+      : dateWithLabel;
 
   // 补白格不可选，避免误改上下月数据
   if (!inMonth) {
@@ -67,7 +83,7 @@ function DayCell({ cell, todayKey, selectedKey, todoCount, onSelect }: DayCellPr
     <button
       type="button"
       onClick={() => onSelect(key)}
-      aria-label={`${formatFullDate(date)}${label ? `，${label}` : ""}${meta.rest ? "，休息" : ""}${meta.workday ? "，调休上班" : ""}`}
+      aria-label={ariaLabel}
       aria-pressed={isSelected}
       className={[
         "relative flex h-[52px] flex-col items-center justify-start gap-0.5 rounded-lg px-1 pt-1 text-left transition-colors duration-150",
@@ -85,11 +101,11 @@ function DayCell({ cell, todayKey, selectedKey, todoCount, onSelect }: DayCellPr
             isSelected
               ? "bg-primary-foreground/20 text-primary-foreground"
               : meta.rest
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                : "bg-orange-500/15 text-orange-600 dark:text-orange-400",
+                ? "bg-emerald-500/15 text-emerald-400"
+                : "bg-orange-500/15 text-orange-400",
           ].join(" ")}
         >
-          {meta.rest ? "休" : "班"}
+          {meta.rest ? t("休") : t("班")}
         </span>
       ) : null}
 
@@ -113,9 +129,11 @@ function DayCell({ cell, todayKey, selectedKey, todoCount, onSelect }: DayCellPr
           "line-clamp-1 w-full text-center text-[9px] leading-tight",
           isSelected
             ? "text-primary-foreground/85"
-            : label
-              ? "font-medium text-rose-500/90 dark:text-rose-400/90"
-              : "text-muted-foreground/75",
+            : isTermOnly
+              ? "font-medium text-emerald-400/90"
+              : label
+                ? "font-medium text-rose-400/90"
+                : "text-muted-foreground/75",
         ].join(" ")}
       >
         {label || lunar}
@@ -147,6 +165,7 @@ type DayTodoRowProps = {
 };
 
 function DayTodoRow({ todo, onToggle, onRemove, onRename }: DayTodoRowProps) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(todo.text);
 
@@ -167,7 +186,11 @@ function DayTodoRow({ todo, onToggle, onRemove, onRename }: DayTodoRowProps) {
       <button
         type="button"
         onClick={() => onToggle(todo.id)}
-        aria-label={todo.done ? `把「${todo.text}」标记为未完成` : `完成「${todo.text}」`}
+        aria-label={
+          todo.done
+            ? t("把「{text}」标记为未完成", { text: todo.text })
+            : t("完成「{text}」", { text: todo.text })
+        }
         aria-pressed={todo.done}
         className={[
           "flex size-[17px] shrink-0 items-center justify-center rounded-full border transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -184,7 +207,7 @@ function DayTodoRow({ todo, onToggle, onRemove, onRename }: DayTodoRowProps) {
           autoFocus
           value={draft}
           maxLength={140}
-          aria-label="编辑待办内容"
+          aria-label={t("编辑待办内容")}
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
@@ -206,7 +229,7 @@ function DayTodoRow({ todo, onToggle, onRemove, onRename }: DayTodoRowProps) {
       ) : (
         <span
           onDoubleClick={startEdit}
-          title="双击编辑"
+          title={t("双击编辑")}
           className={[
             "flex-1 break-words text-sm leading-snug transition-colors duration-200",
             todo.done ? "text-muted-foreground/60 line-through decoration-muted-foreground/40" : "text-foreground",
@@ -220,7 +243,7 @@ function DayTodoRow({ todo, onToggle, onRemove, onRename }: DayTodoRowProps) {
         <button
           type="button"
           onClick={startEdit}
-          aria-label={`编辑「${todo.text}」`}
+          aria-label={t("编辑「{text}」", { text: todo.text })}
           className="td-btn size-6 shrink-0 text-muted-foreground opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-foreground"
         >
           <Pencil className="size-3" />
@@ -230,7 +253,7 @@ function DayTodoRow({ todo, onToggle, onRemove, onRename }: DayTodoRowProps) {
       <button
         type="button"
         onClick={() => onRemove(todo.id)}
-        aria-label={`删除「${todo.text}」`}
+        aria-label={t("删除「{text}」", { text: todo.text })}
         className="td-btn size-6 shrink-0 text-muted-foreground opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-destructive"
       >
         <X className="size-3.5" />
@@ -240,7 +263,9 @@ function DayTodoRow({ todo, onToggle, onRemove, onRename }: DayTodoRowProps) {
 }
 
 export function CalendarPanel() {
-  const { todos, dayNotes, focusLog } = useAppState();
+  const { todos, dayNotes, focusLog, settings } = useAppState();
+  const t = useT();
+  const lang = useLanguage();
   // 「今天」跨午夜会变，不能在挂载时算一次就用到底
   const todayKey = useTodayKey();
   const today = useMemo(() => dateOfKey(todayKey), [todayKey]);
@@ -347,33 +372,72 @@ export function CalendarPanel() {
     });
   }
 
+  /** 导出给定日期范围的 CSV：只保留有待办或备注的日子，每个待办一行 */
+  function exportCsv(days: Date[], filename: string, label: string): void {
+    const payload = days
+      .map((date) => {
+        const key = dateKey(date);
+        const dayTodos = (todos ?? [])
+          .filter((t) => t.day === key)
+          .sort((a, b) => a.createdAt - b.createdAt)
+          .map((t) => ({ text: t.text, done: t.done }));
+        return { date, todos: dayTodos, note: dayNotes?.[key] ?? "" };
+      })
+      .filter((day) => day.todos.length > 0 || day.note.trim());
+    downloadCsv(filename, buildTodoCsv(payload, lang));
+    toast.success(t("已导出{label} CSV（{count} 天）", { label, count: payload.length }));
+  }
+
+  function exportMonthCsv(): void {
+    const monthDays = new Date(view.year, view.month + 1, 0).getDate();
+    const days = Array.from(
+      { length: monthDays },
+      (_, i) => new Date(view.year, view.month, i + 1, 12, 0, 0, 0),
+    );
+    exportCsv(
+      days,
+      `todaydesk-${view.year}-${pad2(view.month + 1)}.csv`,
+      t("{year} 年 {month} 月", { year: view.year, month: view.month + 1 }),
+    );
+  }
+
+  function exportYearCsv(): void {
+    const days: Date[] = [];
+    for (let d = new Date(view.year, 0, 1, 12, 0, 0, 0); d.getFullYear() === view.year; ) {
+      days.push(d);
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12, 0, 0, 0);
+    }
+    exportCsv(days, `todaydesk-${view.year}.csv`, t("{year} 年", { year: view.year }));
+  }
+
   const holidayName = selectedMeta.holiday ?? "";
   const festivalName = selectedMeta.festival ?? "";
-  const badgeText = selectedMeta.rest ? "休息" : selectedMeta.workday ? "调休上班" : "工作日";
+  const termName = solarTerm(selectedDate);
+  const badgeText = selectedMeta.rest ? t("休息") : selectedMeta.workday ? t("调休上班") : t("工作日");
 
   return (
     <section className="td-panel td-rise p-5">
       <header className="mb-3 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-medium tracking-wide text-foreground">
           <CalendarDays className="size-4 text-muted-foreground" />
-          日历
+          {t("日历")}
         </h2>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => moveMonth(-1)}
-            aria-label="上个月"
+            aria-label={t("上个月")}
             className="td-btn td-inset size-7 text-muted-foreground hover:text-foreground"
           >
             <ChevronLeft className="size-3.5" />
           </button>
           <span className="min-w-[86px] text-center text-xs tabular-nums text-foreground/85">
-            {view.year} 年 {view.month + 1} 月
+            {t("{year} 年 {month} 月", { year: view.year, month: view.month + 1 })}
           </span>
           <button
             type="button"
             onClick={() => moveMonth(1)}
-            aria-label="下个月"
+            aria-label={t("下个月")}
             className="td-btn td-inset size-7 text-muted-foreground hover:text-foreground"
           >
             <ChevronRight className="size-3.5" />
@@ -383,7 +447,7 @@ export function CalendarPanel() {
             onClick={gotoToday}
             className="td-btn td-inset ml-1 h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
           >
-            回今天
+            {t("回今天")}
           </button>
         </div>
       </header>
@@ -397,7 +461,7 @@ export function CalendarPanel() {
               index >= 5 ? "text-muted-foreground/70" : "text-muted-foreground",
             ].join(" ")}
           >
-            {label}
+            {t(label)}
           </div>
         ))}
 
@@ -413,35 +477,62 @@ export function CalendarPanel() {
         ))}
       </div>
 
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[11px] text-muted-foreground/75">{t("按月 / 按年导出含待办与备注的 CSV")}</span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={exportMonthCsv}
+            className="td-btn td-inset h-7 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+          >
+            <Download className="size-3" />
+            {t("本月 CSV")}
+          </button>
+          <button
+            type="button"
+            onClick={exportYearCsv}
+            className="td-btn td-inset h-7 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+          >
+            <Download className="size-3" />
+            {t("本年 CSV")}
+          </button>
+        </div>
+      </div>
+
       {!selectedMeta.covered ? (
-        <p className="mt-3 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">
-          {selectedDate.getFullYear()} 年的官方放假安排尚未内置，仅按周末判断休息。
+        <p className="mt-3 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-300">
+          {t("{year} 年官方放假安排尚未内置，仅按周末判断休息。", { year: selectedDate.getFullYear() })}
         </p>
       ) : null}
 
       {/* 选中日编辑区 */}
       <div className="mt-4 border-t border-border/60 pt-4">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <h3 className="text-sm font-medium text-foreground">{formatFullDate(selectedDate)}</h3>
-          {holidayName ? <span className="text-xs text-rose-500 dark:text-rose-400">{holidayName}</span> : null}
+          <h3 className="text-sm font-medium text-foreground">{formatFullDate(selectedDate, lang)}</h3>
+          {holidayName ? <span className="text-xs text-rose-400">{t(holidayName)}</span> : null}
           {!holidayName && festivalName ? (
-            <span className="text-xs text-rose-500/85 dark:text-rose-400/85">{festivalName}</span>
+            <span className="text-xs text-rose-400/85">{t(festivalName)}</span>
           ) : null}
-          <span className="text-xs text-muted-foreground">{lunarLabel(selectedDate)}</span>
+          {termName && termName !== "清明" ? (
+            <span className="text-xs text-emerald-400">{t(termName)}</span>
+          ) : null}
+          <span className="text-xs text-muted-foreground">{lunarLabel(selectedDate, lang)}</span>
           <span
             className={[
               "rounded px-1.5 text-[11px] leading-[17px]",
               selectedMeta.rest
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                ? "bg-emerald-500/15 text-emerald-400"
                 : selectedMeta.workday
-                  ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
+                  ? "bg-orange-500/15 text-orange-400"
                   : "bg-muted text-muted-foreground",
             ].join(" ")}
           >
             {badgeText}
           </span>
           {isEditingOtherDay ? (
-            <span className="text-[11px] text-muted-foreground/80">正在编辑{selectedKey < todayKey ? "历史" : "未来"}日期</span>
+            <span className="text-[11px] text-muted-foreground/80">
+              {selectedKey < todayKey ? t("正在编辑历史日期") : t("正在编辑未来日期")}
+            </span>
           ) : null}
         </div>
 
@@ -450,8 +541,8 @@ export function CalendarPanel() {
             ref={noteRef}
             value={noteDraft}
             maxLength={60}
-            aria-label="当天备注"
-            placeholder="给这天留一句话，如「出差上海」"
+            aria-label={t("当天备注")}
+            placeholder={t("给这天留一句话，如「出差上海」")}
             className="td-input text-sm"
             onChange={(event) => setNoteDraft(event.target.value)}
             onBlur={commitNote}
@@ -472,8 +563,8 @@ export function CalendarPanel() {
           <input
             value={todoDraft}
             maxLength={140}
-            aria-label={`为 ${selectedKey} 新增待办`}
-            placeholder={isEditingOtherDay ? "给这一天补一件要做的事" : "记一件今天要完成的事"}
+            aria-label={t("为 {date} 新增待办", { date: selectedKey })}
+            placeholder={isEditingOtherDay ? t("给这一天补一件要做的事") : t("记一件今天要完成的事")}
             className="td-input text-sm"
             onChange={(event) => setTodoDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -489,7 +580,7 @@ export function CalendarPanel() {
             type="button"
             onClick={addTodo}
             disabled={!todoDraft.trim()}
-            aria-label="添加待办"
+            aria-label={t("添加待办")}
             className="td-btn size-7 shrink-0 bg-primary/90 text-primary-foreground hover:bg-primary disabled:pointer-events-none disabled:opacity-35"
           >
             <Plus className="size-4" />
@@ -509,34 +600,36 @@ export function CalendarPanel() {
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-center text-xs text-muted-foreground/80">这一天还没有待办</p>
+          <p className="mt-3 text-center text-xs text-muted-foreground/80">{t("这一天还没有待办")}</p>
         )}
 
-        <div className="mt-2.5 flex items-center gap-2 text-[11px] text-muted-foreground/80">
-          <span>
-            当天专注 <span className="tabular-nums text-foreground/80">{selectedFocus}</span> 段
-            {selectedFocus === 0 ? " · 尚无记录" : ""}
-          </span>
-          <div className="ml-auto flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => adjustFocus(-1)}
-              disabled={selectedFocus === 0}
-              aria-label={`减少 ${selectedKey} 的专注段数`}
-              className="td-btn td-inset size-6 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-35"
-            >
-              <Minus className="size-3" />
-            </button>
-            <button
-              type="button"
-              onClick={() => adjustFocus(1)}
-              aria-label={`增加 ${selectedKey} 的专注段数`}
-              className="td-btn td-inset size-6 text-muted-foreground hover:text-foreground"
-            >
-              <Plus className="size-3" />
-            </button>
+        {settings.showTimer ? (
+          <div className="mt-2.5 flex items-center gap-2 text-[11px] text-muted-foreground/80">
+            <span>
+              {t("当天专注")} <span className="tabular-nums text-foreground/80">{selectedFocus}</span> {t("段")}
+              {selectedFocus === 0 ? t(" · 尚无记录") : ""}
+            </span>
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => adjustFocus(-1)}
+                disabled={selectedFocus === 0}
+                aria-label={t("减少 {date} 的专注段数", { date: selectedKey })}
+                className="td-btn td-inset size-6 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-35"
+              >
+                <Minus className="size-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => adjustFocus(1)}
+                aria-label={t("增加 {date} 的专注段数", { date: selectedKey })}
+                className="td-btn td-inset size-6 text-muted-foreground hover:text-foreground"
+              >
+                <Plus className="size-3" />
+              </button>
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
     </section>
   );

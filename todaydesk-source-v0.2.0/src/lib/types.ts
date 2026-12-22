@@ -1,5 +1,9 @@
 /** 跨组件共享的数据契约：所有面板都通过 lib/storage 读写这一份状态。 */
+import type { Language } from "./i18n";
+import type { BuiltinQuoteLang } from "./builtin-curated";
+import type { PanelBlur, PanelTone } from "./panel-style";
 import type { Quote, QuoteSourceId } from "./quote-sources";
+import type { TimerStyleId } from "./timer-styles";
 import type { WallpaperPhoto, WallpaperSourceId } from "./wallpaper-sources";
 
 export type QuickLink = {
@@ -25,6 +29,12 @@ export type TodoItem = {
 export type ThemePref = "auto" | "light" | "dark";
 
 export type Settings = {
+  /** 界面语言，默认简体中文 */
+  language: Language;
+  /** 面板框体底色：黑色 / 白色 / 跟随页面主题 */
+  panelTone: PanelTone;
+  /** 面板毛玻璃模糊强度（px），0 表示关闭 */
+  panelBlur: PanelBlur;
   displayName: string;
   theme: ThemePref;
   /** 壁纸预设 id，见 lib/wallpapers */
@@ -42,10 +52,14 @@ export type Settings = {
   showQuote: boolean;
   /** "builtin" = 离线内置摘句；其他 = 订阅中的在线来源（见 lib/quote-sources） */
   quoteSource: QuoteSourceId;
+  /** 内置摘句启用的语言包（可多选） */
+  builtinQuoteLangs: BuiltinQuoteLang[];
   /** 摘句自动刷新秒数；0 = 每天一次（保持旧行为） */
   quoteRefreshSec: number;
   focusMinutes: number;
   breakMinutes: number;
+  /** 专注计时数字的艺术样式，见 lib/timer-styles */
+  timerStyle: TimerStyleId;
 };
 
 export type AppState = {

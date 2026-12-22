@@ -4,8 +4,10 @@
 import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ClipboardCopy, Pencil } from "lucide-react";
 import { dateKey, dateOfKey, weekdayLabel } from "@/lib/dates";
+import { buildTodoCsv } from "@/lib/csv-export";
 import { dayMetaOfKey } from "@/lib/holidays";
 import { useTodayKey } from "@/hooks/use-today";
+import { useLanguage, useT } from "@/hooks/use-i18n";
 import { setState, useAppState } from "@/lib/storage";
 
 /** ISO 风格周序号：该年包含周四的那一周为第 1 周 */
@@ -47,8 +49,11 @@ type DayRow = {
 };
 
 export function WeekReview() {
+  const t = useT();
+  const lang = useLanguage();
   const state = useAppState();
   const { todos, focusLog, dayNotes } = state;
+  const showTimer = state.settings.showTimer;
   const notes = dayNotes && typeof dayNotes === "object" ? dayNotes : {};
   const allTodos = todos?.length ? todos : [];
 
@@ -73,23 +78,23 @@ export function WeekReview() {
       let badge = "";
       let badgeTone: DayRow["badgeTone"] = "none";
       if (meta.holiday) {
-        badge = `${meta.holiday}·休`;
+        badge = t("{holiday}·休", { holiday: t(meta.holiday) });
         badgeTone = "rest";
       } else if (meta.festival) {
-        badge = meta.festival;
+        badge = t(meta.festival);
         badgeTone = meta.rest ? "rest" : "none";
       } else if (meta.workday) {
-        badge = "调休上班";
+        badge = t("调休上班");
         badgeTone = "work";
       } else if (meta.rest) {
-        badge = "休息";
+        badge = t("休息");
         badgeTone = "rest";
       }
       list.push({
         key,
         date,
         label: monthDay(date),
-        weekday: weekdayLabel(date),
+        weekday: weekdayLabel(date, lang),
         badge,
         badgeTone,
         total: dayTodos.length,
@@ -101,7 +106,7 @@ export function WeekReview() {
       });
     }
     return list;
-  }, [allTodos, focusLog, notes, todayKey, weekStart]);
+  }, [allTodos, focusLog, notes, todayKey, weekStart, lang, t]);
 
   const totalDone = rows.reduce((sum, r) => sum + r.done, 0);
   const totalAll = rows.reduce((sum, r) => sum + r.total, 0);
@@ -134,29 +139,20 @@ export function WeekReview() {
     setDraftNote("");
   }
 
-  function buildSummary(): string {
-    const range = `${monthDay(weekStart)} - ${monthDay(weekEnd)}`;
-    const lines = [
-      `每周总结 ${range}（第 ${isoWeekNumber(weekStart)} 周）`,
-      `完成率 ${rate}% · 完成 ${totalDone}/${totalAll} 条 · 专注 ${totalFocus} 段`,
-      busiest ? `最忙一天：${busiest.label}（完成 ${busiest.done} 条）` : "本周还没有完成记录",
-      "",
-      ...rows.map((row) => {
-        const marks = [row.badge, row.isToday ? "今天" : ""].filter(Boolean).join(" ");
-        const parts = [
-          `${row.label} ${row.weekday}${marks ? `（${marks}）` : ""}`,
-          `完成 ${row.done}/${row.total}`,
-          row.focus > 0 ? `专注 ${row.focus} 段` : "",
-          row.note ? `备注：${row.note}` : "",
-        ].filter(Boolean);
-        return `  ${parts.join(" · ")}`;
-      }),
-    ];
-    return lines.join("\n");
+  function buildCsv(): string {
+    const days = rows.map((row) => ({
+      date: row.date,
+      todos: allTodos
+        .filter((t) => t.day === row.key)
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .map((t) => ({ text: t.text, done: t.done })),
+      note: row.note,
+    }));
+    return buildTodoCsv(days, lang);
   }
 
-  async function copySummary(): Promise<void> {
-    const text = buildSummary();
+  async function copyCsv(): Promise<void> {
+    const text = buildCsv();
     try {
       if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
       await navigator.clipboard.writeText(text);
@@ -164,7 +160,7 @@ export function WeekReview() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // 降级：给出可选中复制的纯文本域
+      // 降级：给出可选中复制的 CSV 文本域
       setFallbackText(text);
     }
   }
@@ -177,12 +173,12 @@ export function WeekReview() {
       <header className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-medium tracking-wide text-foreground">
           <Check className="size-4 text-muted-foreground" />
-          每周总结
+          {t("每周总结")}
         </h2>
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="上一周"
+            aria-label={t("上一周")}
             disabled={!canGoPrev}
             onClick={() => setWeekOffset((v) => v - 1)}
             className="td-btn td-inset size-7 text-muted-foreground hover:text-foreground disabled:opacity-35"
@@ -191,7 +187,7 @@ export function WeekReview() {
           </button>
           <button
             type="button"
-            aria-label="下一周"
+            aria-label={t("下一周")}
             disabled={!canGoNext}
             onClick={() => setWeekOffset((v) => (v < 0 ? v + 1 : v))}
             className="td-btn td-inset size-7 text-muted-foreground hover:text-foreground disabled:opacity-35"
@@ -201,23 +197,23 @@ export function WeekReview() {
           <button
             type="button"
             onClick={() => setWeekOffset(0)}
-            aria-label="回到本周"
+            aria-label={t("回到本周")}
             className={`td-btn td-inset h-7 px-2 text-[11px] ${weekOffset === 0 ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
-            本周
+            {t("本周")}
           </button>
         </div>
       </header>
 
       <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">
-        {monthDay(weekStart)} - {monthDay(weekEnd)} · 第 {isoWeekNumber(weekStart)} 周
-        {weekOffset !== 0 ? <span className="ml-2 text-foreground/60">回看历史周</span> : null}
+        {monthDay(weekStart)} - {monthDay(weekEnd)} · {t("第 {n} 周", { n: isoWeekNumber(weekStart) })}
+        {weekOffset !== 0 ? <span className="ml-2 text-foreground/60">{t("回看历史周")}</span> : null}
       </p>
 
       {/* 汇总卡 */}
       <div className="td-inset mt-3 rounded-2xl p-3.5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-xs text-muted-foreground">本周完成率</span>
+          <span className="text-xs text-muted-foreground">{t("本周完成率")}</span>
           <span className="text-lg font-semibold tabular-nums text-foreground">{rate}%</span>
         </div>
         <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted/70">
@@ -226,29 +222,31 @@ export function WeekReview() {
             style={{ width: `${Math.min(100, Math.max(0, rate))}%` }}
           />
         </div>
-        <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <dl className={`mt-3 grid ${showTimer ? "grid-cols-3" : "grid-cols-2"} gap-2 text-center`}>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] text-muted-foreground">完成条数</dt>
+            <dt className="text-[11px] text-muted-foreground">{t("完成条数")}</dt>
             <dd className="text-sm tabular-nums text-foreground">
               {totalDone}
               <span className="text-muted-foreground">/{totalAll}</span>
             </dd>
           </div>
+          {showTimer ? (
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-[11px] text-muted-foreground">{t("专注段数")}</dt>
+              <dd className="text-sm tabular-nums text-foreground">{totalFocus}</dd>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] text-muted-foreground">专注段数</dt>
-            <dd className="text-sm tabular-nums text-foreground">{totalFocus}</dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] text-muted-foreground">最忙一天</dt>
+            <dt className="text-[11px] text-muted-foreground">{t("最忙一天")}</dt>
             <dd className="truncate text-sm tabular-nums text-foreground">{busiest ? busiest.label : "—"}</dd>
           </div>
         </dl>
-        {!hasAnyData ? <p className="mt-2 text-[11px] text-muted-foreground">本周还没有记录</p> : null}
+        {!hasAnyData ? <p className="mt-2 text-[11px] text-muted-foreground">{t("本周还没有记录")}</p> : null}
       </div>
 
-      {/* 每日行 */}
+      {/* 每日行；ul 四周留出内边距：今天的 ring 画在盒子外侧，不留白会被滚动容器裁掉（周一裁上边、周日裁下边） */}
       {hasAnyData ? (
-        <ul className="td-scroll mt-3 flex max-h-[30vh] flex-col gap-1.5 overflow-y-auto px-1">
+        <ul className="td-scroll mt-3 flex max-h-[30vh] flex-col gap-1.5 overflow-y-auto p-1">
           {rows.map((row) => (
             <li
               key={row.key}
@@ -260,14 +258,14 @@ export function WeekReview() {
                 <span className={`tabular-nums ${row.isToday ? "font-semibold text-foreground" : "text-foreground/80"}`}>
                   {row.label}
                 </span>
-                <span className="shrink-0 text-muted-foreground">{row.weekday.replace(/^周/, "")}</span>
+                <span className="shrink-0 text-muted-foreground">{row.weekday.replace(/^[周週]/, "")}</span>
                 {row.badge ? (
                   <span
                     className={`shrink-0 truncate rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
                       row.badgeTone === "rest"
-                        ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                        ? "bg-emerald-500/12 text-emerald-400"
                         : row.badgeTone === "work"
-                          ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                          ? "bg-amber-500/15 text-amber-300"
                           : "text-muted-foreground"
                     }`}
                   >
@@ -275,8 +273,8 @@ export function WeekReview() {
                   </span>
                 ) : null}
                 <span className="ml-auto shrink-0 tabular-nums text-muted-foreground">
-                  完成 {row.done}/{row.total}
-                  {row.focus > 0 ? ` · 专注 ${row.focus}` : ""}
+                  {t("完成 {done}/{total}", { done: row.done, total: row.total })}
+                  {showTimer && row.focus > 0 ? t(" · 专注 {n}", { n: row.focus }) : ""}
                 </span>
               </div>
 
@@ -285,8 +283,8 @@ export function WeekReview() {
                   ref={noteInputRef}
                   value={draftNote}
                   maxLength={60}
-                  aria-label={`编辑 ${row.label} 的备注`}
-                  placeholder="一句话记下这天发生了什么"
+                  aria-label={t("编辑 {label} 的备注", { label: row.label })}
+                  placeholder={t("一句话记下这天发生了什么")}
                   onChange={(event) => setDraftNote(event.target.value)}
                   onKeyDown={(event) => {
                     // 输入法组字时的回车是在选字，不能当成提交
@@ -308,11 +306,11 @@ export function WeekReview() {
                 <button
                   type="button"
                   onClick={() => startEdit(row)}
-                  aria-label={`编辑 ${row.label} 的备注`}
+                  aria-label={t("编辑 {label} 的备注", { label: row.label })}
                   className="group/note flex items-start gap-1.5 text-left"
                 >
                   <span className={`flex-1 text-[11px] leading-relaxed ${row.note ? "text-foreground/75" : "text-muted-foreground/60"}`}>
-                    {row.note || "添加备注"}
+                    {row.note || t("添加备注")}
                   </span>
                   <Pencil className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/note:opacity-100" />
                 </button>
@@ -322,9 +320,9 @@ export function WeekReview() {
         </ul>
       ) : (
         <p className="mt-4 rounded-2xl border border-dashed border-border/70 py-6 text-center text-xs leading-relaxed text-muted-foreground">
-          这一周还是空的。
+          {t("这一周还是空的。")}
           <br />
-          在「今日待办」里记几件事，或让日历帮你安排某一天。
+          {t("在「今日待办」里记几件事，或让日历帮你安排某一天。")}
         </p>
       )}
 
@@ -332,11 +330,11 @@ export function WeekReview() {
       <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
-          onClick={() => void copySummary()}
+          onClick={() => void copyCsv()}
           className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
         >
           {copied ? <Check className="size-3.5" /> : <ClipboardCopy className="size-3.5" />}
-          {copied ? "已复制" : "复制本周小结"}
+          {copied ? t("已复制 CSV") : t("复制本周 CSV")}
         </button>
       </div>
 
@@ -344,7 +342,7 @@ export function WeekReview() {
         <textarea
           readOnly
           value={fallbackText}
-          aria-label="本周小结文本，可手动复制"
+          aria-label={t("本周 CSV 文本，可手动复制")}
           onFocus={(event) => event.currentTarget.select()}
           className="td-scroll mt-2 h-32 w-full resize-none rounded-xl border border-border/70 bg-background/60 p-2.5 font-mono text-[11px] leading-relaxed text-foreground/80 outline-none focus:border-ring/60"
         />

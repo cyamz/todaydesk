@@ -15,10 +15,26 @@ import {
 } from "@/lib/storage";
 import type { ThemePref } from "@/lib/types";
 import { WALLPAPERS } from "@/lib/wallpapers";
+import { useGoogleAccountName } from "@/lib/profile";
+import { TIMER_STYLES, timerStyleClass } from "@/lib/timer-styles";
+import { LANGUAGES } from "@/lib/i18n";
+import { PANEL_BLUR_OPTIONS, PANEL_TONE_OPTIONS } from "@/lib/panel-style";
+import { useT } from "@/hooks/use-i18n";
+import { toast } from "sonner";
 import { REFRESH_INTERVAL_OPTIONS } from "@/lib/refresh-interval";
 import { WALLPAPER_SOURCES, getWallpaperSource, type WallpaperSource } from "@/lib/wallpaper-sources";
 import { loadWallpaperPhoto, setBuiltinWallpaper, subscribeWallpaperSource, useWallpaperLoadState } from "@/lib/wallpaper-subscription";
-import { builtinQuoteCount, getQuoteSource, QUOTE_SOURCES, quoteCredit, type QuoteSource } from "@/lib/quote-sources";
+import { localizeBuiltinQuote } from "@/lib/quote-l10n";
+import {
+  BUILTIN_QUOTE_LANGS,
+  builtinQuoteCount,
+  getQuoteSource,
+  QUOTE_SOURCES,
+  quoteCredit,
+  quoteLangLabel,
+  type BuiltinQuoteLang,
+  type QuoteSource,
+} from "@/lib/quote-sources";
 import {
   clearQuoteRequestState,
   loadQuote,
@@ -45,6 +61,17 @@ const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
   { value: "auto", label: "跟随系统" },
   { value: "light", label: "浅色" },
   { value: "dark", label: "深色" },
+];
+
+type SettingsTab = "general" | "language" | "wallpaper" | "quote" | "panels" | "data";
+
+const SETTINGS_TABS: { id: SettingsTab; label: string }[] = [
+  { id: "general", label: "通用" },
+  { id: "language", label: "语言" },
+  { id: "wallpaper", label: "壁纸" },
+  { id: "quote", label: "金句" },
+  { id: "panels", label: "面板" },
+  { id: "data", label: "数据" },
 ];
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -96,10 +123,11 @@ function RefreshIntervalSelect({
   disabled?: boolean;
   hint: string;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-1 border-t border-border/40 pt-2">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] text-muted-foreground">刷新频率</span>
+        <span className="text-[11px] text-muted-foreground">{t("刷新频率")}</span>
         <select
           aria-label={label}
           value={value}
@@ -109,7 +137,7 @@ function RefreshIntervalSelect({
         >
           {REFRESH_INTERVAL_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.label)}
             </option>
           ))}
         </select>
@@ -121,6 +149,7 @@ function RefreshIntervalSelect({
 
 function WallpaperSourcePicker() {
   const { settings, wallpaperPhoto } = useAppState();
+  const t = useT();
   const load = useWallpaperLoadState();
   const activeSource = settings.wallpaperSource === "builtin" || settings.wallpaperSource === "custom" ? null : settings.wallpaperSource;
 
@@ -134,8 +163,8 @@ function WallpaperSourcePicker() {
 
   return (
     <Section
-      title="在线壁纸 · 订阅"
-      hint="公开 API 的每日 / 随机壁纸，全部无需 API Key；选择即订阅，只在需要时联网。"
+      title={t("在线壁纸 · 订阅")}
+      hint={t("公开 API 的每日 / 随机壁纸，全部无需 API Key；选择即订阅，只在需要时联网。")}
     >
       <div className="grid grid-cols-2 gap-2.5">
         {WALLPAPER_SOURCES.map((source) => {
@@ -146,40 +175,40 @@ function WallpaperSourcePicker() {
               type="button"
               onClick={() => choose(source)}
               aria-pressed={active}
-              title={source.blurb}
+              title={t(source.blurb)}
               className={`relative flex h-[76px] flex-col justify-end overflow-hidden rounded-xl border p-2 text-left text-white transition-transform hover:scale-[1.02] ${
                 active ? "border-transparent ring-2 ring-primary ring-offset-2 ring-offset-card" : "border-border/70"
               }`}
               style={{ background: source.swatch }}
             >
               <span className="absolute right-1.5 top-1.5 rounded-full bg-black/35 px-1.5 py-0.5 text-[10px]">
-                {source.kind === "daily" ? "每日" : "随机"}
+                {source.kind === "daily" ? t("每日") : t("随机")}
               </span>
               {active ? (
                 <span className="absolute left-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-black/35">
                   <Check className="size-2.5 text-white" strokeWidth={3} />
                 </span>
               ) : null}
-              <span className="text-xs font-semibold">{source.name}</span>
-              <span className="truncate text-[10px] text-white/75">{source.license}</span>
+              <span className="text-xs font-semibold">{t(source.name)}</span>
+              <span className="truncate text-[10px] text-white/75">{t(source.license)}</span>
             </button>
           );
         })}
       </div>
       {load.error ? (
-        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-500">
-          {load.error}
+        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-400">
+          {t(load.error)}
         </p>
       ) : null}
       {load.loading && load.source !== activeSource ? (
         <p className="text-[11px] text-muted-foreground">
-          正在请求「{getWallpaperSource(load.source ?? undefined)?.name ?? "在线壁纸"}」的访问许可…
+          {t("正在请求「{name}」的访问许可…", { name: t(getWallpaperSource(load.source ?? undefined)?.name ?? "在线壁纸") })}
         </p>
       ) : null}
       {activeSource ? (
         <div className="td-inset flex flex-col gap-2 rounded-xl px-3 py-2.5">
           {load.source === activeSource && load.loading ? (
-            <span className="text-xs text-muted-foreground">正在获取壁纸…</span>
+            <span className="text-xs text-muted-foreground">{t("正在获取壁纸…")}</span>
           ) : null}
           {wallpaperPhoto?.source === activeSource ? (
             <>
@@ -197,7 +226,7 @@ function WallpaperSourcePicker() {
                   rel="noreferrer"
                   className="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 >
-                  查看来源
+                  {t("查看来源")}
                 </a>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -207,29 +236,29 @@ function WallpaperSourcePicker() {
                     className="td-btn td-inset px-2.5 py-1 text-[11px] text-foreground disabled:opacity-50"
                   >
                     <RefreshCw className="size-3" />
-                    换一张
+                    {t("换一张")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setBuiltinWallpaper(settings.wallpaper)}
                     className="td-btn px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
                   >
-                    取消订阅
+                    {t("取消订阅")}
                   </button>
                 </div>
               </div>
             </>
           ) : null}
           <RefreshIntervalSelect
-            label="在线壁纸刷新频率"
+            label={t("在线壁纸刷新频率")}
             value={settings.wallpaperRefreshSec}
             onChange={(seconds) => patchSettings({ wallpaperRefreshSec: seconds })}
-            hint="默认每天一换；可选 10 秒到 6 小时，到期后自动换一张。"
+            hint={t("默认每天一换；可选 10 秒到 6 小时，到期后自动换一张。")}
           />
         </div>
       ) : null}
       <p className="text-[11px] leading-relaxed text-muted-foreground">
-        必应每日与 Wallhaven 首次使用时会请求 Chrome 授权访问对应站点（只用来拉取壁纸，可随时在扩展详情里收回）。点任一内置壁纸或自定义背景即可取消在线订阅。
+        {t("必应每日与 Wallhaven 首次使用时会请求 Chrome 授权访问对应站点（只用来拉取壁纸，可随时在扩展详情里收回）。点任一内置壁纸或自定义背景即可取消在线订阅。")}
       </p>
     </Section>
   );
@@ -237,8 +266,10 @@ function WallpaperSourcePicker() {
 
 function QuoteSourcePicker() {
   const { settings, quote } = useAppState();
+  const t = useT();
   const load = useQuoteLoadState();
   const activeQuote = quote && quote.source === settings.quoteSource ? quote : null;
+  const displayQuote = activeQuote ? localizeBuiltinQuote(activeQuote, settings.language) : null;
   const activeSource = getQuoteSource(settings.quoteSource);
   const busy = load.loading && load.source === settings.quoteSource;
   const awaitingPermission =
@@ -263,11 +294,56 @@ function QuoteSourcePicker() {
     });
   };
 
+  const toggleBuiltinLang = (lang: BuiltinQuoteLang) => {
+    const current = settings.builtinQuoteLangs;
+    const checked = current.includes(lang);
+    if (checked && current.length === 1) {
+      toast.info(t("至少保留一种内置语言"));
+      return;
+    }
+    const next = checked ? current.filter((item) => item !== lang) : [...current, lang];
+    patchSettings({ builtinQuoteLangs: next });
+    if (settings.quoteSource === "builtin") {
+      void loadQuote("builtin", { fresh: true });
+    }
+  };
+
   return (
     <Section
-      title="每日金句 · 订阅"
-      hint="页眉时钟旁的一句中英文短句或古诗词；内置摘句完全离线，其余只在需要时联网。"
+      title={t("每日金句 · 订阅")}
+      hint={t("页眉时钟旁的一句多语言短句或古诗词；内置摘句可按语言自由搭配且完全离线，其余只在需要时联网。")}
     >
+      {settings.quoteSource === "builtin" ? (
+        <div className="td-inset flex flex-col gap-2 rounded-xl px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-foreground">{t("内置摘句语言")}</span>
+            <span className="text-[10px] text-muted-foreground">{t("可多选")}</span>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {BUILTIN_QUOTE_LANGS.map((lang) => {
+              const active = settings.builtinQuoteLangs.includes(lang.id);
+              return (
+                <button
+                  key={lang.id}
+                  type="button"
+                  onClick={() => toggleBuiltinLang(lang.id)}
+                  aria-pressed={active}
+                  className={`rounded-lg border px-2 py-1.5 text-xs transition-all ${
+                    active
+                      ? "border-primary bg-primary/15 font-medium text-foreground shadow-[inset_0_0_0_1px_var(--primary)]"
+                      : "border-border/60 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/70 hover:text-foreground"
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground/80">
+            {t("内置摘句会从所选语言里轮换；取消订阅在线来源后自动回到内置摘句。")}
+          </p>
+        </div>
+      ) : null}
       <div className="grid grid-cols-2 gap-2.5">
         {QUOTE_SOURCES.map((source) => {
           const active = settings.quoteSource === source.id;
@@ -277,67 +353,69 @@ function QuoteSourcePicker() {
               type="button"
               onClick={() => choose(source)}
               aria-pressed={active}
-              title={source.blurb}
+              title={t(source.blurb)}
               className={`relative flex h-[76px] flex-col justify-end overflow-hidden rounded-xl border p-2 text-left text-white transition-transform hover:scale-[1.02] ${
                 active ? "border-transparent ring-2 ring-primary ring-offset-2 ring-offset-card" : "border-border/70"
               }`}
               style={{ background: source.swatch }}
             >
               <span className="absolute right-1.5 top-1.5 rounded-full bg-black/35 px-1.5 py-0.5 text-[10px]">
-                {source.kind === "offline" ? "离线" : source.kind === "daily" ? "每日" : "随机"}
+                {source.kind === "offline" ? t("离线") : source.kind === "daily" ? t("每日") : t("随机")}
               </span>
               {active ? (
                 <span className="absolute left-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-black/35">
                   <Check className="size-2.5 text-white" strokeWidth={3} />
                 </span>
               ) : null}
-              <span className="text-xs font-semibold">{source.name}</span>
+              <span className="text-xs font-semibold">{t(source.name)}</span>
               <span className="truncate text-[10px] text-white/75">
-                {source.id === "builtin" ? `${builtinQuoteCount()} 条 · 无需联网` : source.license}
+                {source.id === "builtin"
+                  ? t("{count} 条 · 无需联网", { count: builtinQuoteCount(settings.builtinQuoteLangs) })
+                  : `${quoteLangLabel(source.lang, t)} · ${t(source.license)}`}
               </span>
             </button>
           );
         })}
       </div>
       {load.error ? (
-        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-500">
-          {load.error}
+        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-400">
+          {t(load.error)}
         </p>
       ) : null}
       {awaitingPermission ? (
         <p className="text-[11px] text-muted-foreground">
-          正在请求「{getQuoteSource(load.source ?? undefined)?.name ?? "在线金句"}」的访问许可…
+          {t("正在请求「{name}」的访问许可…", { name: t(getQuoteSource(load.source ?? undefined)?.name ?? "在线金句") })}
         </p>
       ) : null}
       <div className="td-inset flex flex-col gap-2 rounded-xl px-3 py-2.5">
         <div className="flex items-start justify-between gap-2">
-          <span className="min-w-0 flex-1 text-xs font-medium text-foreground">{activeSource?.name ?? "内置摘句"}</span>
+          <span className="min-w-0 flex-1 text-xs font-medium text-foreground">{t(activeSource?.name ?? "内置摘句")}</span>
           <span className="shrink-0 text-[10px] text-muted-foreground">
-            {activeSource?.kind === "offline" ? "每日轮换" : "订阅中"}
+            {activeSource?.kind === "offline" ? t("每日轮换") : t("订阅中")}
           </span>
         </div>
-        {activeQuote ? (
+        {displayQuote ? (
           <>
-            <p className="line-clamp-2 text-[11px] leading-relaxed text-foreground/90">“{activeQuote.text}”</p>
-            {activeQuote.translation ? (
-              <p className="line-clamp-1 text-[10px] text-muted-foreground">{activeQuote.translation}</p>
+            <p className="line-clamp-2 text-[11px] leading-relaxed text-foreground/90">“{displayQuote.text}”</p>
+            {displayQuote.translation ? (
+              <p className="line-clamp-1 text-[10px] text-muted-foreground">{displayQuote.translation}</p>
             ) : null}
-            <span className="text-[10px] text-muted-foreground">{quoteCredit(activeQuote)}</span>
+            <span className="text-[10px] text-muted-foreground">{quoteCredit(displayQuote)}</span>
           </>
         ) : (
           <span className="text-[11px] text-muted-foreground">
-            {busy ? "正在获取今日的这一句…" : "还没有取到金句，换一句试试。"}
+            {busy ? t("正在获取今日的这一句…") : t("还没有取到金句，换一句试试。")}
           </span>
         )}
         <RefreshIntervalSelect
-          label="每日金句刷新频率"
+          label={t("每日金句刷新频率")}
           value={activeSource?.refreshable === false ? 0 : settings.quoteRefreshSec}
           onChange={(seconds) => patchSettings({ quoteRefreshSec: seconds })}
           disabled={activeSource?.refreshable === false}
           hint={
             activeSource?.refreshable === false
-              ? "今日诗词每天固定一首，不支持定时刷新；切换其他来源后会沿用这里的设置。"
-              : "默认每天一换；可选 10 秒到 6 小时，到点自动换一句。"
+              ? t("今日诗词每天固定一首，不支持定时刷新；切换其他来源后会沿用这里的设置。")
+              : t("默认每天一换；可选 10 秒到 6 小时，到点自动换一句。")
           }
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -348,10 +426,12 @@ function QuoteSourcePicker() {
               rel="noreferrer"
               className="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
             >
-              查看来源
+              {t("查看来源")}
             </a>
           ) : (
-            <span className="text-[10px] text-muted-foreground">共 {builtinQuoteCount()} 条摘句</span>
+            <span className="text-[10px] text-muted-foreground">
+              {t("共 {count} 条摘句", { count: builtinQuoteCount(settings.builtinQuoteLangs) })}
+            </span>
           )}
           <div className="flex items-center gap-1.5">
             {activeSource?.refreshable ? (
@@ -362,7 +442,7 @@ function QuoteSourcePicker() {
                 className="td-btn td-inset px-2.5 py-1 text-[11px] text-foreground disabled:opacity-50"
               >
                 <RefreshCw className={`size-3 ${busy ? "animate-spin motion-reduce:animate-none" : ""}`} />
-                换一句
+                {t("换一句")}
               </button>
             ) : null}
             {settings.quoteSource !== "builtin" ? (
@@ -371,14 +451,14 @@ function QuoteSourcePicker() {
                 onClick={setBuiltinQuote}
                 className="td-btn px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
               >
-                取消订阅
+                {t("取消订阅")}
               </button>
             ) : null}
           </div>
         </div>
       </div>
       <p className="text-[11px] leading-relaxed text-muted-foreground">
-        词霸每日一句首次使用时会请求 Chrome 授权访问 open.iciba.com（只用来读取每日一句，可随时在扩展详情里收回）；今日诗词与一言诗词允许跨域，无需授权。点「内置摘句」即可取消在线订阅。
+        {t("词霸每日一句首次使用时会请求 Chrome 授权访问 open.iciba.com（只用来读取每日一句，可随时在扩展详情里收回）；今日诗词与一言诗词允许跨域，无需授权。点「内置摘句」即可取消在线订阅。")}
       </p>
     </Section>
   );
@@ -386,6 +466,7 @@ function QuoteSourcePicker() {
 
 function CustomWallpaperPicker() {
   const { settings } = useAppState();
+  const t = useT();
   const custom = useCustomWallpaper();
   const fileRef = useRef<HTMLInputElement>(null);
   const busy = custom.status === "saving";
@@ -400,8 +481,8 @@ function CustomWallpaperPicker() {
 
   return (
     <Section
-      title="自定义背景"
-      hint="上传一张图片或一段视频当背景；文件只保存在这台设备的浏览器里，不上传、不跟随账号同步。"
+      title={t("自定义背景")}
+      hint={t("上传一张图片或一段视频当背景；文件只保存在这台设备的浏览器里，不上传、不跟随账号同步。")}
     >
       <input
         ref={fileRef}
@@ -435,12 +516,12 @@ function CustomWallpaperPicker() {
               {meta.name}
             </span>
             <span className="shrink-0 text-[10px] text-muted-foreground">
-              {meta.kind === "video" ? "视频" : "图片"} · {formatCustomWallpaperSize(meta.size)}
+              {t(meta.kind === "video" ? "视频" : "图片")} · {formatCustomWallpaperSize(meta.size)}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {active ? (
-              <span className="td-inset rounded-full px-2.5 py-1 text-[11px] text-foreground">正在使用</span>
+              <span className="td-inset rounded-full px-2.5 py-1 text-[11px] text-foreground">{t("正在使用")}</span>
             ) : (
               <button
                 type="button"
@@ -448,7 +529,7 @@ function CustomWallpaperPicker() {
                 disabled={busy}
                 className="td-btn td-inset px-2.5 py-1 text-[11px] text-foreground disabled:opacity-50"
               >
-                设为背景
+                {t("设为背景")}
               </button>
             )}
             <button
@@ -457,7 +538,7 @@ function CustomWallpaperPicker() {
               disabled={busy}
               className="td-btn td-inset px-2.5 py-1 text-[11px] text-foreground disabled:opacity-50"
             >
-              {busy ? "正在保存…" : "换一个"}
+              {busy ? t("正在保存…") : t("换一个")}
             </button>
             <button
               type="button"
@@ -466,7 +547,7 @@ function CustomWallpaperPicker() {
               className="td-btn gap-1 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-50"
             >
               <Trash2 className="size-3" />
-              移除
+              {t("移除")}
             </button>
           </div>
         </div>
@@ -478,16 +559,16 @@ function CustomWallpaperPicker() {
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/70 px-3 py-4 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:opacity-50"
         >
           <ImagePlus className="size-4" />
-          {busy ? "正在保存…" : custom.status === "loading" ? "正在读取…" : "选择图片或视频"}
+          {busy ? t("正在保存…") : custom.status === "loading" ? t("正在读取…") : t("选择图片或视频")}
         </button>
       )}
       {custom.error ? (
-        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-500">
-          {custom.error}
+        <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-400">
+          {t(custom.error)}
         </p>
       ) : null}
       <p className="text-[11px] leading-relaxed text-muted-foreground">
-        支持 JPG / PNG / WebP / GIF / AVIF 图片和 MP4 / WebM 视频，最大 512 MB。背景视频会铺满并循环播放；系统要求减少动态效果时只显示静态渐变。
+        {t("支持 JPG / PNG / WebP / GIF / AVIF 图片和 MP4 / WebM 视频，最大 512 MB。背景视频会铺满并循环播放；系统要求减少动态效果时只显示静态渐变。")}
       </p>
     </Section>
   );
@@ -495,7 +576,10 @@ function CustomWallpaperPicker() {
 
 export function SettingsPanel({ open, onClose }: Props) {
   const { settings } = useAppState();
+  const t = useT();
+  const accountName = useGoogleAccountName();
   const syncIssue = useSyncIssue();
+  const [tab, setTab] = useState<SettingsTab>("general");
   const [importError, setImportError] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -525,6 +609,7 @@ export function SettingsPanel({ open, onClose }: Props) {
   // 关闭后清理一次性状态，下次打开是干净表单
   useEffect(() => {
     if (open) return;
+    setTab("general");
     setConfirmReset(false);
     setImportError("");
   }, [open]);
@@ -547,9 +632,9 @@ export function SettingsPanel({ open, onClose }: Props) {
     const reader = new FileReader();
     reader.onload = () => {
       const result = importState(String(reader.result ?? ""));
-      setImportError(result.ok ? "" : `导入失败：${result.error ?? "未知错误"}`);
+      setImportError(result.ok ? "" : t("导入失败：{error}", { error: result.error ?? t("未知错误") }));
     };
-    reader.onerror = () => setImportError("导入失败：无法读取文件");
+    reader.onerror = () => setImportError(t("导入失败：无法读取文件"));
     reader.readAsText(file);
   }
 
@@ -563,35 +648,68 @@ export function SettingsPanel({ open, onClose }: Props) {
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="设置"
-        className="td-panel td-scroll absolute inset-y-3 right-3 flex w-full max-w-md flex-col overflow-y-auto rounded-3xl sm:inset-y-5 sm:right-5"
+        aria-label={t("设置")}
+        className="td-panel absolute inset-y-3 right-3 flex w-full max-w-md flex-col overflow-hidden rounded-3xl sm:inset-y-5 sm:right-5"
       >
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border/60 bg-inherit px-6 py-4 backdrop-blur">
-          <h2 className="text-base font-semibold tracking-tight">设置</h2>
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border/60 bg-inherit px-6 py-4">
+          <h2 className="text-base font-semibold tracking-tight">{t("设置")}</h2>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="关闭设置"
+            aria-label={t("关闭设置")}
             className="td-btn size-8 text-muted-foreground hover:text-foreground"
           >
             <X className="size-4" />
           </button>
         </header>
 
-        <Section title="称呼" hint="用于新标签页的问候语">
+        {/* 分类页签：内容在下方独立滚动，不再整列从上滑到底 */}
+        <div role="tablist" aria-label={t("设置分类")} className="flex shrink-0 gap-1 border-b border-border/60 px-4 py-2">
+          {SETTINGS_TABS.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`settings-tab-${item.id}`}
+                aria-selected={active}
+                aria-controls={`settings-panel-${item.id}`}
+                onClick={() => setTab(item.id)}
+                className={`flex-1 rounded-lg px-2 py-1.5 text-xs transition-colors ${
+                  active
+                    ? "bg-primary font-medium text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                }`}
+              >
+                {t(item.label)}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          role="tabpanel"
+          id={`settings-panel-${tab}`}
+          aria-labelledby={`settings-tab-${tab}`}
+          className="td-scroll min-h-0 flex-1 overflow-y-auto"
+        >
+        {tab === "general" ? (
+          <>
+        <Section title={t("称呼")} hint={accountName ? t("用于新标签页的问候语，留空时默认使用 Google 账号名") : t("用于新标签页的问候语")}>
           <div className="td-inset flex items-center rounded-xl px-3 py-2">
             <input
               className="td-input text-sm"
               value={settings.displayName}
               maxLength={12}
-              placeholder="例如：思远"
+              placeholder={accountName || t("例如：思远")}
               onChange={(event) => patchSettings({ displayName: event.target.value })}
             />
           </div>
         </Section>
 
-        <Section title="主题" hint="选择「跟随系统」时随系统外观自动切换">
+        <Section title={t("主题")} hint={t("选择「跟随系统」时随系统外观自动切换")}>
           <div className="td-inset flex gap-1 rounded-xl p-1">
             {THEME_OPTIONS.map((option) => (
               <button
@@ -604,13 +722,136 @@ export function SettingsPanel({ open, onClose }: Props) {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             ))}
           </div>
         </Section>
 
-        <Section title="壁纸" hint="5 套内置渐变壁纸，完全离线；点一下回到内置壁纸">
+        <Section title={t("框体样式")} hint={t("各面板卡片的颜色与毛玻璃强度，独立于页面主题")}>
+          <div className="flex flex-col gap-2.5">
+            <span className="text-[11px] text-muted-foreground">{t("框体颜色")}</span>
+            <div className="grid grid-cols-3 gap-2">
+              {PANEL_TONE_OPTIONS.map((option) => {
+                const active = settings.panelTone === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => patchSettings({ panelTone: option.value })}
+                    aria-pressed={active}
+                    className={`rounded-xl border px-3 py-2 text-xs transition-all ${
+                      active
+                        ? "border-primary bg-primary/15 font-medium text-foreground shadow-[inset_0_0_0_1px_var(--primary)]"
+                        : "border-border/60 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/70 hover:text-foreground"
+                    }`}
+                  >
+                    {t(option.label)}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="mt-1 text-[11px] text-muted-foreground">{t("毛玻璃")}</span>
+            <div className="grid grid-cols-4 gap-2">
+              {PANEL_BLUR_OPTIONS.map((option) => {
+                const active = settings.panelBlur === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => patchSettings({ panelBlur: option.value })}
+                    aria-pressed={active}
+                    className={`rounded-xl border px-2 py-2 text-xs transition-all ${
+                      active
+                        ? "border-primary bg-primary/15 font-medium text-foreground shadow-[inset_0_0_0_1px_var(--primary)]"
+                        : "border-border/60 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/70 hover:text-foreground"
+                    }`}
+                  >
+                    {t(option.label)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Section>
+
+        <Section title={t("时间样式")} hint={t("左上角时间数字的字体与艺术效果，点一下即可切换")}>
+          <div className="grid grid-cols-2 gap-2.5">
+            {TIMER_STYLES.map((item) => {
+              const active = settings.timerStyle === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => patchSettings({ timerStyle: item.id })}
+                  aria-pressed={active}
+                  className={`relative flex h-[72px] w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border px-2 transition-all duration-150 ${
+                    active
+                      ? "border-white/90 bg-white/15 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.9),0_0_16px_-6px_rgb(255_255_255/0.7)]"
+                      : "border-white/10 bg-black/45 hover:border-white/30 hover:bg-black/55"
+                  }`}
+                >
+                  <span
+                    className={`td-timer ${timerStyleClass(item.id)}`}
+                    style={{ fontSize: "1.65rem" }}
+                  >
+                    22:45
+                  </span>
+                  <span
+                    className={`text-[10px] ${active ? "font-medium text-white" : "text-white/60"}`}
+                  >
+                    {t(item.label)}
+                  </span>
+                  {active ? (
+                    <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-white text-black">
+                      <Check className="size-2.5" strokeWidth={3} />
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </Section>
+          </>
+        ) : null}
+
+        {tab === "language" ? (
+          <>
+            <Section title={t("界面语言")} hint={t("默认简体中文，切换后立即生效")}>
+              <div className="grid grid-cols-2 gap-2">
+                {LANGUAGES.map((item) => {
+                  const active = settings.language === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => patchSettings({ language: item.id })}
+                      aria-pressed={active}
+                      className={`relative flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs transition-all ${
+                        active
+                          ? "border-primary bg-primary/15 font-medium text-foreground shadow-[inset_0_0_0_1px_var(--primary)]"
+                          : "border-border/60 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/70 hover:text-foreground"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {active ? <Check className="size-3.5 shrink-0 text-primary" strokeWidth={3} /> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </Section>
+            <Section title={t("显示说明")} hint={t("切换后界面文字与导出 CSV 会使用所选语言；内置金句和诗词仍保留原文内容。")}>
+              <div className="flex flex-col gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                <span>{t("界面文字")} · {t("日期与星期")} · {t("节日与节气")} · {t("CSV 导出")}</span>
+                <span>{t("支持简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español。")}</span>
+              </div>
+            </Section>
+          </>
+        ) : null}
+
+        {tab === "wallpaper" ? (
+          <>
+        <Section title={t("壁纸")} hint={t("5 套内置渐变壁纸，完全离线；点一下回到内置壁纸")}>
           <div className="grid grid-cols-3 gap-2.5">
             {WALLPAPERS.map((preset) => {
               const active = settings.wallpaperSource === "builtin" && settings.wallpaper === preset.id;
@@ -620,7 +861,7 @@ export function SettingsPanel({ open, onClose }: Props) {
                   type="button"
                   onClick={() => setBuiltinWallpaper(preset.id)}
                   aria-pressed={active}
-                  title={preset.name}
+                  title={t(preset.name)}
                   className={`relative aspect-square overflow-hidden rounded-xl border transition-transform hover:scale-[1.04] ${
                     active ? "border-transparent ring-2 ring-primary ring-offset-2 ring-offset-card" : "border-border/70"
                   }`}
@@ -632,7 +873,7 @@ export function SettingsPanel({ open, onClose }: Props) {
                     </span>
                   ) : null}
                   <span className="absolute inset-x-0 bottom-0 bg-black/25 py-0.5 text-center text-[10px] text-white">
-                    {preset.name}
+                    {t(preset.name)}
                   </span>
                 </button>
               );
@@ -643,62 +884,67 @@ export function SettingsPanel({ open, onClose }: Props) {
         <CustomWallpaperPicker />
 
         <WallpaperSourcePicker />
+          </>
+        ) : null}
 
-        <QuoteSourcePicker />
+        {tab === "quote" ? <QuoteSourcePicker /> : null}
 
-        <Section title="面板显示" hint="关掉不需要的主区，界面会更聚焦">
+        {tab === "panels" ? (
+        <Section title={t("面板显示")} hint={t("关掉不需要的主区，界面会更聚焦")}>
           <div className="flex flex-col divide-y divide-border/40">
             <SwitchRow
-              label="每日一句"
-              desc="页眉时钟旁的一句中英文短句或古诗词"
+              label={t("每日一句")}
+              desc={t("页眉时钟旁的一句中英文短句或古诗词")}
               checked={settings.showQuote}
               onChange={(next) => patchSettings({ showQuote: next })}
             />
             <SwitchRow
-              label="快捷入口"
-              desc="可拖拽排序的磁贴网格"
+              label={t("快捷入口")}
+              desc={t("可拖拽排序的磁贴网格")}
               checked={settings.showLinks}
               onChange={(next) => patchSettings({ showLinks: next })}
             />
             <SwitchRow
-              label="今日待办"
-              desc="只列归属于今天的待办，其他日期在日历里编辑"
+              label={t("今日待办")}
+              desc={t("只列归属于今天的待办，其他日期在日历里编辑")}
               checked={settings.showTodos}
               onChange={(next) => patchSettings({ showTodos: next })}
             />
             <SwitchRow
-              label="日历"
-              desc="农历、法定节假日与调休，可按任意日期编辑"
+              label={t("日历")}
+              desc={t("农历、法定节假日与调休，可按任意日期编辑")}
               checked={settings.showCalendar}
               onChange={(next) => patchSettings({ showCalendar: next })}
             />
             <SwitchRow
-              label="每周总结"
-              desc="按周回看完成率、专注段数与每日备注"
+              label={t("每周总结")}
+              desc={t("按周回看完成率、专注段数与每日备注")}
               checked={settings.showWeekReview}
               onChange={(next) => patchSettings({ showWeekReview: next })}
             />
             <SwitchRow
-              label="专注计时"
-              desc="番茄钟与当日专注段统计"
+              label={t("专注计时")}
+              desc={t("番茄钟与当日专注段统计")}
               checked={settings.showTimer}
               onChange={(next) => patchSettings({ showTimer: next })}
             />
           </div>
         </Section>
+        ) : null}
 
+        {tab === "data" ? (
         <Section
-          title="数据"
+          title={t("数据")}
           hint={
             SYNC_ACTIVE
-              ? "数据保存在本机；在 Chrome 登录 Google 账号并开启同步后，会随账号在各设备间保持一致"
-              : "所有内容仅保存在本机浏览器，卸载扩展即随之清除"
+              ? t("数据保存在本机；在 Chrome 登录 Google 账号并开启同步后，会随账号在各设备间保持一致")
+              : t("所有内容仅保存在本机浏览器，卸载扩展即随之清除")
           }
         >
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={handleExport} className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs">
               <Download className="size-3.5" />
-              导出备份
+              {t("导出备份")}
             </button>
             <button
               type="button"
@@ -706,7 +952,7 @@ export function SettingsPanel({ open, onClose }: Props) {
               className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs"
             >
               <FileUp className="size-3.5" />
-              导入备份
+              {t("导入备份")}
             </button>
             <button
               type="button"
@@ -714,7 +960,7 @@ export function SettingsPanel({ open, onClose }: Props) {
               className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs text-destructive"
             >
               <RotateCcw className="size-3.5" />
-              恢复默认
+              {t("恢复默认")}
             </button>
             <input
               ref={fileRef}
@@ -728,25 +974,25 @@ export function SettingsPanel({ open, onClose }: Props) {
               }}
             />
           </div>
-          {importError ? <span className="text-xs text-red-500">{importError}</span> : null}
+          {importError ? <span className="text-xs text-red-400">{importError}</span> : null}
           {syncIssue === "quota" ? (
-            <span className="text-xs text-amber-700 dark:text-amber-400">
-              数据量已超过账号同步上限（约 100 KB），目前只保存在本机；清理已完成的待办后会自动恢复同步
+            <span className="text-xs text-amber-300">
+              {t("数据量已超过账号同步上限（约 100 KB），目前只保存在本机；清理已完成的待办后会自动恢复同步")}
             </span>
           ) : null}
           {syncIssue === "retry" ? (
-            <span className="text-xs text-muted-foreground">账号同步暂时失败，正在自动重试</span>
+            <span className="text-xs text-muted-foreground">{t("账号同步暂时失败，正在自动重试")}</span>
           ) : null}
           {confirmReset ? (
             <div className="td-inset flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-2.5">
-              <span className="text-xs text-foreground">确认重置？此操作不可撤销</span>
+              <span className="text-xs text-foreground">{t("确认重置？此操作不可撤销")}</span>
               <span className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
                   className="td-btn px-3 py-1 text-xs text-muted-foreground"
                 >
-                  取消
+                  {t("取消")}
                 </button>
                 <button
                   type="button"
@@ -759,12 +1005,14 @@ export function SettingsPanel({ open, onClose }: Props) {
                   }}
                   className="rounded-full bg-destructive px-3 py-1 text-xs font-medium text-destructive-foreground transition-opacity hover:opacity-90"
                 >
-                  确认重置
+                  {t("确认重置")}
                 </button>
               </span>
             </div>
           ) : null}
         </Section>
+        ) : null}
+        </div>
       </aside>
     </div>
   );

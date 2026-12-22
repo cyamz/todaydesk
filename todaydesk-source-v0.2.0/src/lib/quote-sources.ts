@@ -10,10 +10,26 @@
  * 的站点访问许可；另外两个接口允许跨域，直接 fetch 即可。
  */
 import { dateKey, relativeDayLabel } from "./dates";
+import type { Language } from "./i18n";
 import { BUILTIN_POETRY } from "./builtin-poetry";
-import { BUILTIN_ENGLISH } from "./builtin-english";
+import {
+  BUILTIN_CURATED,
+  BUILTIN_QUOTE_LANGS,
+  type BuiltinQuoteLang,
+  type QuoteDetails,
+} from "./builtin-curated";
 
-export type QuoteSourceId = "builtin" | "iciba" | "jinrishici" | "hitokoto";
+export { BUILTIN_QUOTE_LANGS };
+export type { BuiltinQuoteLang, QuoteDetails };
+
+export type QuoteSourceId =
+  | "builtin"
+  | "iciba"
+  | "jinrishici"
+  | "hitokoto"
+  | "sagius"
+  | "aphorisms"
+  | "motivational";
 
 export type QuoteSourceKind = "offline" | "daily" | "random";
 
@@ -21,6 +37,8 @@ export type QuoteSource = {
   id: QuoteSourceId;
   name: string;
   blurb: string;
+  /** 该来源产出的语言；multi 表示内置摘句可选多种语言 */
+  lang: QuoteLang | "multi";
   kind: QuoteSourceKind;
   /** 能否「换一句」：今日诗词每天固定一首，接口没有换首的参数 */
   refreshable: boolean;
@@ -32,7 +50,7 @@ export type QuoteSource = {
   swatch: string;
 };
 
-export type QuoteLang = "zh" | "en";
+export type QuoteLang = BuiltinQuoteLang;
 
 export type Quote = {
   source: QuoteSourceId;
@@ -50,13 +68,16 @@ export type Quote = {
   day: string;
   fetchedAt: number;
   link?: string;
+  /** 内置金句的扩展解读（部分条目提供） */
+  details?: QuoteDetails;
 };
 
 export const QUOTE_SOURCES: QuoteSource[] = [
   {
     id: "builtin",
     name: "内置摘句",
-    blurb: "完全离线的中英金句与古诗词，每天轮换一句",
+    blurb: "完全离线的多语言金句与古诗词，按所选语言每天轮换一句",
+    lang: "multi",
     kind: "offline",
     refreshable: true,
     license: "内置 · 无需联网",
@@ -66,6 +87,7 @@ export const QUOTE_SOURCES: QuoteSource[] = [
     id: "iciba",
     name: "词霸每日一句",
     blurb: "英文短句与中文译句，来自金山词霸的每日一句",
+    lang: "en",
     kind: "daily",
     refreshable: true,
     license: "金山词霸 · 公开接口",
@@ -77,6 +99,7 @@ export const QUOTE_SOURCES: QuoteSource[] = [
     id: "jinrishici",
     name: "今日诗词",
     blurb: "从二十余万首古诗词里随机摘一句",
+    lang: "zh",
     kind: "daily",
     refreshable: false,
     license: "今日诗词 · 公开接口",
@@ -87,11 +110,45 @@ export const QUOTE_SOURCES: QuoteSource[] = [
     id: "hitokoto",
     name: "一言诗词",
     blurb: "每次刷新，随机遇见一句古诗词",
+    lang: "zh",
     kind: "random",
     refreshable: true,
     license: "一言 Hitokoto · 公开接口",
     homepage: "https://hitokoto.cn/",
     swatch: "linear-gradient(135deg, #9a5a44, #542c21)",
+  },
+  {
+    id: "sagius",
+    name: "Sagius 哲学金句",
+    blurb: "英语、法语、德语、西班牙语的哲学名言，按当前界面语言取句",
+    lang: "multi",
+    kind: "random",
+    refreshable: true,
+    license: "Sagius · 公开接口",
+    homepage: "https://sagius.app/",
+    swatch: "linear-gradient(135deg, #4b6470, #20313a)",
+  },
+  {
+    id: "aphorisms",
+    name: "格言双语",
+    blurb: "韩语与英语双语格言，每条都标注出处与考据，来自 aphorisms 公开接口",
+    lang: "ko",
+    kind: "random",
+    refreshable: true,
+    license: "aphorisms · 公开接口",
+    homepage: "https://github.com/jjh2613/aphorisms",
+    swatch: "linear-gradient(135deg, #7b5a8f, #382845)",
+  },
+  {
+    id: "motivational",
+    name: "日语句集",
+    blurb: "从公开的 MotivationalAPI 日语句集中随机抽取一句励志短句",
+    lang: "ja",
+    kind: "random",
+    refreshable: true,
+    license: "MotivationalAPI · 公开数据",
+    homepage: "https://github.com/gomezmig03/MotivationalAPI",
+    swatch: "linear-gradient(135deg, #a05a6a, #522b36)",
   },
 ];
 
@@ -113,172 +170,7 @@ type SeedQuote = Omit<Quote, "source" | "day" | "fetchedAt">;
  * （MIT）筛选的 5000 条英文名言（builtin-english.ts）。
  * 手写的英文条目与内置英文名言均带中文译文（后者为机器翻译，仅供参考）。
  */
-const BUILTIN_QUOTES: SeedQuote[] = [
-  {
-    lang: "en",
-    text: "Stay hungry, stay foolish.",
-    translation: "求知若饥，虚心若愚。",
-    author: "Steve Jobs",
-  },
-  {
-    lang: "en",
-    text: "The only way to do great work is to love what you do.",
-    translation: "成就伟业的唯一途径，是热爱你所做的事。",
-    author: "Steve Jobs",
-  },
-  {
-    lang: "en",
-    text: "It always seems impossible until it's done.",
-    translation: "事情在做成之前，总显得不可能。",
-    author: "Nelson Mandela",
-  },
-  {
-    lang: "en",
-    text: "Well begun is half done.",
-    translation: "良好的开端，是成功的一半。",
-    author: "Aristotle",
-  },
-  {
-    lang: "en",
-    text: "Knowing yourself is the beginning of all wisdom.",
-    translation: "认识自己，是一切智慧的开端。",
-    author: "Aristotle",
-  },
-  {
-    lang: "en",
-    text: "Happiness depends upon ourselves.",
-    translation: "幸福，取决于我们自己。",
-    author: "Aristotle",
-  },
-  {
-    lang: "en",
-    text: "Simplicity is the ultimate sophistication.",
-    translation: "至简，即是至臻。",
-    author: "Leonardo da Vinci",
-  },
-  {
-    lang: "en",
-    text: "The journey of a thousand miles begins with a single step.",
-    translation: "千里之行，始于足下。",
-    author: "Lao Tzu",
-    title: "Tao Te Ching",
-  },
-  {
-    lang: "en",
-    text: "The future belongs to those who believe in the beauty of their dreams.",
-    translation: "未来属于那些相信梦想之美的人。",
-    author: "Eleanor Roosevelt",
-  },
-  {
-    lang: "en",
-    text: "Do what you can, with what you have, where you are.",
-    translation: "立足当下，用手头所有，做你能做的事。",
-    author: "Theodore Roosevelt",
-  },
-  {
-    lang: "en",
-    text: "Life is like riding a bicycle. To keep your balance, you must keep moving.",
-    translation: "生活就像骑自行车，要保持平衡，就得不断前行。",
-    author: "Albert Einstein",
-  },
-  {
-    lang: "en",
-    text: "Genius is one percent inspiration and ninety-nine percent perspiration.",
-    translation: "天才是百分之一的灵感，加上百分之九十九的汗水。",
-    author: "Thomas Edison",
-  },
-  {
-    lang: "en",
-    text: "Courage is not the absence of fear, but the triumph over it.",
-    translation: "勇气不是没有恐惧，而是战胜恐惧。",
-    author: "Nelson Mandela",
-  },
-  {
-    lang: "en",
-    text: "Nothing great was ever achieved without enthusiasm.",
-    translation: "没有热情，成就不了任何伟业。",
-    author: "Ralph Waldo Emerson",
-  },
-  {
-    lang: "en",
-    text: "Light tomorrow with today.",
-    translation: "用今天，照亮明天。",
-    author: "Elizabeth Barrett Browning",
-  },
-  {
-    lang: "en",
-    text: "Fall seven times, stand up eight.",
-    translation: "跌倒七次，第八次也要站起来。",
-    author: "Japanese proverb",
-  },
-  {
-    lang: "en",
-    text: "A smooth sea never made a skilled sailor.",
-    translation: "平静的海面，练不出好水手。",
-    author: "English proverb",
-  },
-  {
-    lang: "en",
-    text: "The best time to plant a tree was twenty years ago. The second best time is now.",
-    translation: "种一棵树最好的时间是二十年前，其次是现在。",
-    author: "Chinese proverb",
-  },
-  {
-    lang: "en",
-    text: "We are all in the gutter, but some of us are looking at the stars.",
-    translation: "我们都身处阴沟，但仍有人仰望星空。",
-    author: "Oscar Wilde",
-    title: "Lady Windermere's Fan",
-  },
-  {
-    lang: "en",
-    text: "Still I rise.",
-    translation: "我仍将奋起。",
-    author: "Maya Angelou",
-    title: "Still I Rise",
-  },
-  {
-    lang: "en",
-    text: "The best way to predict the future is to create it.",
-    translation: "预测未来最好的方式，就是创造未来。",
-    author: "Peter Drucker",
-  },
-  {
-    lang: "en",
-    text: "Dream big and dare to fail.",
-    translation: "心怀大梦，敢于失败。",
-    author: "Norman Vaughan",
-  },
-  {
-    lang: "en",
-    text: "Action is the foundational key to all success.",
-    translation: "行动，是一切成功的基石。",
-    author: "Pablo Picasso",
-  },
-  {
-    lang: "en",
-    text: "Rome wasn't built in a day.",
-    translation: "罗马不是一天建成的。",
-    author: "English proverb",
-  },
-  {
-    lang: "en",
-    text: "Where there is a will, there is a way.",
-    translation: "有志者，事竟成。",
-    author: "English proverb",
-  },
-  {
-    lang: "en",
-    text: "The pen is mightier than the sword.",
-    translation: "笔，胜于剑。",
-    author: "Edward Bulwer-Lytton",
-  },
-  {
-    lang: "en",
-    text: "Everything you can imagine is real.",
-    translation: "你所能想象的一切，都是真实的。",
-    author: "Pablo Picasso",
-  },
+const BASE_QUOTES: SeedQuote[] = [
   {
     lang: "zh",
     text: "山重水复疑无路，柳暗花明又一村。",
@@ -460,13 +352,21 @@ const BUILTIN_QUOTES: SeedQuote[] = [
     title,
     dynasty,
   })),
-  ...BUILTIN_ENGLISH.map(([text, author, translation]) => ({
-    lang: "en" as const,
-    text,
-    author,
-    translation,
-  })),
 ];
+
+// 人工精选条目优先（可覆盖同名句子的详情），再拼接基础库并去重
+const BUILTIN_QUOTES: SeedQuote[] = (() => {
+  const seen = new Set<string>();
+  const merged: SeedQuote[] = [];
+  for (const quote of [...BUILTIN_CURATED, ...BASE_QUOTES]) {
+    const key = `${quote.lang}:${quote.text}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(quote);
+  }
+  return merged;
+})();
+const BUILTIN_QUOTE_KEYS = new Set(BUILTIN_QUOTES.map((quote) => `${quote.lang}:${quote.text}`));
 
 /** FNV-1a：把日期键稳定地映射到一条摘句，同一台设备、同一天始终是同一句 */
 function hashString(value: string): number {
@@ -478,24 +378,43 @@ function hashString(value: string): number {
   return hash >>> 0;
 }
 
-/** 取当天的内置摘句；offset 用于「换一句」时错开一位 */
-export function pickBuiltinQuote(day: string, offset = 0, excludeText?: string): Quote {
+function builtinPool(langs?: BuiltinQuoteLang[]): SeedQuote[] {
+  if (!langs || langs.length === 0) return BUILTIN_QUOTES;
+  const allowed = new Set(langs);
+  const filtered = BUILTIN_QUOTES.filter((quote) => allowed.has(quote.lang));
+  return filtered.length > 0 ? filtered : BUILTIN_QUOTES.filter((quote) => quote.lang === "zh");
+}
+
+/** 取当天的内置摘句；offset 用于「换一句」时错开一位，langs 限定启用的语言 */
+export function pickBuiltinQuote(
+  day: string,
+  offset = 0,
+  excludeText?: string,
+  langs?: BuiltinQuoteLang[],
+): Quote {
+  const pool = builtinPool(langs);
   const start = hashString(day) + offset;
-  for (let step = 0; step < BUILTIN_QUOTES.length; step += 1) {
-    const seed = BUILTIN_QUOTES[(start + step) % BUILTIN_QUOTES.length];
+  for (let step = 0; step < pool.length; step += 1) {
+    const seed = pool[((start + step) % pool.length + pool.length) % pool.length];
     if (excludeText && seed.text === excludeText) continue;
     return { ...seed, source: "builtin", day, fetchedAt: Date.now() };
   }
   return {
-    ...BUILTIN_QUOTES[start % BUILTIN_QUOTES.length],
+    ...pool[((start % pool.length) + pool.length) % pool.length],
     source: "builtin",
     day,
     fetchedAt: Date.now(),
   };
 }
 
-export function builtinQuoteCount(): number {
-  return BUILTIN_QUOTES.length;
+export function builtinQuoteCount(langs?: BuiltinQuoteLang[]): number {
+  return builtinPool(langs).length;
+}
+
+/** 当前内置摘句的语言是否在启用列表中 */
+export function isBuiltinLangEnabled(lang: QuoteLang, langs?: BuiltinQuoteLang[]): boolean {
+  if (!langs || langs.length === 0) return lang === "zh";
+  return (langs as string[]).includes(lang);
 }
 
 /** 旧版本留下的内置英文摘句没有译文：按正文从当前内置数据里补回 */
@@ -617,16 +536,125 @@ export type FetchQuoteOptions = {
   fresh?: boolean;
   /** 换一句时尽量避开当前这一句 */
   excludeText?: string;
+  /** 内置摘句启用的语言包 */
+  builtinLangs?: BuiltinQuoteLang[];
+  /** 当前界面语言：多语言在线来源（如 Sagius）按它选择取句语言 */
+  uiLanguage?: Language;
 };
 
 export async function fetchQuote(source: QuoteSourceId, options: FetchQuoteOptions = {}): Promise<Quote> {
   if (source === "builtin") {
-    const offset = options.fresh ? Math.floor(Math.random() * BUILTIN_QUOTES.length) : 0;
-    return pickBuiltinQuote(dateKey(), offset, options.excludeText);
+    const count = builtinQuoteCount(options.builtinLangs);
+    const offset = options.fresh ? Math.floor(Math.random() * count) : 0;
+    return pickBuiltinQuote(dateKey(), offset, options.excludeText, options.builtinLangs);
   }
   if (source === "iciba") return fetchIciba(options.fresh === true);
   if (source === "jinrishici") return fetchJinrishici();
+  if (source === "sagius") return fetchSagius(options.uiLanguage, options.excludeText);
+  if (source === "aphorisms") return fetchAphorisms(options.excludeText);
+  if (source === "motivational") return fetchMotivational(options.excludeText);
   return fetchHitokoto(options.excludeText);
+}
+
+type SagiusPayload = {
+  quote?: {
+    text?: unknown;
+    author?: unknown;
+    lang?: unknown;
+  };
+};
+
+const SAGIUS_LANGS = ["en", "fr", "de", "es"] as const;
+
+async function fetchSagius(uiLanguage?: Language, excludeText?: string): Promise<Quote> {
+  const requested =
+    uiLanguage && (SAGIUS_LANGS as readonly string[]).includes(uiLanguage) ? uiLanguage : "en";
+  let candidate: Quote | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const data = await getJson<SagiusPayload>(
+      `https://sagius.app/api/v1/quotes/random?lang=${requested}&_=${Date.now()}-${attempt}`,
+    );
+    const text = asText(data.quote?.text);
+    if (!text) continue;
+    const lang = SAGIUS_LANGS.includes(data.quote?.lang as (typeof SAGIUS_LANGS)[number])
+      ? (data.quote?.lang as QuoteLang)
+      : (requested as QuoteLang);
+    candidate = {
+      source: "sagius",
+      lang,
+      text,
+      author: asText(data.quote?.author) || undefined,
+      title: "Sagius",
+      day: dateKey(),
+      fetchedAt: Date.now(),
+      link: "https://sagius.app/",
+    };
+    if (!excludeText || text !== excludeText) return candidate;
+  }
+  if (candidate) return candidate;
+  throw new Error("EMPTY");
+}
+
+type AphorismsPayload = {
+  text?: unknown;
+  lang?: unknown;
+  author?: { name?: unknown };
+  source?: { title?: unknown; locator?: unknown; url?: unknown };
+};
+
+async function fetchAphorisms(excludeText?: string): Promise<Quote> {
+  let candidate: Quote | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const data = await getJson<AphorismsPayload>(
+      `https://aphorisms.zotero-like-api.workers.dev/v1/random?lang=ko&_=${Date.now()}-${attempt}`,
+    );
+    const text = asText(data.text);
+    if (!text) continue;
+    const locator = asText(data.source?.locator);
+    const title = [asText(data.source?.title), locator].filter(Boolean).join(" · ");
+    const url = asText(data.source?.url);
+    candidate = {
+      source: "aphorisms",
+      lang: "ko",
+      text,
+      author: asText(data.author?.name) || undefined,
+      title: title || undefined,
+      day: dateKey(),
+      fetchedAt: Date.now(),
+      link: /^https:\/\//.test(url) ? url : "https://github.com/jjh2613/aphorisms",
+    };
+    if (!excludeText || text !== excludeText) return candidate;
+  }
+  if (candidate) return candidate;
+  throw new Error("EMPTY");
+}
+
+type MotivationalItem = {
+  phrase?: unknown;
+  author?: unknown;
+};
+
+async function fetchMotivational(excludeText?: string): Promise<Quote> {
+  const data = await getJson<MotivationalItem[]>(
+    `https://cdn.jsdelivr.net/gh/gomezmig03/MotivationalAPI/ja.json?_=${Date.now()}`,
+  );
+  if (!Array.isArray(data) || data.length === 0) throw new Error("EMPTY");
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const item = data[Math.floor(Math.random() * data.length)];
+    const text = asText(item?.phrase);
+    if (!text) continue;
+    if (excludeText && text === excludeText) continue;
+    return {
+      source: "motivational",
+      lang: "ja",
+      text,
+      author: asText(item?.author) || undefined,
+      day: dateKey(),
+      fetchedAt: Date.now(),
+      link: "https://github.com/gomezmig03/MotivationalAPI",
+    };
+  }
+  throw new Error("EMPTY");
 }
 
 function isOptionalString(value: unknown, maxLength: number): boolean {
@@ -634,12 +662,27 @@ function isOptionalString(value: unknown, maxLength: number): boolean {
 }
 
 /** 导入备份、账号同步过来的数据都可能被改坏；这里只放行形状正确的 Quote */
+function isQuoteDetails(value: unknown): value is QuoteDetails {
+  if (!value || typeof value !== "object") return false;
+  const details = value as Record<string, unknown>;
+  return (["authorBio", "analysis", "background", "story"] as const).every((key) => {
+    const field = details[key];
+    return field === undefined || (typeof field === "string" && field.length <= 4000);
+  });
+}
+
 export function isQuote(value: unknown): value is Quote {
   if (!value || typeof value !== "object") return false;
   const quote = value as Record<string, unknown>;
   return (
     isQuoteSourceId(quote.source) &&
-    (quote.lang === "zh" || quote.lang === "en") &&
+    (quote.lang === "zh" ||
+      quote.lang === "en" ||
+      quote.lang === "ja" ||
+      quote.lang === "ko" ||
+      quote.lang === "fr" ||
+      quote.lang === "de" ||
+      quote.lang === "es") &&
     typeof quote.text === "string" &&
     quote.text.trim().length > 0 &&
     quote.text.length <= 800 &&
@@ -652,7 +695,8 @@ export function isQuote(value: unknown): value is Quote {
     isOptionalString(quote.title, 200) &&
     isOptionalString(quote.dynasty, 40) &&
     isOptionalString(quote.edition, 10) &&
-    (quote.link === undefined || (typeof quote.link === "string" && /^https:\/\//.test(quote.link)))
+    (quote.link === undefined || (typeof quote.link === "string" && /^https:\/\//.test(quote.link))) &&
+    (quote.details === undefined || isQuoteDetails(quote.details))
   );
 }
 
@@ -665,8 +709,14 @@ export function isQuoteFresh(
   source: QuoteSourceId,
   today: string = dateKey(),
   refreshSec = 0,
+  builtinLangs?: BuiltinQuoteLang[],
 ): boolean {
   if (!quote || quote.source !== source) return false;
+  if (source === "builtin") {
+    if (!isBuiltinLangEnabled(quote.lang, builtinLangs)) return false;
+    // 旧版本遗留、现已从内置库删除的句子（例如筛选前的英文条目）立即失效并换新
+    if (!BUILTIN_QUOTE_KEYS.has(`${quote.lang}:${quote.text}`)) return false;
+  }
   if (refreshSec <= 0) return quote.day === today;
   const age = Date.now() - quote.fetchedAt;
   return age >= 0 && age < refreshSec * 1000;
@@ -683,6 +733,18 @@ export function quoteCredit(quote: Quote): string {
   const name = [quote.author, work].filter(Boolean).join(quote.lang === "zh" ? "" : " · ");
   if (name && quote.dynasty) return `${quote.dynasty} · ${name}`;
   return name || sourceName;
+}
+
+/** 金句语言的中文/本地标签，用于来源卡片 */
+export function quoteLangLabel(lang: QuoteLang | "multi", t: (text: string) => string): string {
+  if (lang === "multi") return t("多语言");
+  if (lang === "zh") return t("中文");
+  if (lang === "en") return "English";
+  if (lang === "ja") return "日本語";
+  if (lang === "ko") return "한국어";
+  if (lang === "fr") return "Français";
+  if (lang === "de") return "Deutsch";
+  return "Español";
 }
 
 export function quoteErrorMessage(error: unknown): string {

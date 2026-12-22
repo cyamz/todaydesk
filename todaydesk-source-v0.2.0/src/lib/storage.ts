@@ -14,6 +14,10 @@ import { dateKey } from "./dates";
 import { builtinTranslationFor, isQuote, isQuoteSourceId } from "./quote-sources";
 import { decodeSync, encodeSync, isSyncKey, SYNC_CHUNK_PREFIX, SYNC_META_KEY, SYNC_TOTAL_BYTES } from "./sync-codec";
 import { normalizeRefreshSeconds } from "./refresh-interval";
+import { isLanguage } from "./i18n";
+import { isBuiltinQuoteLang } from "./builtin-curated";
+import { isPanelBlur, isPanelTone } from "./panel-style";
+import { isTimerStyle } from "./timer-styles";
 import type { AppState, QuickLink, Settings, TodoItem } from "./types";
 import { isWallpaperPhoto, isWallpaperSourceId } from "./wallpaper-sources";
 
@@ -40,6 +44,9 @@ const DEFAULT_LINKS: QuickLink[] = [
 ];
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: "zh-CN",
+  panelTone: "auto",
+  panelBlur: 24,
   displayName: "",
   theme: "auto",
   wallpaper: "dawn",
@@ -52,9 +59,11 @@ export const DEFAULT_SETTINGS: Settings = {
   showTimer: true,
   showQuote: true,
   quoteSource: "builtin",
+  builtinQuoteLangs: ["zh", "en"],
   quoteRefreshSec: 0,
   focusMinutes: 25,
   breakMinutes: 5,
+  timerStyle: "plain",
 };
 
 export const DEFAULT_STATE: AppState = {
@@ -105,6 +114,16 @@ function normalize(raw: unknown): AppState {
   if (!isQuoteSourceId(settings.quoteSource)) {
     settings.quoteSource = "builtin";
   }
+  if (!isLanguage(settings.language)) settings.language = "zh-CN";
+  if (!isPanelTone(settings.panelTone)) settings.panelTone = "auto";
+  if (!isPanelBlur(settings.panelBlur)) settings.panelBlur = 24;
+  if (!Array.isArray(settings.builtinQuoteLangs)) {
+    settings.builtinQuoteLangs = ["zh", "en"];
+  } else {
+    const unique = Array.from(new Set(settings.builtinQuoteLangs.filter(isBuiltinQuoteLang)));
+    settings.builtinQuoteLangs = unique.length > 0 ? unique : ["zh"];
+  }
+  if (!isTimerStyle(settings.timerStyle)) settings.timerStyle = "plain";
   settings.wallpaperRefreshSec = normalizeRefreshSeconds(settings.wallpaperRefreshSec);
   settings.quoteRefreshSec = normalizeRefreshSeconds(settings.quoteRefreshSec);
   const wallpaperPhoto = isWallpaperPhoto(o.wallpaperPhoto) ? o.wallpaperPhoto : null;

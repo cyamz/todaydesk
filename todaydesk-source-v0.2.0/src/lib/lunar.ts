@@ -1,5 +1,7 @@
 // 农历与节气：基于浏览器内置 Intl 中文历（Chrome/V8 全量 ICU 原生支持），
 // 不引入任何农历数据包、不请求任何远程接口 —— 不给扩展增加权限，保持可离线。
+import type { Language } from "./i18n";
+
 const LUNAR_FMT = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", { month: "long", day: "numeric" });
 
 const CN_NUM = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
@@ -118,9 +120,19 @@ export function lunarParts(d: Date): LunarParts {
 const LUNAR_MONTH_LABEL = ["", "正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月"];
 
 /** 日历格子里的农历小字，如「冬月廿二」；闰月前缀保留 */
-export function lunarLabel(d: Date): string {
+export function lunarLabel(d: Date, lang: Language = "zh-CN"): string {
   const { month, day, leap } = lunarParts(d);
   if (!month || !day) return "";
+  if (lang === "en") return `${leap ? "Leap " : ""}Lunar ${month}/${day}`;
+  if (lang === "ja") return `${leap ? "閏" : ""}旧暦${month}月${day}日`;
+  if (lang === "ko") return `${leap ? "윤달 " : "음력 "}${month}월 ${day}일`;
+  if (lang === "fr") return `${leap ? "Mois intercalaire " : "Lunaire "}${month}/${day}`;
+  if (lang === "de") return `${leap ? "Schaltmonat " : "Mondmonat "}${month}/${day}`;
+  if (lang === "es") return `${leap ? "Mes intercalar " : "Lunar "}${month}/${day}`;
+  if (lang === "zh-TW") {
+    const twMonths = ["", "正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "臘月"];
+    return `${leap ? "閏" : ""}${twMonths[month] ?? ""}${lunarDayName(day).replace(/腊/g, "臘")}`;
+  }
   return `${leap ? "闰" : ""}${LUNAR_MONTH_LABEL[month] ?? ""}${lunarDayName(day)}`;
 }
 
@@ -129,6 +141,80 @@ export function isLunarNewYearEve(d: Date): boolean {
   const tomorrow = addDays(d, 1);
   const next = lunarParts(tomorrow);
   return next.month === 1 && next.day === 1;
+}
+
+// ===== 二十四节气 =====
+// 用太阳视黄经确定节气时刻：太阳每走过 15° 交一个节气，小寒在 285°。
+// 采用 Meeus 低精度太阳位置公式，误差在分钟级；按北京时间（UTC+8）定日期。
+// 全部本地计算，不联网、不引入节气表，1900–2100 年可用。
+const SOLAR_TERMS = [
+  "小寒", "大寒", "立春", "雨水", "惊蛰", "春分",
+  "清明", "谷雨", "立夏", "小满", "芒种", "夏至",
+  "小暑", "大暑", "立秋", "处暑", "白露", "秋分",
+  "寒露", "霜降", "立冬", "小雪", "大雪", "冬至",
+];
+/** 每个节气的粗略公历日，作为迭代起点 */
+const TERM_HINT_DAYS = [5, 20, 4, 19, 5, 20, 5, 20, 5, 21, 5, 21, 7, 22, 7, 23, 7, 23, 8, 23, 7, 22, 7, 22];
+const RAD = Math.PI / 180;
+
+function normDeg(deg: number): number {
+  return ((deg % 360) + 360) % 360;
+}
+
+/** 给定儒略日（UTC），返回太阳视黄经（度） */
+function sunLongitude(jd: number): number {
+  const t = (jd - 2451545) / 36525;
+  const meanLong = 280.46646 + 36000.76983 * t + 0.0003032 * t * t;
+  const meanAnomaly = (357.52911 + 35999.05029 * t - 0.0001537 * t * t) * RAD;
+  const center =
+    (1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(meanAnomaly) +
+    (0.019993 - 0.000101 * t) * Math.sin(2 * meanAnomaly) +
+    0.000289 * Math.sin(3 * meanAnomaly);
+  const omega = (125.04 - 1934.136 * t) * RAD;
+  return normDeg(meanLong + center - 0.00569 - 0.00478 * Math.sin(omega));
+}
+
+/** 公历日期（UTC 0 点）对应的儒略日，monthIndex 从 0 开始 */
+function julianDay(year: number, monthIndex: number, day: number): number {
+  let y = year;
+  let m = monthIndex + 1;
+  if (m <= 2) {
+    y -= 1;
+    m += 12;
+  }
+  const a = Math.floor(y / 100);
+  const b = 2 - a + Math.floor(a / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524.5;
+}
+
+/** 年 → (月*100+日 → 节气名) */
+const termCache = new Map<number, Map<number, string>>();
+
+function solarTermsOfYear(year: number): Map<number, string> {
+  const cached = termCache.get(year);
+  if (cached) return cached;
+  const map = new Map<number, string>();
+  for (let k = 0; k < SOLAR_TERMS.length; k += 1) {
+    const target = normDeg(285 + 15 * k);
+    let jd = julianDay(year, Math.floor(k / 2), TERM_HINT_DAYS[k]);
+    // 牛顿迭代逼近黄经交点：太阳每天约走 0.9856°，几次即收敛到分钟级
+    for (let i = 0; i < 4; i += 1) {
+      const delta = ((target - sunLongitude(jd) + 540) % 360) - 180;
+      jd += delta / 0.98564736;
+    }
+    // 换成北京时间再取月日
+    const beijing = new Date((jd + 8 / 24 - 2440587.5) * DAY_MS);
+    map.set(beijing.getUTCMonth() * 100 + beijing.getUTCDate(), SOLAR_TERMS[k]);
+  }
+  termCache.set(year, map);
+  return map;
+}
+
+/** 当天是二十四节气之一则返回名称，否则返回 null */
+export function solarTerm(d: Date): string | null {
+  const year = d.getFullYear();
+  if (year < 1900 || year > 2100) return null;
+  return solarTermsOfYear(year).get(d.getMonth() * 100 + d.getDate()) ?? null;
 }
 
 /**

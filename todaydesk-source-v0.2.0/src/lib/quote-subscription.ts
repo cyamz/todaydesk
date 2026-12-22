@@ -89,10 +89,13 @@ export function loadQuote(
       if (def?.origins?.length && !(await hasHostPermission(def.origins))) {
         throw new PermissionError(def);
       }
-      const previous = getSnapshot().quote;
+      const snapshot = getSnapshot();
+      const previous = snapshot.quote;
       const quote = await fetchQuote(source, {
         fresh,
         excludeText: options.excludeText ?? (previous?.source === source ? previous.text : undefined),
+        builtinLangs: snapshot.settings.builtinQuoteLangs,
+        uiLanguage: snapshot.settings.language,
       });
       if (seq !== requestSeq || getSnapshot().settings.quoteSource !== source) {
         if (seq === requestSeq) setLoadState({ source: null, loading: false, error: "" });
@@ -172,7 +175,7 @@ export function setBuiltinQuote(): void {
   inflight = null;
   setState((prev) => ({
     settings: { ...prev.settings, quoteSource: "builtin" },
-    quote: pickBuiltinQuote(dateKey()),
+    quote: pickBuiltinQuote(dateKey(), 0, undefined, prev.settings.builtinQuoteLangs),
   }));
   setLoadState({ source: "builtin", loading: false, error: "" });
 }

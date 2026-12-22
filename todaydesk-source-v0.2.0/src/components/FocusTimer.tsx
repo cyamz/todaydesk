@@ -2,7 +2,9 @@
 // 环形进度、控制按钮、时长选择与柱状图都是本组件内部紧耦合逻辑，全部内联在同一文件内实现。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, SkipForward, Timer } from "lucide-react";
-import { dateKey, dateOfKey } from "@/lib/dates";
+import { dateKey, dateOfKey, weekdayLabel } from "@/lib/dates";
+import { translate, type Language } from "@/lib/i18n";
+import { useLanguage, useT } from "@/hooks/use-i18n";
 import { useTodayKey } from "@/hooks/use-today";
 import { setState, useAppState, patchSettings } from "@/lib/storage";
 
@@ -28,14 +30,14 @@ function formatClock(seconds: number): string {
   return `${mm}:${ss}`;
 }
 
-function notifyDone(mode: Mode): void {
+function notifyDone(mode: Mode, lang: Language): void {
   // 只在权限已授予时发通知，绝不主动申请（商店审核对主动弹权限很敏感）
   if (typeof window === "undefined") return;
   if (!("Notification" in window)) return;
   if (Notification.permission !== "granted") return;
   try {
-    new Notification(mode === "focus" ? "专注完成一段 🍅" : "休息结束", {
-      body: mode === "focus" ? "起来活动一下，喝口水吧。" : "回到状态，再来一段专注。",
+    new Notification(translate(lang, mode === "focus" ? "专注完成一段 🍅" : "休息结束"), {
+      body: translate(lang, mode === "focus" ? "起来活动一下，喝口水吧。" : "回到状态，再来一段专注。"),
     });
   } catch {
     // 扩展页面在某些上下文可能禁用 Notification，静默降级即可
@@ -55,6 +57,7 @@ function LengthRow({
   disabled: boolean;
   onPick: (minutes: number) => void;
 }) {
+  const t = useT();
   return (
     <div className="flex items-center gap-2">
       <span className="w-8 shrink-0 text-[11px] text-muted-foreground">{label}</span>
@@ -73,7 +76,7 @@ function LengthRow({
                 disabled ? "cursor-not-allowed opacity-45" : "",
               ].join(" ")}
             >
-              {opt}分
+              {t("{n}分", { n: opt })}
             </button>
           );
         })}
@@ -83,6 +86,8 @@ function LengthRow({
 }
 
 function WeekBars({ focusLog, todayKey }: { focusLog: Record<string, number>; todayKey: string }) {
+  const t = useT();
+  const lang = useLanguage();
   const days = useMemo(() => {
     const out: { key: string; label: string; count: number }[] = [];
     for (let i = 6; i >= 0; i -= 1) {
@@ -91,12 +96,12 @@ function WeekBars({ focusLog, todayKey }: { focusLog: Record<string, number>; to
       const key = dateKey(d);
       out.push({
         key,
-        label: ["日", "一", "二", "三", "四", "五", "六"][d.getDay()],
+        label: weekdayLabel(d, lang).replace(/^[周週]/, ""),
         count: Number(focusLog?.[key] ?? 0),
       });
     }
     return out;
-  }, [focusLog, todayKey]);
+  }, [focusLog, todayKey, lang]);
 
   const max = days.reduce((acc, d) => Math.max(acc, d.count), 0);
   const hasData = max > 0;
@@ -104,8 +109,8 @@ function WeekBars({ focusLog, todayKey }: { focusLog: Record<string, number>; to
   return (
     <div className="mt-4 border-t border-border/60 pt-4">
       <div className="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>近 7 天</span>
-        <span className="tabular-nums">共 {days.reduce((s, d) => s + d.count, 0)} 段</span>
+        <span>{t("近 7 天")}</span>
+        <span className="tabular-nums">{t("共 {n} 段", { n: days.reduce((s, d) => s + d.count, 0) })}</span>
       </div>
       {hasData ? (
         <div className="flex h-16 items-end gap-1.5">
@@ -116,7 +121,7 @@ function WeekBars({ focusLog, todayKey }: { focusLog: Record<string, number>; to
               <div key={d.key} className="flex flex-1 flex-col items-center gap-1">
                 <div className="flex h-12 w-full items-end">
                   <div
-                    title={`${d.key} · ${d.count} 段`}
+                    title={t("{key} · {n} 段", { key: d.key, n: d.count })}
                     className="w-full rounded-full bg-primary/70 transition-[height] duration-500 ease-out"
                     style={{ height: `${(height / 100) * 48}px` }}
                   />
@@ -129,13 +134,15 @@ function WeekBars({ focusLog, todayKey }: { focusLog: Record<string, number>; to
           })}
         </div>
       ) : (
-        <p className="py-3 text-center text-xs text-muted-foreground/80">完成一段专注后这里会出现记录</p>
+        <p className="py-3 text-center text-xs text-muted-foreground/80">{t("完成一段专注后这里会出现记录")}</p>
       )}
     </div>
   );
 }
 
 export function FocusTimer() {
+  const t = useT();
+  const lang = useLanguage();
   const state = useAppState();
   const settings = state.settings;
   const todayKey = useTodayKey();
@@ -166,9 +173,9 @@ export function FocusTimer() {
       setRemaining((next === "focus" ? settings.focusMinutes : settings.breakMinutes) * 60);
       setRunning(false);
       // 手动跳过不算完成，不该弹「专注完成一段」
-      if (counted) notifyDone(finished);
+      if (counted) notifyDone(finished, lang);
     },
-    [mode, settings.focusMinutes, settings.breakMinutes],
+    [mode, settings.focusMinutes, settings.breakMinutes, lang],
   );
 
   // 每秒校准一次：用时间戳差值算剩余，后台节流也不会漂移
@@ -228,9 +235,9 @@ export function FocusTimer() {
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-medium">
           <Timer className="size-4 text-muted-foreground" />
-          专注计时
+          {t("专注计时")}
         </h2>
-        <span className="text-xs tabular-nums text-muted-foreground">今日 {todayCount} 段</span>
+        <span className="text-xs tabular-nums text-muted-foreground">{t("今日 {n} 段", { n: todayCount })}</span>
       </div>
 
       <div className="flex flex-col items-center">
@@ -258,7 +265,7 @@ export function FocusTimer() {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-4xl font-semibold tabular-nums tracking-tight">{formatClock(remaining)}</span>
-            <span className="mt-1 text-xs text-muted-foreground">{mode === "focus" ? "专注" : "休息"}</span>
+            <span className="mt-1 text-xs text-muted-foreground">{mode === "focus" ? t("专注") : t("休息")}</span>
           </div>
         </div>
 
@@ -266,18 +273,18 @@ export function FocusTimer() {
           <button
             type="button"
             onClick={toggleRun}
-            aria-label={running ? "暂停" : "开始"}
+            aria-label={running ? t("暂停") : t("开始")}
             className="td-btn size-11 bg-primary text-primary-foreground hover:bg-primary/90"
           >
             {running ? <Pause className="size-5" /> : <Play className="size-5 translate-x-[1px]" />}
           </button>
-          <button type="button" onClick={reset} aria-label="重置" className="td-btn td-inset size-9 text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={reset} aria-label={t("重置")} className="td-btn td-inset size-9 text-muted-foreground hover:text-foreground">
             <RotateCcw className="size-4" />
           </button>
           <button
             type="button"
             onClick={() => advance(false)}
-            aria-label="跳过本阶段"
+            aria-label={t("跳过本阶段")}
             className="td-btn td-inset size-9 text-muted-foreground hover:text-foreground"
           >
             <SkipForward className="size-4" />
@@ -286,14 +293,14 @@ export function FocusTimer() {
 
         <div className="mt-4 flex w-full flex-col gap-2">
           <LengthRow
-            label="专注"
+            label={t("专注")}
             options={FOCUS_OPTIONS}
             value={settings.focusMinutes}
             disabled={running}
             onPick={(m) => pickLength("focus", m)}
           />
           <LengthRow
-            label="休息"
+            label={t("休息")}
             options={BREAK_OPTIONS}
             value={settings.breakMinutes}
             disabled={running}
