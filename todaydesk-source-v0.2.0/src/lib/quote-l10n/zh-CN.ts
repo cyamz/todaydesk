@@ -73,6 +73,30 @@ const zhCN: Record<string, LocalizedQuoteEntry> = {
       story: "这两句常被引用来说明「知行合一」的重要性。",
     },
   },
+  "zh:欲穷千里目，更上一层楼。": {
+    details: {
+      authorBio: "王之涣（688—742），盛唐诗人，与高适、王昌龄齐名；传世诗作仅数首，却以《登鹳雀楼》《凉州词》流芳千古。",
+      analysis: "若想望见千里之外的风光，就要再登上一层楼；既写登高望远，也比喻想有更大的收获，就要付出更多的努力。",
+      background: "诗人登上蒲州鹳雀楼，远眺黄河与中条山，写下这首五言绝句。",
+      story: "全诗只有二十个字，前两句写景、后两句说理，是唐诗中以景寓理的典范，千百年来广为传诵。",
+    },
+  },
+  "zh:路漫漫其修远兮，吾将上下而求索。": {
+    details: {
+      authorBio: "屈原（约前340—前278），战国时期楚国诗人、政治家，楚辞的开创者，代表作有《离骚》《九歌》《天问》。",
+      analysis: "前方的道路漫长而遥远，但我仍将上天入地、不懈追寻；表达了在困境中坚持理想、百折不挠的执着。",
+      background: "出自《离骚》，是屈原在政治理想受挫、遭谗被疏后写下的长篇抒情诗。",
+      story: "这句诗流传两千余年，今天常被用来形容对理想与真理的不懈追求。",
+    },
+  },
+  "zh:沉舟侧畔千帆过，病树前头万木春。": {
+    details: {
+      authorBio: "刘禹锡（772—842），中唐诗人、哲学家，有「诗豪」之称，与白居易并称「刘白」。",
+      analysis: "沉船旁边仍有千帆竞发，病树前头已是万木逢春；比喻新事物必将取代旧事物，也劝人不必为一时失意消沉。",
+      background: "刘禹锡被贬二十余年后奉召回京，途经扬州与白居易重逢；白居易赠诗为他鸣不平，他写下此诗作答。",
+      story: "白居易读后赞叹这两句「神妙」，后世也常借它形容困境中生生不息的新气象。",
+    },
+  },
   "en:Stay hungry, stay foolish.": {
     translation: "求知若饥，虚心若愚。",
     details: {
@@ -253,6 +277,42 @@ const zhCN: Record<string, LocalizedQuoteEntry> = {
       story: "情绪低落或看不到前方时，用来让人放松肩膀。",
     },
   },
+  "ja:井の中の蛙大海を知らず": {
+    translation: "井底之蛙，不知大海。",
+    details: {
+      authorBio: "日本自古流传的成语，没有特定作者；一般认为源自《庄子》中「井蛙」的寓言。",
+      analysis: "告诫人们若只待在狭小的天地里，就不知道外面的世界有多宽广，提醒人要开阔眼界。",
+      background: "源出中国的寓言：住在井里的青蛙听见过大海的龟讲起大海的辽阔，这才大吃一惊。",
+      story: "如今常用来提醒自己不要囿于已有的经验和见闻，要放眼更广阔的世界。",
+    },
+  },
+  "ja:石の上にも三年": {
+    translation: "石上坐三年，功到自然成。",
+    details: {
+      authorBio: "日本自古流传的谚语，没有特定作者。",
+      analysis: "冰冷的石头坐久了也会变暖，寓意只要耐心坚持，终会见到成果。",
+      background: "作为讲述忍耐与坚持的传统教诲，代代相传于修行与学徒的场合。",
+      story: "学习、社团或工作中迟迟不见成果时，常被用来鼓励人坚持下去。",
+    },
+  },
+  "ja:塵も積もれば山となる": {
+    translation: "积少成多，聚沙成塔。",
+    details: {
+      authorBio: "日本自古流传的谚语，一说源自佛教教义。",
+      analysis: "灰尘不断堆积也会变成高山，意为小事只要日积月累，就能成就大成果。",
+      background: "与《老子》「合抱之木，生于毫末」相通，是东亚广泛共有的智慧。",
+      story: "谈到储蓄、学习或每天的小习惯时，人们常引用这句话。",
+    },
+  },
+  "ja:人間万事塞翁が馬": {
+    translation: "塞翁失马，焉知非福。",
+    details: {
+      authorBio: "源自中国《淮南子》典故的日本谚语，没有特定作者。",
+      analysis: "人生的祸福难以预料，一时看来不幸的事，日后也可能变成好事。",
+      background: "典出边塞老翁塞翁的故事：他的马跑了，不久却带回一匹骏马，儿子骑马时又摔断了腿。",
+      story: "人们常用它劝人面对好事坏事都不必大喜大悲，平和处之。",
+    },
+  },
   "ko:고생 끝에 낙이 온다.": {
     translation: "苦尽甘来。",
     details: {
@@ -325,6 +385,42 @@ const zhCN: Record<string, LocalizedQuoteEntry> = {
       story: "常用于谈论家人或朋友间的对话礼仪。",
     },
   },
+  "ko:공든 탑이 무너지랴.": {
+    translation: "诚心筑起的塔岂会倒塌。",
+    details: {
+      authorBio: "韩国广泛使用的谚语，没有特定作者。",
+      analysis: "用心砌成的塔不会轻易倒塌，寓意全力以赴的努力绝不会白费。",
+      background: "蕴含民间智慧：倾注长久努力与诚意的成果，不会轻易被困难动摇。",
+      story: "面对大事感到不安时，常用来鼓励人相信自己付出的努力。",
+    },
+  },
+  "ko:열 번 찍어 안 넘어가는 나무 없다.": {
+    translation: "砍上十次，没有砍不倒的树。",
+    details: {
+      authorBio: "韩国广泛使用的谚语，没有特定作者。",
+      analysis: "再硬的树，砍上十次也会倒下，寓意只要坚持不懈地尝试，终能成功。",
+      background: "源自强调毅力与重复之力的民间智慧。",
+      story: "常在多次失败后鼓励人不要放弃时引用。",
+    },
+  },
+  "ko:돌다리도 두들겨 보고 건너라.": {
+    translation: "过石桥也要先敲敲再走。",
+    details: {
+      authorBio: "韩国自古流传的谚语，没有特定作者。",
+      analysis: "看似坚固的石桥，也要先敲一敲确认再走；意为无论多熟悉、多有把握，都要谨慎行事。",
+      background: "蕴含重视安全的生活智慧，提醒人们越是大事越要细心检查。",
+      story: "在考试或重要工作之前叮嘱人复查基本功时常用。",
+    },
+  },
+  "ko:하늘은 스스로 돕는 자를 돕는다.": {
+    translation: "天助自助者。",
+    details: {
+      authorBio: "源自西方格言，在韩国也广泛使用的说法，没有特定作者。",
+      analysis: "自己努力的人，连运气和帮助也会随之而来；提醒人不要只等别人相助，而要自己先行动起来。",
+      background: "这句格言一般认为源自古希腊、犹太传统，在韩国也成为常用的勉励之语。",
+      story: "面对难事时，用它鼓励人不要只盼着别人帮忙，而要自己先迈出一步。",
+    },
+  },
   "fr:On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.": {
     translation: "只有用心才能看清。真正重要的东西，用眼睛是看不见的。",
     details: {
@@ -361,6 +457,78 @@ const zhCN: Record<string, LocalizedQuoteEntry> = {
       story: "这句话成为号召做有用的事、保持耐心的名言。",
     },
   },
+  "fr:Rien ne se perd, rien ne se crée, tout se transforme.": {
+    translation: "没有什么会消失，没有什么会凭空产生，一切都在转化。",
+    details: {
+      authorBio: "安托万·拉瓦锡（1743—1794），法国化学家，因确立质量守恒定律而被视为现代化学之父。",
+      analysis: "没有真正消失的东西，也没有凭空产生的东西：存在的一切都在不断转化，这句话概括了物质守恒的思想。",
+      background: "这句名言常以此形式流传，概括了拉瓦锡 1789 年在《化学基本论述》中阐述的核心思想。",
+      story: "今天它的使用早已超出化学领域，用来形容自然界和人生中的一切都在转化。",
+    },
+  },
+  "fr:Rien ne sert de courir ; il faut partir à point.": {
+    translation: "光跑得快没有用，关键要出发得及时。",
+    details: {
+      authorBio: "让·德·拉封丹（1621—1695），法国寓言诗人，以《寓言诗》把寓言艺术推向高峰，借动物之口教化世人。",
+      analysis: "如果出发太晚，跑得快也毫无用处：与其事后慌忙追赶，不如趁早按时出发。",
+      background: "出自《龟兔赛跑》的寓意：按时出发的乌龟战胜了过于自信的兔子。",
+      story: "这句名言家喻户晓，常用来强调按部就班、良好开局胜过一味求快。",
+    },
+  },
+  "fr:Que sais-je ?": {
+    translation: "我知道什么呢？",
+    details: {
+      authorBio: "米歇尔·德·蒙田（1533—1592），法国作家、哲学家，以《随笔集》开创随笔文体，不断审视自己的确信。",
+      analysis: "「我知道什么呢？」道出蒙田的方法性怀疑：承认自己的无知，正是迈向智慧的第一步。",
+      background: "据传这句箴言曾刻在他塔楼的书房横梁与徽章上，概括了《随笔集》温和的怀疑精神。",
+      story: "这句话后来成为法国文化中批判精神与智识谦逊的象征。",
+    },
+  },
+  "fr:Rien n'est plus fort qu'une idée dont l'heure est venue.": {
+    translation: "没有什么比时机已到的思想更有力量。",
+    details: {
+      authorBio: "维克多·雨果（1802—1885），19 世纪法国文学巨匠，著有《悲惨世界》《巴黎圣母院》，兼擅诗歌、小说并投身社会事务。",
+      analysis: "被时代催熟的思想终将势不可挡：它的力量不来自暴力，而来自它变得无可回避的那一刻。",
+      background: "这句话通常被认为出自雨果，他的作品中也有多处论述思想与进步之力量的相近表述。",
+      story: "人们在讨论改革与新思想时常引用它，提醒世人：时机一到，任何力量都挡不住一种思想。",
+    },
+  },
+  "fr:Il n'y a pas de vent favorable pour celui qui ne sait où il va.": {
+    translation: "对于不知道自己要去哪里的人，任何风都不是顺风。",
+    details: {
+      authorBio: "塞内加（约公元前 4 年—公元 65 年），古罗马斯多葛派哲学家、政治家，著有《致卢基里乌斯书信集》，倡导自持与坚毅。",
+      analysis: "没有明确的目标，再好的风也不算顺风：知道自己要去哪里，境遇才会成为助力而非阻碍。",
+      background: "这句格言传统上归于塞内加，蒙田等古代作家的著述中也有相近的说法。",
+      story: "它后来成为策略与个人成长领域的常用箴言，提醒人们方向比速度更重要。",
+    },
+  },
+  "fr:Petit à petit, l'oiseau fait son nid.": {
+    translation: "小鸟一点点筑成巢；积少成多。",
+    details: {
+      authorBio: "法国匿名谚语，口耳相传，世代流传。",
+      analysis: "鸟儿一根草一根草地筑巢：耐心与点滴积累终能成就大成果。",
+      background: "这句民间俗语用熟悉的形象鼓励人们在漫长的任务中持之以恒。",
+      story: "当有人觉得进步太慢时，人们常用它来安慰和鼓励。",
+    },
+  },
+  "fr:Il faut battre le fer pendant qu'il est chaud.": {
+    translation: "趁热打铁。",
+    details: {
+      authorBio: "法国匿名谚语，历史久远，源自铁匠行当。",
+      analysis: "铁要趁热锻打：做事要抓住时机，趁势头正盛时行动。",
+      background: "这句俗语源于铁匠工艺——金属一旦冷却就难以塑形。",
+      story: "人们借它的比喻劝人把握时机、及时行动。",
+    },
+  },
+  "fr:Pour ce qui est de l'avenir, il ne s'agit pas de le prévoir, mais de le rendre possible.": {
+    translation: "对于未来，我们的任务不是去预见它，而是让它成为可能。",
+    details: {
+      authorBio: "安托万·德·圣-埃克苏佩里（1900—1944），法国飞行员、作家，著有《小王子》《夜航》，在行动与责任中寻找生命的意义。",
+      analysis: "未来不是用来预测，而是用来创造的：重要的不是猜中明天，而是今天就去创造让它实现的条件。",
+      background: "这段思考出自他身后于 1948 年出版的思想随笔《要塞》。",
+      story: "如今人们在讨论前瞻与行动时常引用它，提醒世人未来靠我们的作为来塑造。",
+    },
+  },
   "de:Die Grenzen meiner Sprache bedeuten die Grenzen meiner Welt.": {
     translation: "我的语言的界限意味着我的世界的界限。",
     details: {
@@ -395,6 +563,78 @@ const zhCN: Record<string, LocalizedQuoteEntry> = {
       analysis: "能力来自反复练习，而非仅仅靠天赋。",
       background: "这句谚语强调耐心与持续实践的作用。",
       story: "常用于学习、练习乐器或运动时。",
+    },
+  },
+  "de:Wer nichts wagt, der nichts gewinnt.": {
+    translation: "不敢冒险，就一无所获。",
+    details: {
+      authorBio: "德国古老谚语，作者不详。",
+      analysis: "不肯承担风险的人什么也得不到：大成就需要敢于尝试的勇气。",
+      background: "这句谚语在德语地区流传数百年，常被用作简短的鼓励。",
+      story: "当有人犹豫是否要开始新任务或迈出重要一步时，人们会这样说。",
+    },
+  },
+  "de:Der Weg ist das Ziel.": {
+    translation: "路本身就是目标。",
+    details: {
+      authorBio: "德语名言，在德语中被归到中国哲学家孔子名下。",
+      analysis: "重要的不只是抵达目标，走向目标的路途本身就有意义。",
+      background: "这一说法自 20 世纪起在德语中被归于孔子语录，成为广泛引用的熟语。",
+      story: "人们用它提醒自己珍惜过程与途中的体验。",
+    },
+  },
+  "de:Was mich nicht umbringt, macht mich stärker.": {
+    translation: "杀不死我的，使我更强大。",
+    details: {
+      authorBio: "弗里德里希·尼采（1844—1900），德国哲学家，其著作围绕道德、艺术与权力意志展开，挑战了时代的既有观念。",
+      analysis: "未能将你击垮的东西，反而会使你更坚韧、更有力量：阻力可以成为新力量的来源。",
+      background: "这句话出自 1889 年出版的《偶像的黄昏》中「箴言与箭」一节。",
+      story: "它是尼采最常被引用的句子之一，常在艰难时刻被用来鼓舞人心。",
+    },
+  },
+  "de:Morgenstund hat Gold im Mund.": {
+    translation: "一日之计在于晨。",
+    details: {
+      authorBio: "德国古老谚语，作者不详。",
+      analysis: "早起早开始的人，能赢得一天的时间和机会。",
+      background: "这句押韵的谚语自中世纪起就在德语地区流传。",
+      story: "当要劝人趁早开始工作或做事时，人们会说这句话。",
+    },
+  },
+  "de:Wo ein Wille ist, ist auch ein Weg.": {
+    translation: "有志者事竟成。",
+    details: {
+      authorBio: "德国谚语，作者不详。",
+      analysis: "只要有坚定的意志，就一定能找到出路：决心能化障碍为通途，而不是在障碍前退缩。",
+      background: "这句谚语承袭了早年相近的思想，在德语中成为固定熟语。",
+      story: "当有人觉得目标遥不可及时，人们用它来鼓励。",
+    },
+  },
+  "de:Die Zeit heilt alle Wunden.": {
+    translation: "时间会治愈一切创伤。",
+    details: {
+      authorBio: "德国谚语，作者不详。",
+      analysis: "今天令人痛苦的事，会随时间推移逐渐失去力量：保持耐心，那些当下难以承受的伤口终会愈合。",
+      background: "这句话可追溯到古罗马的格言，在德语中流传数百年。",
+      story: "当有人尚未走出失去或委屈时，人们用这句话来安慰。",
+    },
+  },
+  "de:Es ist nicht wenig Zeit, die wir haben, sondern es ist viel Zeit, die wir nicht nutzen.": {
+    translation: "我们并非时间太少，而是浪费的时间太多。",
+    details: {
+      authorBio: "塞内加（约公元前 4 年—公元 65 年），古罗马斯多葛派哲学家、政治家，在《致卢基里乌斯书信集》中劝人善用时间。",
+      analysis: "我们拥有的时间并不少，只是浪费得太多：这句话提醒我们，对这份宝贵的财富常常漫不经心。",
+      background: "这一思想见于论及时间与正当生活的《致卢基里乌斯书信集》。",
+      story: "如今谈到时间管理与当下的价值时，人们常引用这句话。",
+    },
+  },
+  "de:Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.": {
+    translation: "不懂外语的人，对自己的语言也一无所知。",
+    details: {
+      authorBio: "约翰·沃尔夫冈·冯·歌德（1749—1832），德国最伟大的诗人，兼及文学、自然科学与语言教育的思考。",
+      analysis: "只懂母语的人无法真正认识它的特点：只有通过与其他语言比较，才能看清自己语言的面貌。",
+      background: "这句话出自歌德身后辑录的《箴言与沉思》。",
+      story: "如今它常在外语教学和多语言议题的讨论中被引用。",
     },
   },
   "es:Caminante, no hay camino, se hace camino al andar.": {
@@ -440,6 +680,69 @@ const zhCN: Record<string, LocalizedQuoteEntry> = {
       analysis: "即使是一次挫折，之后也可能带来意想不到的好处。",
       background: "它是代代相传的民间智慧的一部分。",
       story: "用来安慰人们，以乐观眼光看待逆境。",
+    },
+  },
+  "es:La vida es sueño, y los sueños, sueños son.": {
+    translation: "人生如梦，而梦不过是梦。",
+    details: {
+      authorBio: "佩德罗·卡尔德隆·德·拉·巴尔卡（1600—1681），西班牙黄金时代伟大的剧作家，著有《人生如梦》及多部哲理剧与宗教剧。",
+      analysis: "人生如同梦境，连梦本身也如梦般消散：一切皆是过眼云烟，荣辱得失不必看得太重。",
+      background: "这是《人生如梦》第二幕结尾塞希斯蒙多独白的最后几行。",
+      story: "它是西班牙戏剧中最著名的诗行，概括了巴洛克时代的「醒悟」主题。",
+    },
+  },
+  "es:Quien lee mucho y anda mucho, ve mucho y sabe mucho.": {
+    translation: "读书多、行路多的人，见得多也懂得多。",
+    details: {
+      authorBio: "米格尔·德·塞万提斯（1547—1616）是西班牙文学最具世界性的作家，《堂吉诃德》的作者。",
+      analysis: "读书开阔理解，行路增长阅历：两者兼修的人，自然见得多、懂得多。",
+      background: "这是小说下部（1615 年出版）中堂吉诃德说的一句话。",
+      story: "人们常引用它，称赞读书与旅行是人生的两所学校。",
+    },
+  },
+  "es:No dejes para mañana lo que puedas hacer hoy.": {
+    translation: "今天能做的事，不要拖到明天。",
+    details: {
+      authorBio: "西班牙民间谚语，作者不详。",
+      analysis: "本该现在做完的事一旦拖延，日后往往要付出更多代价：今天就做，才不会让事情越堆越多。",
+      background: "这是西班牙语日常中最常见的谚语之一，代代相传。",
+      story: "常用来劝人别找借口，克服拖延。",
+    },
+  },
+  "es:El saber no ocupa lugar.": {
+    translation: "学问不占地方。",
+    details: {
+      authorBio: "西班牙民间谚语，作者不详。",
+      analysis: "学习永远不会碍事：知识再多也装得下，而没有什么比无知更沉重。",
+      background: "这句俗语在西班牙和拉美流传数百年。",
+      story: "常用来鼓励人在任何年纪都去学习新东西。",
+    },
+  },
+  "es:Poco a poco se anda lejos.": {
+    translation: "一步一步，也能走得很远。",
+    details: {
+      authorBio: "西班牙民间谚语，作者不详。",
+      analysis: "不必急于求成：哪怕慢一些，只要坚持不懈，就能比别人走得更远。",
+      background: "这是鼓励耐心与坚持的民间智慧。",
+      story: "当有人开始漫长的路程或需要时间的项目时，人们用这句话来鼓励。",
+    },
+  },
+  "es:Al mal tiempo, buena cara.": {
+    translation: "天气不好，也要笑脸相迎；逆境中也要保持好心态。",
+    details: {
+      authorBio: "西班牙民间谚语，作者不详。",
+      analysis: "面对不利的处境，最好以良好的心态去回应：从容的态度未必改变问题，却有助于解决问题。",
+      background: "这是西班牙和拉美日常口语中最常用的谚语之一。",
+      story: "常用来鼓舞正处在困境中的人。",
+    },
+  },
+  "es:El que algo quiere, algo le cuesta.": {
+    translation: "想要有所得，就得有所付出。",
+    details: {
+      authorBio: "西班牙民间谚语，作者不详。",
+      analysis: "凡是值得追求的东西都有代价：没有不付出努力和牺牲的收获。",
+      background: "这句谚语流传于整个西语世界，提醒人们目标需要付出。",
+      story: "当有人想要某样东西却不愿努力或等待时，人们会这样说。",
     },
   },
 };

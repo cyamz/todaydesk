@@ -128,6 +128,48 @@ const fr: Record<string, LocalizedQuoteEntry> = {
         "Ces vers sont souvent cités pour souligner l'importance de l'unité du savoir et de l'action.",
     },
   },
+  "zh:欲穷千里目，更上一层楼。": {
+    translation:
+      "Pour porter sa vue à mille lieues, il faut monter d'un étage de plus.",
+    details: {
+      authorBio:
+        "Wang Zhihuan (688–742), poète des Hauts Tang, rivalisait avec Gao Shi et Wang Changling. Quelques poèmes seulement nous sont parvenus, mais « Sur la tour des Cigognes » et le « Chant de Liangzhou » sont célébrés depuis toujours.",
+      analysis:
+        "Pour contempler le paysage à mille lieues, il faut monter encore un étage : plus on s'élève, plus on voit loin, et plus grande est la récompense, plus grand doit être l'effort.",
+      background:
+        "Du haut de la tour des Cigognes, à Puzhou, le poète contemple le Fleuve Jaune et les monts Zhongtiao, et compose ce quatrain de cinq caractères.",
+      story:
+        "Vingt caractères à peine : les deux premiers vers peignent le paysage, les deux derniers en tirent une leçon morale. Un modèle de la poésie des Tang, récité depuis des siècles.",
+    },
+  },
+  "zh:路漫漫其修远兮，吾将上下而求索。": {
+    translation:
+      "La route est longue et lointaine, mais je chercherai en haut et en bas.",
+    details: {
+      authorBio:
+        "Qu Yuan (v. 340–278 av. J.-C.), poète et homme d'État de l'État de Chu sous les Royaumes combattants, ouvre la tradition des Chuci ; on lui doit notamment « Li Sao », « Neuf Chants » et « Questions au ciel ».",
+      analysis:
+        "Le chemin est long et lointain, mais je continuerai à chercher, en haut comme en bas : la promesse de rester fidèle à ses idéaux sans jamais renoncer.",
+      background:
+        "Extrait de « Li Sao » (« Sur les chagrins de la séparation »), long poème lyrique écrit par Qu Yuan après l'échec de ses idéaux politiques et sa disgrâce.",
+      story:
+        "Ce vers traverse plus de deux mille ans et sert aujourd'hui encore à décrire une quête inlassable des idéaux et de la vérité.",
+    },
+  },
+  "zh:沉舟侧畔千帆过，病树前头万木春。": {
+    translation:
+      "Au bord du bateau naufragé passent mille voiles ; devant l'arbre malade, dix mille arbres fleurissent au printemps.",
+    details: {
+      authorBio:
+        "Liu Yuxi (772–842), poète et penseur du milieu des Tang, surnommé le « héros de la poésie » et associé à Bai Juyi sous le nom des « Liu et Bai ».",
+      analysis:
+        "À côté du bateau englouti, mille voiles passent encore ; devant l'arbre dépérissant, dix mille arbres retrouvent le printemps : le neuf remplace l'ancien, et un échec passager ne doit pas abattre.",
+      background:
+        "Rappelé à la capitale après plus de vingt ans d'exil, Liu retrouve Bai Juyi à Yangzhou ; à son poème de plainte, il répond par celui-ci.",
+      story:
+        "Bai Juyi admira ces deux vers comme « divinement inspirés », et la postérité les cite pour évoquer une vitalité nouvelle née des temps difficiles.",
+    },
+  },
 
   // ===== English =====
   "en:Stay hungry, stay foolish.": {
@@ -401,6 +443,62 @@ const fr: Record<string, LocalizedQuoteEntry> = {
         "On l'emploie pour relâcher la pression quand on broie du noir ou qu'on ne voit pas devant soi.",
     },
   },
+  "ja:井の中の蛙大海を知らず": {
+    translation:
+      "Grenouille dans un puits ne connaît pas la mer.",
+    details: {
+      authorBio:
+        "Expression idiomatique japonaise ancienne, sans auteur connu, traditionnellement rattachée à la fable de la « grenouille au fond du puits » du Zhuangzi.",
+      analysis:
+        "Un avertissement : qui reste dans un monde étroit ignore le vaste monde ; une invitation à élargir ses horizons.",
+      background:
+        "Elle vient d'une fable chinoise où une grenouille vivant dans un puits s'étonne d'entendre une tortue ayant vu la mer en décrire l'immensité.",
+      story:
+        "On l'emploie aujourd'hui pour se rappeler de ne pas s'enfermer dans ses expériences et ses connaissances, mais de regarder le monde au-dehors.",
+    },
+  },
+  "ja:石の上にも三年": {
+    translation:
+      "Trois ans sur une pierre, et elle se réchauffe.",
+    details: {
+      authorBio:
+        "Vieux proverbe japonais sans auteur connu.",
+      analysis:
+        "Même une pierre froide se réchauffe si l'on s'y assoit trois ans : la persévérance patiente finit toujours par porter ses fruits.",
+      background:
+        "Transmis comme un enseignement sur la patience et la persévérance, il se répétait dans les lieux de formation et d'apprentissage d'un métier.",
+      story:
+        "On le cite pour encourager à persévérer quand les études, le sport ou le travail ne donnent pas encore de résultats.",
+    },
+  },
+  "ja:塵も積もれば山となる": {
+    translation:
+      "À force d'amasser la poussière, on en fait une montagne.",
+    details: {
+      authorBio:
+        "Vieux proverbe japonais sans auteur connu, que certains rattachent à l'enseignement bouddhique.",
+      analysis:
+        "La poussière, amassée grain par grain, devient une montagne : les petites choses répétées finissent par produire de grands résultats.",
+      background:
+        "Il fait écho à une phrase du Laozi selon laquelle un arbre assez gros pour être enlacé naît d'un minuscule germe : une sagesse partagée dans toute l'Asie de l'Est.",
+      story:
+        "On le cite souvent pour parler de l'épargne, des études ou de la valeur des petites habitudes quotidiennes.",
+    },
+  },
+  "ja:人間万事塞翁が馬": {
+    translation:
+      "Le vieil homme de la frontière perdit son cheval : qui sait si ce n'était pas un bonheur ?",
+    details: {
+      authorBio:
+        "Proverbe japonais sans auteur connu, tiré d'un récit du classique chinois Huainanzi.",
+      analysis:
+        "Les bonheurs et les malheurs de la vie ne se prévoient pas : ce qui semble d'abord un malheur peut ensuite se révéler une chance.",
+      background:
+        "Il vient de l'histoire du vieux sage Sai Weng : son cheval s'enfuit, revient avec un bel étalon, et son fils se casse la jambe en le montant.",
+      story:
+        "On l'emploie pour rappeler de ne pas passer de la joie au désespoir selon les nouvelles, mais d'accueillir les deux avec calme.",
+    },
+  },
 
   // ===== 한국어 =====
   "ko:고생 끝에 낙이 온다.": {
@@ -501,6 +599,62 @@ const fr: Record<string, LocalizedQuoteEntry> = {
         "On l'utilise souvent pour parler de la politesse dans les échanges en famille ou entre amis.",
     },
   },
+  "ko:공든 탑이 무너지랴.": {
+    translation:
+      "Une tour bâtie avec soin ne s'écroule pas.",
+    details: {
+      authorBio:
+        "Proverbe coréen d'usage courant, sans auteur connu.",
+      analysis:
+        "Une tour élevée avec un soin sincère ne s'effondre pas facilement : des efforts pleinement consacrés ne sont jamais perdus.",
+      background:
+        "Il porte une sagesse populaire : ce qui repose sur un long labeur et sur la sincérité résiste aux difficultés.",
+      story:
+        "On le dit pour rassurer quelqu'un qui redoute une grande tâche et l'inviter à faire confiance au travail déjà accompli.",
+    },
+  },
+  "ko:열 번 찍어 안 넘어가는 나무 없다.": {
+    translation:
+      "Aucun arbre ne résiste à dix coups de hache.",
+    details: {
+      authorBio:
+        "Proverbe coréen d'usage courant, sans auteur connu.",
+      analysis:
+        "Si solide que soit l'arbre, dix coups l'abattent : persévérez et vous finirez par réussir.",
+      background:
+        "Sagesse populaire née du dur labeur, qui souligne la force de la persévérance et de la répétition.",
+      story:
+        "On le cite souvent pour encourager à ne pas renoncer après plusieurs échecs.",
+    },
+  },
+  "ko:돌다리도 두들겨 보고 건너라.": {
+    translation:
+      "Même un pont de pierre, frappez-le avant de traverser.",
+    details: {
+      authorBio:
+        "Proverbe coréen transmis depuis longtemps, sans auteur connu.",
+      analysis:
+        "Même un pont de pierre qui paraît solide doit être frappé pour être vérifié avant de traverser : si familière ou sûre que soit une chose, agissez avec prudence.",
+      background:
+        "Une sagesse quotidienne attachée à la sécurité, qui rappelle de vérifier d'autant plus soigneusement que l'affaire est importante.",
+      story:
+        "On l'emploie souvent pour inviter quelqu'un à revoir les bases avant un examen ou une tâche importante.",
+    },
+  },
+  "ko:하늘은 스스로 돕는 자를 돕는다.": {
+    translation:
+      "Le ciel aide ceux qui s'aident eux-mêmes.",
+    details: {
+      authorBio:
+        "Maxime venue d'Occident et largement reprise en Corée, sans auteur unique connu.",
+      analysis:
+        "La chance et l'aide accompagnent ceux qui font eux-mêmes l'effort : n'attendez pas que d'autres vous tendent la main, faites le premier pas.",
+      background:
+        "La maxime remonte aux traditions grecques et juives antiques et est devenue en Corée un mot d'encouragement courant.",
+      story:
+        "On l'emploie pour exhorter quelqu'un qui affronte une tâche difficile à agir le premier plutôt qu'à attendre de l'aide.",
+    },
+  },
 
   // ===== Français =====
   "fr:On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.": {
@@ -549,6 +703,102 @@ const fr: Record<string, LocalizedQuoteEntry> = {
         "Candide se termine sur cette réponse de Pangloss et Candide après bien des malheurs.",
       story:
         "La formule est devenue une invitation au travail utile et à la patience.",
+    },
+  },
+  "fr:Rien ne se perd, rien ne se crée, tout se transforme.": {
+    details: {
+      authorBio:
+        "Antoine Lavoisier (1743–1794), chimiste français, est considéré comme le père de la chimie moderne pour avoir établi la loi de conservation de la masse.",
+      analysis:
+        "Rien ne disparaît vraiment et rien ne surgit de rien : tout ce qui existe ne cesse de se transformer, formule qui résume la conservation de la matière.",
+      background:
+        "Cette formule célèbre, souvent citée sous cette forme, résume la pensée exposée en 1789 dans le Traité élémentaire de chimie.",
+      story:
+        "Elle est aujourd'hui reprise bien au-delà de la chimie pour dire que tout se transforme, dans la nature comme dans la vie.",
+    },
+  },
+  "fr:Rien ne sert de courir ; il faut partir à point.": {
+    details: {
+      authorBio:
+        "Jean de La Fontaine (1621–1695), fabuliste français, a porté la fable à son sommet avec ses Fables, où les animaux parlent pour instruire les hommes.",
+      analysis:
+        "Courir vite ne sert à rien si l'on part trop tard : mieux vaut partir à temps, même sans se presser, que se dépêcher après coup.",
+      background:
+        "C'est la morale de « Le Lièvre et la Tortue », où la tortue partie à point bat le lièvre trop confiant.",
+      story:
+        "Chacun connaît la formule, souvent citée pour souligner que régularité et bon départ l'emportent sur la vitesse.",
+    },
+  },
+  "fr:Que sais-je ?": {
+    details: {
+      authorBio:
+        "Michel de Montaigne (1533–1592), écrivain et philosophe français, invente l'essai avec ses Essais, où il interroge sans cesse ses propres certitudes.",
+      analysis:
+        "« Que sais-je ? » exprime le doute méthodique de Montaigne : reconnaître son ignorance est le premier pas vers la sagesse.",
+      background:
+        "Cette devise, inscrite selon la tradition sur des médailles et des poutres de sa tour, résume l'esprit de scepticisme bienveillant des Essais.",
+      story:
+        "La formule est devenue l'emblème de l'esprit critique et de l'humilité intellectuelle dans la culture française.",
+    },
+  },
+  "fr:Rien n'est plus fort qu'une idée dont l'heure est venue.": {
+    details: {
+      authorBio:
+        "Victor Hugo (1802–1885), écrivain majeur du XIXe siècle, auteur des Misérables et de Notre-Dame de Paris, mêla poésie, roman et engagement politique.",
+      analysis:
+        "Une idée mûrie par son temps finit toujours par s'imposer : sa force ne vient pas de la violence, mais du moment où elle devient inévitable.",
+      background:
+        "Cette formule est attribuée à Victor Hugo, chez qui l'on trouve des pensées proches sur la puissance des idées et du progrès.",
+      story:
+        "Elle est souvent citée dans les débats sur les réformes et les idées nouvelles, car elle rappelle que le moment venu, rien ne peut arrêter une idée.",
+    },
+  },
+  "fr:Il n'y a pas de vent favorable pour celui qui ne sait où il va.": {
+    details: {
+      authorBio:
+        "Sénèque (v. 4 av. J.-C. – 65 apr. J.-C.), philosophe stoïcien et homme d'État romain, auteur des Lettres à Lucilius, prêche la maîtrise de soi et la constance.",
+      analysis:
+        "Sans but précis, aucun vent n'est favorable : savoir où l'on va est la condition pour que les circonstances deviennent une aide plutôt qu'un obstacle.",
+      background:
+        "Cette maxime est traditionnellement attribuée à Sénèque ; on en trouve des formulations voisines chez des auteurs anciens comme Montaigne.",
+      story:
+        "Elle est devenue une devise de la stratégie et du développement personnel, souvent citée pour rappeler que le cap précède la vitesse.",
+    },
+  },
+  "fr:Petit à petit, l'oiseau fait son nid.": {
+    details: {
+      authorBio:
+        "Proverbe français anonyme, transmis oralement de génération en génération.",
+      analysis:
+        "L'oiseau bâtit son nid brin par brin : la patience et les petits pas répétés permettent d'atteindre un grand résultat.",
+      background:
+        "Ce dicton populaire s'appuie sur une image familière pour encourager la persévérance dans les tâches longues.",
+      story:
+        "On le dit pour consoler ou encourager ceux qui trouvent leur progrès trop lent.",
+    },
+  },
+  "fr:Il faut battre le fer pendant qu'il est chaud.": {
+    details: {
+      authorBio:
+        "Proverbe français anonyme, très ancien, issu du monde des forgerons.",
+      analysis:
+        "Le fer doit être forgé tant qu'il est encore chaud : il faut agir au bon moment, avant que l'occasion ne refroidisse.",
+      background:
+        "Ce dicton remonte à l'art des forgerons, où le métal perd sa malléabilité en refroidissant.",
+      story:
+        "On l'emploie pour inviter à saisir l'occasion sans attendre.",
+    },
+  },
+  "fr:Pour ce qui est de l'avenir, il ne s'agit pas de le prévoir, mais de le rendre possible.": {
+    details: {
+      authorBio:
+        "Antoine de Saint-Exupéry (1900–1944), aviateur et écrivain français, auteur du Petit Prince et de Vol de nuit, a cherché dans l'action et la responsabilité un sens à la vie.",
+      analysis:
+        "L'avenir n'est pas à prédire mais à construire : ce qui importe n'est pas de deviner demain, mais de créer dès aujourd'hui les conditions pour qu'il advienne.",
+      background:
+        "Cette pensée figure dans Citadelle, ouvrage posthume et méditatif publié en 1948.",
+      story:
+        "Elle est aujourd'hui citée dans les réflexions sur la prospective et l'initiative, pour rappeler que l'avenir se façonne par nos actes.",
     },
   },
 
@@ -604,6 +854,118 @@ const fr: Record<string, LocalizedQuoteEntry> = {
         "Le dicton souligne le rôle de la patience et de la pratique constante.",
       story:
         "On l'emploie souvent pour l'apprentissage, la pratique d'un instrument ou le sport.",
+    },
+  },
+  "de:Wer nichts wagt, der nichts gewinnt.": {
+    translation:
+      "Qui ne risque rien n'a rien.",
+    details: {
+      authorBio:
+        "Vieux proverbe allemand sans auteur connu.",
+      analysis:
+        "Qui ne prend aucun risque ne gagne rien : les grandes réussites exigent le courage d'essayer.",
+      background:
+        "Le proverbe circule dans les pays germanophones depuis des siècles et sert souvent d'encouragement bref.",
+      story:
+        "On le dit à quelqu'un qui hésite à commencer une nouvelle tâche ou à faire un pas important.",
+    },
+  },
+  "de:Der Weg ist das Ziel.": {
+    translation:
+      "Le chemin est le but.",
+    details: {
+      authorBio:
+        "Sentence attribuée en allemand au philosophe chinois Confucius.",
+      analysis:
+        "Il ne s'agit pas seulement d'atteindre le but, mais aussi du chemin qui y mène : le trajet a un sens en lui-même.",
+      background:
+        "L'expression est rattachée en allemand depuis le XXe siècle à une parole de Confucius et est devenue une formule courante.",
+      story:
+        "On l'emploie pour rappeler d'apprécier le processus et l'expérience du chemin.",
+    },
+  },
+  "de:Was mich nicht umbringt, macht mich stärker.": {
+    translation:
+      "Ce qui ne me tue pas me rend plus fort.",
+    details: {
+      authorBio:
+        "Friedrich Nietzsche (1844–1900), philosophe allemand, interrogea la pensée de son temps dans des écrits sur la morale, l'art et la volonté de puissance.",
+      analysis:
+        "Ce qui ne vous détruit pas vous durcit et vous fortifie : l'obstacle devient source d'une force nouvelle.",
+      background:
+        "La phrase figure dans le Crépuscule des idoles (1889), section « Maximes et flèches ».",
+      story:
+        "C'est l'une des phrases les plus citées de Nietzsche, souvent invoquée comme encouragement dans les temps difficiles.",
+    },
+  },
+  "de:Morgenstund hat Gold im Mund.": {
+    translation:
+      "Le matin a de l'or dans la bouche.",
+    details: {
+      authorBio:
+        "Vieux proverbe allemand sans auteur connu.",
+      analysis:
+        "Qui se lève tôt et commence tôt a pour lui la journée et ses occasions.",
+      background:
+        "Ce dicton rimé est transmis dans les pays germanophones depuis le Moyen Âge.",
+      story:
+        "On le dit pour encourager quelqu'un à commencer tôt son travail ou son projet.",
+    },
+  },
+  "de:Wo ein Wille ist, ist auch ein Weg.": {
+    translation:
+      "Quand on veut, on peut.",
+    details: {
+      authorBio:
+        "Proverbe allemand sans auteur connu.",
+      analysis:
+        "Là où il y a une volonté ferme, il se trouve aussi un chemin : la résolution aplanit les obstacles au lieu de reculer devant eux.",
+      background:
+        "Le proverbe prolonge des pensées voisines des siècles passés et est devenu une formule fixe en allemand.",
+      story:
+        "On le dit pour encourager quelqu'un qui juge un objectif hors de portée.",
+    },
+  },
+  "de:Die Zeit heilt alle Wunden.": {
+    translation:
+      "Le temps guérit toutes les blessures.",
+    details: {
+      authorBio:
+        "Proverbe allemand sans auteur connu.",
+      analysis:
+        "Ce qui fait mal aujourd'hui perd de sa force avec le temps : la patience laisse se cicatriser des blessures qui semblent insupportables sur le moment.",
+      background:
+        "Le dicton remonte à une maxime de la Rome antique et est familier en allemand depuis des siècles.",
+      story:
+        "On le dit pour consoler quelqu'un qui n'a pas encore surmonté une perte ou une offense.",
+    },
+  },
+  "de:Es ist nicht wenig Zeit, die wir haben, sondern es ist viel Zeit, die wir nicht nutzen.": {
+    translation:
+      "Ce n'est pas que nous ayons peu de temps, mais nous en perdons beaucoup.",
+    details: {
+      authorBio:
+        "Sénèque (v. 4 av. J.-C. – 65 apr. J.-C.), philosophe stoïcien et homme d'État romain, exhortait à un usage conscient du temps dans ses Lettres à Lucilius.",
+      analysis:
+        "Nous n'avons pas trop peu de temps : nous en gaspillons trop. La phrase attire l'attention sur le peu de soin que nous mettons à user de ce bien précieux.",
+      background:
+        "Cette pensée figure dans les Lettres à Lucilius, consacrées à l'usage du temps et à la manière de bien vivre.",
+      story:
+        "Elle est souvent citée aujourd'hui quand on parle de gestion du temps et de la valeur du présent.",
+    },
+  },
+  "de:Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.": {
+    translation:
+      "Qui ne connaît pas de langues étrangères ne sait rien de la sienne.",
+    details: {
+      authorBio:
+        "Johann Wolfgang von Goethe (1749–1832), le plus grand poète allemand, a uni littérature, sciences de la nature et réflexion sur la langue et la formation.",
+      analysis:
+        "Qui ne connaît que sa propre langue ne peut vraiment en discerner les traits : c'est la comparaison avec d'autres langues qui révèle ce qui la distingue.",
+      background:
+        "La phrase provient des Maximes et réflexions, recueillies après la mort de Goethe.",
+      story:
+        "Elle est volontiers citée aujourd'hui dans l'enseignement des langues et les débats sur le plurilinguisme.",
     },
   },
 
@@ -671,6 +1033,104 @@ const fr: Record<string, LocalizedQuoteEntry> = {
         "Il fait partie de la sagesse populaire transmise de génération en génération.",
       story:
         "On le cite pour consoler et regarder avec optimisme une situation défavorable.",
+    },
+  },
+  "es:La vida es sueño, y los sueños, sueños son.": {
+    translation:
+      "La vie est un songe, et les songes ne sont que des songes.",
+    details: {
+      authorBio:
+        "Pedro Calderón de la Barca (1600–1681) fut le grand dramaturge du Siècle d'or espagnol, auteur de La vie est un songe et de drames philosophiques et religieux.",
+      analysis:
+        "La vie ressemble à un songe, et les songes eux-mêmes se dissipent comme des songes : tout passe, et gloires comme peines ne doivent pas être prises pour définitives.",
+      background:
+        "Ce sont les vers qui closent le monologue de Segismundo à la fin de l'acte II de La vie est un songe.",
+      story:
+        "C'est le vers le plus célèbre du théâtre espagnol et il résume le thème baroque du désenchantement.",
+    },
+  },
+  "es:Quien lee mucho y anda mucho, ve mucho y sabe mucho.": {
+    translation:
+      "Qui lit beaucoup et voyage beaucoup voit beaucoup et sait beaucoup.",
+    details: {
+      authorBio:
+        "Miguel de Cervantes (1547–1616) est l'auteur le plus universel de la littérature espagnole et le créateur de Don Quichotte.",
+      analysis:
+        "Lire élargit la compréhension et voyager élargit l'expérience : qui cultive les deux finit par voir et savoir beaucoup plus.",
+      background:
+        "C'est une réplique de don Quichotte dans la seconde partie du roman, publiée en 1615.",
+      story:
+        "On la cite souvent pour louer la lecture et le voyage, deux écoles de la vie.",
+    },
+  },
+  "es:No dejes para mañana lo que puedas hacer hoy.": {
+    translation:
+      "Ne remets pas à demain ce que tu peux faire aujourd'hui.",
+    details: {
+      authorBio:
+        "Proverbe populaire espagnol d'auteur anonyme.",
+      analysis:
+        "Remettre à plus tard ce que l'on peut faire maintenant coûte souvent plus d'efforts ensuite : le faire aujourd'hui évite que les tâches s'accumulent.",
+      background:
+        "C'est l'un des proverbes les plus connus de l'espagnol courant, transmis de génération en génération.",
+      story:
+        "On l'emploie pour encourager à s'y mettre sans excuses et à vaincre la paresse.",
+    },
+  },
+  "es:El saber no ocupa lugar.": {
+    translation:
+      "Le savoir ne prend pas de place.",
+    details: {
+      authorBio:
+        "Proverbe populaire espagnol d'auteur anonyme.",
+      analysis:
+        "Apprendre n'encombre jamais : quoi que l'on sache, il reste toujours de la place pour davantage, et rien ne pèse plus lourd que l'ignorance.",
+      background:
+        "Ce dicton est très répandu en Espagne et en Amérique latine depuis des siècles.",
+      story:
+        "On le dit pour encourager à étudier ou à apprendre quelque chose de nouveau à tout âge.",
+    },
+  },
+  "es:Poco a poco se anda lejos.": {
+    translation:
+      "Petit à petit, on va loin.",
+    details: {
+      authorBio:
+        "Proverbe populaire espagnol d'auteur anonyme.",
+      analysis:
+        "Inutile de courir : avancer avec constance, même lentement, mène plus loin que toute hâte passagère.",
+      background:
+        "C'est une sagesse populaire qui encourage la patience et la persévérance.",
+      story:
+        "On l'emploie pour encourager celui qui commence un long chemin ou un projet qui demande du temps.",
+    },
+  },
+  "es:Al mal tiempo, buena cara.": {
+    translation:
+      "Par mauvais temps, bonne figure.",
+    details: {
+      authorBio:
+        "Proverbe populaire espagnol d'auteur anonyme.",
+      analysis:
+        "Face à l'adversité, le mieux est de répondre par la bonne humeur : une attitude sereine ne change pas le problème, mais aide à l'affronter.",
+      background:
+        "C'est l'un des proverbes les plus usités dans la langue courante en Espagne et en Amérique latine.",
+      story:
+        "On le dit pour remonter le moral de quelqu'un qui traverse une mauvaise passe.",
+    },
+  },
+  "es:El que algo quiere, algo le cuesta.": {
+    translation:
+      "Qui veut quelque chose en paie le prix.",
+    details: {
+      authorBio:
+        "Proverbe populaire espagnol d'auteur anonyme.",
+      analysis:
+        "Tout ce qui vaut la peine d'être obtenu a un prix : pas de réussite sans effort ni sacrifice.",
+      background:
+        "Ce proverbe est répandu dans tout le monde hispanophone et rappelle que les objectifs exigent des renoncements.",
+      story:
+        "On le dit à quelqu'un qui désire quelque chose sans être prêt à faire l'effort ou à attendre.",
     },
   },
 };

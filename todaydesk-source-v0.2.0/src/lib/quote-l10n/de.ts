@@ -128,6 +128,48 @@ const de: Record<string, LocalizedQuoteEntry> = {
         "Die beiden Zeilen werden oft zitiert, um die Einheit von Wissen und Handeln zu betonen.",
     },
   },
+  "zh:欲穷千里目，更上一层楼。": {
+    translation:
+      "Um tausend Meilen weit zu blicken, steige eine Treppe höher.",
+    details: {
+      authorBio:
+        "Wang Zhihuan (688–742) war ein Dichter der Hoch-Tang-Zeit und stand Gao Shi und Wang Changling zur Seite. Nur wenige seiner Gedichte sind erhalten, doch „Auf dem Storch-Turm“ und das „Lied von Liangzhou“ werden bis heute geschätzt.",
+      analysis:
+        "Wer tausend Meilen weit sehen will, muss noch eine Treppe höher steigen: Je höher man steht, desto weiter reicht der Blick – und größerer Lohn verlangt größeren Einsatz.",
+      background:
+        "Vom Storch-Turm in Puzhou aus blickt der Dichter über den Gelben Fluss und das Zhongtiao-Gebirge und schreibt dieses vierzeilige Gedicht zu je fünf Zeichen.",
+      story:
+        "Nur zwanzig Zeichen: Die ersten beiden Zeilen malen die Szene, die letzten beiden ziehen daraus eine Lehre – ein Musterbeispiel der Tang-Dichtung, das seit Jahrhunderten nachgesprochen wird.",
+    },
+  },
+  "zh:路漫漫其修远兮，吾将上下而求索。": {
+    translation:
+      "Der Weg ist lang und weit, doch ich will aufwärts und abwärts forschen und suchen.",
+    details: {
+      authorBio:
+        "Qu Yuan (um 340–278 v. Chr.) war Dichter und Staatsmann des Staates Chu in der Zeit der Streitenden Reiche und Begründer der Chuci-Tradition; zu seinen Werken zählen „Li Sao“, „Neun Gesänge“ und „Himmelsfragen“.",
+      analysis:
+        "Der Weg liegt lang und fern vor mir, doch ich werde nicht aufhören, oben und unten zu suchen: ein Schwur, an seinen Idealen festzuhalten und niemals aufzugeben.",
+      background:
+        "Aus „Li Sao“ („Begegnung mit dem Leid“), einem langen lyrischen Gedicht, das Qu Yuan nach dem Scheitern seiner politischen Ideale und seiner Verleumdung schrieb.",
+      story:
+        "Die Zeile wird seit über zweitausend Jahren überliefert und beschreibt noch heute das unermüdliche Streben nach Idealen und Wahrheit.",
+    },
+  },
+  "zh:沉舟侧畔千帆过，病树前头万木春。": {
+    translation:
+      "Am gesunkenen Boot ziehen tausend Segel vorüber; vor dem kranken Baum stehen zehntausend Bäume im Frühling.",
+    details: {
+      authorBio:
+        "Liu Yuxi (772–842), Dichter und Denker der mittleren Tang-Zeit, hieß der „Dichterheld“ und bildete mit Bai Juyi das Paar „Liu und Bai“.",
+      analysis:
+        "Neben dem gesunkenen Boot ziehen noch tausend Segel vorbei, vor dem kranken Baum erwachen zehntausend Bäume zum Frühling: Das Neue verdrängt das Alte, und ein vorübergehender Rückschlag ist kein Grund zur Verzweiflung.",
+      background:
+        "Nach über zwanzig Jahren im Exil in die Hauptstadt zurückgerufen, traf Liu in Yangzhou wieder auf Bai Juyi; auf dessen klagendes Gedicht antwortete er mit diesem.",
+      story:
+        "Bai Juyi rühmte die beiden Verse als „göttlich“, und noch heute zitiert man sie für neues Leben, das aus schweren Zeiten erwächst.",
+    },
+  },
 
   // ===== English =====
   "en:Stay hungry, stay foolish.": {
@@ -404,6 +446,62 @@ const de: Record<string, LocalizedQuoteEntry> = {
         "Es wird verwendet, um in gedrückten oder ungewissen Lagen innerlich Abstand zu gewinnen.",
     },
   },
+  "ja:井の中の蛙大海を知らず": {
+    translation:
+      "Ein Frosch im Brunnen kennt das weite Meer nicht.",
+    details: {
+      authorBio:
+        "Ein altes japanisches Sprichwort ohne bekannten Verfasser, das traditionell auf die Parabel vom „Brunnenfrosch“ im Zhuangzi zurückgeht.",
+      analysis:
+        "Eine Mahnung, dass wer in einer engen Welt bleibt, die weite Welt nicht kennt – und eine Erinnerung, den Blick zu weiten.",
+      background:
+        "Es stammt aus einer chinesischen Fabel, in der ein Frosch im Brunnen staunt, als eine Schildkröte, die das Meer gesehen hat, von dessen Weite erzählt.",
+      story:
+        "Heute sagt man es, um sich selbst daran zu erinnern, sich nicht in eigenen Erfahrungen zu verschließen, sondern über den Tellerrand zu blicken.",
+    },
+  },
+  "ja:石の上にも三年": {
+    translation:
+      "Drei Jahre auf einem Stein machen ihn warm.",
+    details: {
+      authorBio:
+        "Ein altes japanisches Sprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Selbst ein kalter Stein wird warm, wenn man drei Jahre darauf sitzt: Geduld und Ausdauer tragen gewiss Früchte.",
+      background:
+        "Es wird als Lehre über Geduld und Beharrlichkeit weitergegeben und war in Ausbildungs- und Lehrstätten geläufig.",
+      story:
+        "Man zitiert es, um jemanden zum Durchhalten zu ermutigen, wenn Lernen, Sport oder Arbeit noch keine Früchte zeigen.",
+    },
+  },
+  "ja:塵も積もれば山となる": {
+    translation:
+      "Auch Staub wird zu einem Berg, wenn man ihn nur anhäuft.",
+    details: {
+      authorBio:
+        "Ein altes japanisches Sprichwort ohne bekannten Verfasser, das manche auf buddhistische Lehren zurückführen.",
+      analysis:
+        "Staub, der sich häuft, wird zum Berg: Auch kleine Dinge führen zu großen Ergebnissen, wenn man sie wiederholt.",
+      background:
+        "Es klingt an eine Stelle im Laozi an, wonach ein Baum, den man umfassen kann, aus einem winzigen Keim wächst – eine in ganz Ostasien verbreitete Weisheit.",
+      story:
+        "Man zitiert es oft beim Sparen, beim Lernen oder wenn es um den Wert kleiner täglicher Gewohnheiten geht.",
+    },
+  },
+  "ja:人間万事塞翁が馬": {
+    translation:
+      "Der alte Mann an der Grenze verlor sein Pferd – wer sagt, dass es kein Glück war?",
+    details: {
+      authorBio:
+        "Ein japanisches Sprichwort ohne bekannten Verfasser, das aus einer Erzählung im chinesischen Klassiker Huainanzi stammt.",
+      analysis:
+        "Glück und Unglück im Leben sind nicht vorhersehbar: Was zunächst wie ein Unglück aussieht, kann sich später als Glück erweisen.",
+      background:
+        "Es geht auf die Geschichte des alten Grenzbewohners Sai Weng zurück: Sein Pferd läuft davon, kehrt mit einem edlen Hengst zurück, und der Sohn bricht sich beim Reiten das Bein.",
+      story:
+        "Man sagt es, um daran zu erinnern, bei guten wie schlechten Nachrichten nicht zwischen Jubel und Verzweiflung zu schwanken, sondern beides gelassen zu nehmen.",
+    },
+  },
 
   // ===== 한국어 =====
   "ko:고생 끝에 낙이 온다.": {
@@ -507,6 +605,62 @@ const de: Record<string, LocalizedQuoteEntry> = {
         "Es wird oft beim Gespräch über Umgangsformen in Familie und Freundeskreis verwendet.",
     },
   },
+  "ko:공든 탑이 무너지랴.": {
+    translation:
+      "Ein mit Hingabe gebauter Turm stürzt nicht ein.",
+    details: {
+      authorBio:
+        "Ein in Korea geläufiges Sprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Ein Turm, der mit ganzem Einsatz errichtet wurde, stürzt nicht leicht ein: Hingebungsvoll geleistete Arbeit ist niemals umsonst.",
+      background:
+        "Es trägt die Volksweisheit, dass nichts, was aus langem Einsatz und Aufrichtigkeit entsteht, von Schwierigkeiten erschüttert wird.",
+      story:
+        "Man sagt es aufmunternd, wenn jemand vor einer großen Aufgabe bangt, und ermutigt dazu, der bisherigen Mühe zu vertrauen.",
+    },
+  },
+  "ko:열 번 찍어 안 넘어가는 나무 없다.": {
+    translation:
+      "Kein Baum hält zehn Hieben stand.",
+    details: {
+      authorBio:
+        "Ein in Korea geläufiges Sprichwort ohne bekannten Verfasser.",
+      analysis:
+        "So hart der Baum auch sein mag, zehn Hiebe bringen ihn zu Fall: Wer dranbleibt, wird am Ende Erfolg haben.",
+      background:
+        "Volksweisheit aus harter Arbeit, die die Kraft von Ausdauer und Wiederholung betont.",
+      story:
+        "Man zitiert es oft, um jemanden nach wiederholtem Scheitern zum Weitermachen zu ermutigen.",
+    },
+  },
+  "ko:돌다리도 두들겨 보고 건너라.": {
+    translation:
+      "Auch eine Steinbrücke klopfe erst ab, bevor du sie überquerst.",
+    details: {
+      authorBio:
+        "Ein seit Langem überliefertes koreanisches Sprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Selbst eine solide wirkende Steinbrücke sollte man erst abklopfen und prüfen, ehe man sie betritt: So vertraut oder sicher etwas erscheint, handle mit Bedacht.",
+      background:
+        "Eine alltägliche Weisheit, die Sicherheit schätzt und mahnt, je größer die Sache, desto sorgfältiger zu prüfen.",
+      story:
+        "Man verwendet es oft, um jemanden anzuhalten, vor einer Prüfung oder wichtigen Aufgabe die Grundlagen noch einmal durchzugehen.",
+    },
+  },
+  "ko:하늘은 스스로 돕는 자를 돕는다.": {
+    translation:
+      "Der Himmel hilft denen, die sich selbst helfen.",
+    details: {
+      authorBio:
+        "Ein aus dem Westen stammendes Sprichwort, das auch in Korea weit verbreitet ist, ohne bekannten Einzelverfasser.",
+      analysis:
+        "Glück und Hilfe folgen denen, die selbst etwas unternehmen: Warte nicht darauf, dass andere helfen, sondern mache den ersten Schritt.",
+      background:
+        "Die Maxime geht auf antike griechische und jüdische Traditionen zurück und ist auch in Korea ein geläufiges Wort der Ermutigung.",
+      story:
+        "Man sagt es, um jemanden vor einer schweren Aufgabe anzuspornen, selbst zu handeln statt auf fremde Hilfe zu warten.",
+    },
+  },
 
   // ===== Français =====
   "fr:On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.":
@@ -563,6 +717,118 @@ const de: Record<string, LocalizedQuoteEntry> = {
         "Die Formel wurde zu einer Aufforderung zu nützlicher Arbeit und Geduld.",
     },
   },
+  "fr:Rien ne se perd, rien ne se crée, tout se transforme.": {
+    translation:
+      "Nichts geht verloren, nichts entsteht neu, alles wandelt sich.",
+    details: {
+      authorBio:
+        "Antoine Lavoisier (1743–1794), französischer Chemiker, gilt wegen der Aufstellung des Massenerhaltungssatzes als Vater der modernen Chemie.",
+      analysis:
+        "Nichts verschwindet wirklich, und nichts entsteht aus dem Nichts: Alles, was ist, wandelt sich fortwährend – eine Formel, die die Erhaltung der Materie zusammenfasst.",
+      background:
+        "Die berühmte Formel, meist in dieser Gestalt zitiert, bündelt den Gedanken, den Lavoisier 1789 in seinem „Elementaren Lehrbuch der Chemie“ darlegte.",
+      story:
+        "Heute wird sie weit über die Chemie hinaus gebraucht für die Einsicht, dass sich in der Natur wie im Leben alles wandelt.",
+    },
+  },
+  "fr:Rien ne sert de courir ; il faut partir à point.": {
+    translation:
+      "Schnell zu laufen nützt nichts; man muss rechtzeitig aufbrechen.",
+    details: {
+      authorBio:
+        "Jean de La Fontaine (1621–1695), französischer Fabeldichter, führte die Fabel in seinen Fabeln auf ihren Höhepunkt, indem er Tiere sprechen lässt, um den Menschen zu belehren.",
+      analysis:
+        "Wer zu spät aufbricht, dem nützt schnelles Laufen nichts: Rechtzeitig aufzubrechen ist besser, als hinterher in Eile nachzujagen.",
+      background:
+        "Es ist die Lehre aus „Der Hase und die Schildkröte“, in der die rechtzeitig gestartete Schildkröte den übermütigen Hasen besiegt.",
+      story:
+        "Der Vers ist allen vertraut und wird oft zitiert, um zu betonen, dass Beständigkeit und ein guter Start mehr zählen als bloße Schnelligkeit.",
+    },
+  },
+  "fr:Que sais-je ?": {
+    translation:
+      "Was weiß ich?",
+    details: {
+      authorBio:
+        "Michel de Montaigne (1533–1592), französischer Schriftsteller und Philosoph, begründete mit seinen Essais die Gattung des Essays und stellte die eigenen Gewissheiten immer wieder infrage.",
+      analysis:
+        "„Was weiß ich?“ bringt Montaignes methodischen Zweifel zum Ausdruck: Die eigene Unwissenheit einzugestehen ist der erste Schritt zur Weisheit.",
+      background:
+        "Der Wahlspruch soll der Überlieferung nach auf Medaillen und Balken seines Turms gestanden haben und fasst den milden Skeptizismus der Essais zusammen.",
+      story:
+        "Die Wendung wurde in der französischen Kultur zum Sinnbild kritischen Denkens und intellektueller Bescheidenheit.",
+    },
+  },
+  "fr:Rien n'est plus fort qu'une idée dont l'heure est venue.": {
+    translation:
+      "Nichts ist stärker als eine Idee, deren Zeit gekommen ist.",
+    details: {
+      authorBio:
+        "Victor Hugo (1802–1885), ein herausragender französischer Schriftsteller des 19. Jahrhunderts, schrieb „Die Elenden“ und „Der Glöckner von Notre-Dame“ und verband Dichtung, Roman und gesellschaftliches Engagement.",
+      analysis:
+        "Eine von ihrer Zeit gereifte Idee setzt sich am Ende durch: Ihre Kraft stammt nicht aus Gewalt, sondern aus dem Augenblick, in dem sie unausweichlich wird.",
+      background:
+        "Der Satz wird gemeinhin Victor Hugo zugeschrieben, in dessen Werk sich ähnliche Gedanken über die Macht der Ideen und des Fortschritts finden.",
+      story:
+        "Man zitiert ihn oft in Debatten über Reformen und neue Ideen, denn er mahnt: Ist die Stunde da, kann keine Macht eine Idee aufhalten.",
+    },
+  },
+  "fr:Il n'y a pas de vent favorable pour celui qui ne sait où il va.": {
+    translation:
+      "Für den, der nicht weiß, wohin er geht, gibt es keinen günstigen Wind.",
+    details: {
+      authorBio:
+        "Seneca (um 4 v. Chr.–65 n. Chr.), römischer stoischer Philosoph und Staatsmann, Verfasser der Briefe an Lucilius, lehrte Selbstbeherrschung und Standhaftigkeit.",
+      analysis:
+        "Ohne klares Ziel ist kein Wind günstig: Zu wissen, wohin man will, macht die Umstände zur Hilfe statt zum Hindernis.",
+      background:
+        "Der Ausspruch wird traditionell Seneca zugeschrieben; ähnliche Formulierungen finden sich auch bei älteren Autoren wie Montaigne.",
+      story:
+        "Er wurde zum Wahlspruch der Strategie und der Persönlichkeitsentwicklung und mahnt, dass die Richtung vor der Geschwindigkeit kommt.",
+    },
+  },
+  "fr:Petit à petit, l'oiseau fait son nid.": {
+    translation:
+      "Klein und klein baut der Vogel sein Nest.",
+    details: {
+      authorBio:
+        "Ein anonymes französisches Sprichwort, das mündlich von Generation zu Generation weitergegeben wurde.",
+      analysis:
+        "Der Vogel baut sein Nest Zweig für Zweig: Geduld und viele kleine Schritte führen zu einem großen Ergebnis.",
+      background:
+        "Der volkstümliche Spruch nutzt ein vertrautes Bild, um zu Ausdauer bei langen Aufgaben zu ermutigen.",
+      story:
+        "Man sagt ihn, um die zu trösten oder zu ermutigen, denen ihr Fortschritt zu langsam erscheint.",
+    },
+  },
+  "fr:Il faut battre le fer pendant qu'il est chaud.": {
+    translation:
+      "Man muss das Eisen schmieden, solange es heiß ist.",
+    details: {
+      authorBio:
+        "Ein altes französisches Sprichwort ohne bekannten Verfasser, entstanden im Umfeld der Schmiede.",
+      analysis:
+        "Eisen muss geschmiedet werden, solange es heiß ist: Handle im rechten Augenblick, ehe die Gelegenheit abkühlt.",
+      background:
+        "Der Spruch geht auf das Handwerk der Schmiede zurück, bei dem Metall beim Abkühlen seine Formbarkeit verliert.",
+      story:
+        "Man verwendet ihn, um dazu anzuhalten, den Augenblick ohne Zögern zu nutzen.",
+    },
+  },
+  "fr:Pour ce qui est de l'avenir, il ne s'agit pas de le prévoir, mais de le rendre possible.": {
+    translation:
+      "Was die Zukunft betrifft, so geht es nicht darum, sie vorherzusehen, sondern sie möglich zu machen.",
+    details: {
+      authorBio:
+        "Antoine de Saint-Exupéry (1900–1944), französischer Flieger und Schriftsteller, Autor des „Kleinen Prinzen“ und von „Nachtflug“, suchte in Tat und Verantwortung den Sinn des Lebens.",
+      analysis:
+        "Die Zukunft ist nicht vorherzusagen, sondern aufzubauen: Worauf es ankommt, ist nicht, das Morgen zu erraten, sondern heute die Bedingungen zu schaffen, die es möglich machen.",
+      background:
+        "Der Gedanke entstammt „Citadelle“ (deutsch „Die Stadt in der Wüste“), einem nachgelassenen, 1948 veröffentlichten Werk.",
+      story:
+        "Man zitiert ihn heute in Debatten über Weitsicht und Eigeninitiative und erinnert daran, dass die Zukunft durch unser Handeln gestaltet wird.",
+    },
+  },
 
   // ===== Deutsch =====
   "de:Die Grenzen meiner Sprache bedeuten die Grenzen meiner Welt.": {
@@ -610,6 +876,102 @@ const de: Record<string, LocalizedQuoteEntry> = {
         "Der Spruch betont die Rolle von Geduld und beständiger Praxis.",
       story:
         "Er wird oft beim Lernen, beim Üben eines Instruments oder im Sport verwendet.",
+    },
+  },
+  "de:Wer nichts wagt, der nichts gewinnt.": {
+    details: {
+      authorBio:
+        "Ein altes deutsches Sprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Wer kein Risiko eingeht, kann auch nichts erreichen: Große Erfolge setzen den Mut voraus, etwas zu wagen.",
+      background:
+        "Das Sprichwort ist im deutschen Sprachraum seit Jahrhunderten verbreitet und wird oft als kurze Ermutigung gebraucht.",
+      story:
+        "Man sagt es, wenn jemand zögert, eine neue Aufgabe oder einen wichtigen Schritt zu beginnen.",
+    },
+  },
+  "de:Der Weg ist das Ziel.": {
+    details: {
+      authorBio:
+        "Geflügeltes Wort, das im Deutschen dem chinesischen Philosophen Konfuzius zugeschrieben wird.",
+      analysis:
+        "Nicht nur das Erreichen des Ziels zählt, sondern schon der Weg dorthin: Unterwegs zu sein ist selbst der Sinn.",
+      background:
+        "Die Wendung wird seit dem 20. Jahrhundert im Deutschen einem Ausspruch des Konfuzius zugerechnet und ist zur geflügelten Redensart geworden.",
+      story:
+        "Man sagt sie, um daran zu erinnern, den Prozess und die Erfahrung unterwegs wertzuschätzen.",
+    },
+  },
+  "de:Was mich nicht umbringt, macht mich stärker.": {
+    details: {
+      authorBio:
+        "Friedrich Nietzsche (1844–1900), deutscher Philosoph, stellte mit seinen Schriften über Moral, Kunst und Willen zur Macht das Denken seiner Zeit infrage.",
+      analysis:
+        "Was einen nicht zugrunde richtet, härtet und kräftigt: Widerstand wird zur Quelle neuer Stärke.",
+      background:
+        "Der Satz steht in der „Götzen-Dämmerung“ von 1889, im Abschnitt „Sprüche und Pfeile“.",
+      story:
+        "Er zählt zu den meistzitierten Sätzen Nietzsches und wird oft als Ermutigung in schweren Zeiten zitiert.",
+    },
+  },
+  "de:Morgenstund hat Gold im Mund.": {
+    details: {
+      authorBio:
+        "Ein altes deutsches Sprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Wer früh aufsteht und früh anfängt, hat den Tag und seine Gelegenheiten auf seiner Seite.",
+      background:
+        "Der gereimte Spruch ist seit dem Mittelalter im deutschen Sprachraum überliefert.",
+      story:
+        "Man sagt ihn ermunternd, wenn jemand früh mit der Arbeit oder mit einem Vorhaben beginnen soll.",
+    },
+  },
+  "de:Wo ein Wille ist, ist auch ein Weg.": {
+    details: {
+      authorBio:
+        "Ein deutsches Sprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Wo fester Wille ist, findet sich auch ein Weg: Der Entschluss ebnet die Hindernisse, statt vor ihnen zu verzagen.",
+      background:
+        "Das Sprichwort knüpft an verwandte Gedanken früherer Jahrhunderte an und ist im Deutschen zur festen Redensart geworden.",
+      story:
+        "Man sagt es zur Ermutigung, wenn jemand ein Ziel für unerreichbar hält.",
+    },
+  },
+  "de:Die Zeit heilt alle Wunden.": {
+    details: {
+      authorBio:
+        "Ein deutsches Sprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Was heute schmerzt, verliert mit der Zeit an Macht: Geduld lässt Wunden verheilen, die im Augenblick unerträglich scheinen.",
+      background:
+        "Der Spruch geht auf eine alte römische Sentenz zurück und ist im Deutschen seit Jahrhunderten geläufig.",
+      story:
+        "Man sagt ihn tröstend, wenn jemand einen Verlust oder eine Kränkung noch nicht überwunden hat.",
+    },
+  },
+  "de:Es ist nicht wenig Zeit, die wir haben, sondern es ist viel Zeit, die wir nicht nutzen.": {
+    details: {
+      authorBio:
+        "Seneca (um 4 v. Chr.–65 n. Chr.), römischer stoischer Philosoph und Staatsmann, mahnte in seinen Briefen an Lucilius zu einem bewussten Umgang mit der Zeit.",
+      analysis:
+        "Wir haben nicht zu wenig Zeit, sondern vergeuden zu viel davon: Der Satz lenkt den Blick darauf, wie sorglos wir mit dem kostbaren Gut umgehen.",
+      background:
+        "Der Gedanke steht in Senecas Briefen an Lucilius, die vom Umgang mit Zeit und vom rechten Leben handeln.",
+      story:
+        "Der Satz wird heute oft zitiert, wenn es um Zeitmanagement und den Wert der Gegenwart geht.",
+    },
+  },
+  "de:Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.": {
+    details: {
+      authorBio:
+        "Johann Wolfgang von Goethe (1749–1832), der bedeutendste deutsche Dichter, verband Dichtung, Naturforschung und Reflexion über Sprache und Bildung.",
+      analysis:
+        "Wer nur die eigene Sprache kennt, kann ihre Eigenheiten nicht wirklich erkennen: Erst der Vergleich mit anderen Sprachen zeigt, was die eigene ausmacht.",
+      background:
+        "Der Satz stammt aus Goethes nachgelassenen „Maximen und Reflexionen“.",
+      story:
+        "Er wird heute im Sprachunterricht und in Debatten über Mehrsprachigkeit gern zitiert.",
     },
   },
 
@@ -677,6 +1039,104 @@ const de: Record<string, LocalizedQuoteEntry> = {
         "Es gehört zur Volksweisheit, die von Generation zu Generation weitergegeben wurde.",
       story:
         "Man zitiert es, um in einer widrigen Lage Trost zu spenden und optimistisch zu bleiben.",
+    },
+  },
+  "es:La vida es sueño, y los sueños, sueños son.": {
+    translation:
+      "Das Leben ist ein Traum, und Träume sind wieder nur Träume.",
+    details: {
+      authorBio:
+        "Pedro Calderón de la Barca (1600–1681) war der große Dramatiker des spanischen Siglo de Oro und schrieb „Das Leben ein Traum“ sowie philosophische und religiöse Dramen.",
+      analysis:
+        "Das Leben gleicht einem Traum, und selbst Träume zerrinnen wie Träume: Alles ist vergänglich, und Ruhm wie Leid sollte man nicht für endgültig halten.",
+      background:
+        "Es sind die Schlussverse von Segismundos Monolog am Ende des zweiten Aktes von „Das Leben ein Traum“.",
+      story:
+        "Es ist der berühmteste Vers des spanischen Theaters und fasst das barocke Motiv der Desillusionierung zusammen.",
+    },
+  },
+  "es:Quien lee mucho y anda mucho, ve mucho y sabe mucho.": {
+    translation:
+      "Wer viel liest und viel reist, sieht viel und weiß viel.",
+    details: {
+      authorBio:
+        "Miguel de Cervantes (1547–1616) ist der universellste Autor der spanischen Literatur und Schöpfer des „Don Quijote“.",
+      analysis:
+        "Lesen erweitert das Verständnis, Reisen weitet die Erfahrung: Wer beides pflegt, sieht und weiß am Ende weit mehr.",
+      background:
+        "Es ist ein Satz Don Quijotes im zweiten Teil des Romans, der 1615 erschien.",
+      story:
+        "Man zitiert ihn oft als Lob von Lesen und Reisen als zwei Schulen des Lebens.",
+    },
+  },
+  "es:No dejes para mañana lo que puedas hacer hoy.": {
+    translation:
+      "Was du heute kannst besorgen, das verschiebe nicht auf morgen.",
+    details: {
+      authorBio:
+        "Ein spanisches Volkssprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Aufzuschieben, was man jetzt tun kann, kostet später meist mehr Mühe: Wer es heute erledigt, lässt die Aufgaben nicht anwachsen.",
+      background:
+        "Es ist eines der bekanntesten Sprichwörter des Alltags-Spanisch und wird von Generation zu Generation weitergegeben.",
+      story:
+        "Man sagt es, um dazu zu ermuntern, ohne Ausreden anzufangen und die Bequemlichkeit zu überwinden.",
+    },
+  },
+  "es:El saber no ocupa lugar.": {
+    translation:
+      "Wissen nimmt keinen Platz weg.",
+    details: {
+      authorBio:
+        "Ein spanisches Volkssprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Lernen ist niemals im Weg: So viel man auch weiß, es ist immer noch Platz für mehr, und nichts wiegt schwerer als Unwissenheit.",
+      background:
+        "Der Spruch ist seit Jahrhunderten in Spanien und Lateinamerika weit verbreitet.",
+      story:
+        "Man sagt ihn, um zu ermutigen, in jedem Alter zu lernen oder etwas Neues zu lernen.",
+    },
+  },
+  "es:Poco a poco se anda lejos.": {
+    translation:
+      "Klein und klein geht man weit.",
+    details: {
+      authorBio:
+        "Ein spanisches Volkssprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Man muss nicht rennen: Wer beharrlich vorangeht, und sei es langsam, kommt weiter als jede kurzfristige Eile.",
+      background:
+        "Es ist Volksweisheit, die zu Geduld und Ausdauer ermutigt.",
+      story:
+        "Man sagt es, um jemanden anzufeuern, der einen langen Weg oder ein zeitaufwendiges Vorhaben beginnt.",
+    },
+  },
+  "es:Al mal tiempo, buena cara.": {
+    translation:
+      "Bei schlechtem Wetter ein freundliches Gesicht.",
+    details: {
+      authorBio:
+        "Ein spanisches Volkssprichwort ohne bekannten Verfasser.",
+      analysis:
+        "In widrigen Umständen antwortet man am besten mit guter Laune: Eine gelassene Haltung ändert das Problem nicht, hilft aber, ihm zu begegnen.",
+      background:
+        "Es ist eines der meistgebrauchten Sprichwörter der Alltagssprache in Spanien und Lateinamerika.",
+      story:
+        "Man sagt es, um jemandem Mut zu machen, der gerade eine schwere Zeit durchlebt.",
+    },
+  },
+  "es:El que algo quiere, algo le cuesta.": {
+    translation:
+      "Wer etwas will, der muss auch etwas dafür geben.",
+    details: {
+      authorBio:
+        "Ein spanisches Volkssprichwort ohne bekannten Verfasser.",
+      analysis:
+        "Alles, was sich lohnt, hat seinen Preis: Kein Erfolg ohne Einsatz und Verzicht.",
+      background:
+        "Der Spruch ist in der gesamten spanischsprachigen Welt verbreitet und erinnert daran, dass Ziele Verzicht verlangen.",
+      story:
+        "Man sagt ihn zu jemandem, der sich etwas wünscht, aber weder Mühe noch Geduld aufbringen will.",
     },
   },
 };

@@ -82,6 +82,33 @@ const es: Record<string, LocalizedQuoteEntry> = {
       story: "Estos versos se citan a menudo para subrayar la importancia de la unidad entre el conocimiento y la acción.",
     },
   },
+  "zh:欲穷千里目，更上一层楼。": {
+    translation: "Para ver mil millas más allá, sube un piso más.",
+    details: {
+      authorBio: "Wang Zhihuan (688–742) fue un poeta de la alta dinastía Tang, a la altura de Gao Shi y Wang Changling. Se conservan pocos de sus poemas, pero «En la torre de las Cigüeñas» y el «Canto de Liangzhou» siguen siendo celebrados.",
+      analysis: "Si quieres contemplar el paisaje a mil millas de distancia, sube un piso más: cuanto más alto se está, más lejos se ve, y mayores metas exigen mayores esfuerzos.",
+      background: "Desde lo alto de la torre de las Cigüeñas, en Puzhou, el poeta contempla el río Amarillo y las montañas Zhongtiao y escribe este cuarteto de cinco caracteres por verso.",
+      story: "Solo veinte caracteres: los dos primeros versos pintan el paisaje y los dos últimos extraen una lección, un modelo de la poesía Tang que se recita desde hace siglos.",
+    },
+  },
+  "zh:路漫漫其修远兮，吾将上下而求索。": {
+    translation: "Largo y lejano es el camino, pero yo buscaré arriba y abajo.",
+    details: {
+      authorBio: "Qu Yuan (c. 340–278 a. C.) fue poeta y estadista del estado de Chu durante el período de los Reinos Combatientes e iniciador de la tradición de Chuci; entre sus obras destacan «Li Sao», «Nueve canciones» y «Preguntas al cielo».",
+      analysis: "El camino es largo y lejano, pero seguiré buscando arriba y abajo: una promesa de mantener los ideales firmes y no rendirse jamás.",
+      background: "Procede de «Li Sao» («Encuentro con la pena»), un largo poema lírico que Qu Yuan escribió tras el fracaso de sus ideales políticos y su destierro por calumnias.",
+      story: "El verso se ha transmitido durante más de dos mil años y hoy se cita para describir la búsqueda incansable de ideales y verdad.",
+    },
+  },
+  "zh:沉舟侧畔千帆过，病树前头万木春。": {
+    translation: "Junto al barco hundido pasan mil velas; delante del árbol enfermo, diez mil árboles reverdecen en primavera.",
+    details: {
+      authorBio: "Liu Yuxi (772–842) fue un poeta y pensador de la dinastía Tang media, llamado el «héroe de la poesía» y conocido junto con Bai Juyi como «Liu y Bai».",
+      analysis: "Junto al barco hundido aún pasan mil velas, y ante el árbol enfermo diez mil árboles reciben la primavera: lo nuevo sustituye a lo viejo y un fracaso pasajero no debe desanimarnos.",
+      background: "Llamado de nuevo a la capital tras más de veinte años de destierro, Liu se reencontró con Bai Juyi en Yangzhou; al poema en que su amigo se condolía por él, respondió con este.",
+      story: "Bai Juyi alabó estos dos versos como «divinos», y la posteridad los cita para describir la vida nueva que brota en tiempos difíciles.",
+    },
+  },
   "en:Stay hungry, stay foolish.": {
     translation: "Mantente con hambre, mantente insensato.",
     details: {
@@ -262,6 +289,42 @@ const es: Record<string, LocalizedQuoteEntry> = {
       story: "Se usa para quitarse presión cuando se está desanimado o no se ve el camino.",
     },
   },
+  "ja:井の中の蛙大海を知らず": {
+    translation: "Rana de pozo no conoce el mar.",
+    details: {
+      authorBio: "Viejo modismo japonés de autor desconocido, tradicionalmente vinculado a la fábula de la «rana en el pozo» del Zhuangzi.",
+      analysis: "Una advertencia de que quien vive en un mundo estrecho nada sabe del mundo amplio, y una invitación a mirar más lejos.",
+      background: "Procede de una fábula china en la que una rana que vive en un pozo se asombra al oír a una tortuga que ha visto el mar describir su inmensidad.",
+      story: "Hoy se emplea para recordarse a uno mismo que no conviene encerrarse en la propia experiencia, sino asomarse al mundo de fuera.",
+    },
+  },
+  "ja:石の上にも三年": {
+    translation: "Tres años sobre una piedra y la piedra se calienta.",
+    details: {
+      authorBio: "Viejo refrán japonés sin autor conocido.",
+      analysis: "Hasta una piedra fría se calienta si uno se sienta tres años sobre ella: la perseverancia paciente siempre acaba dando fruto.",
+      background: "Se ha transmitido como enseñanza sobre la paciencia y la constancia en los lugares de aprendizaje y de oficio.",
+      story: "Se cita para animar a seguir adelante cuando los estudios, el deporte o el trabajo aún no dan resultados.",
+    },
+  },
+  "ja:塵も積もれば山となる": {
+    translation: "Poco a poco, el polvo se convierte en montaña.",
+    details: {
+      authorBio: "Viejo refrán japonés sin autor conocido; algunos lo relacionan con las enseñanzas budistas.",
+      analysis: "El polvo acumulado gota a gota se vuelve una montaña: las cosas pequeñas repetidas acaban dando grandes resultados.",
+      background: "Hace eco de una frase del Laozi según la cual un árbol que se puede abrazar nace de un brote diminuto, una sabiduría compartida en todo el Extremo Oriente.",
+      story: "Se cita a menudo al hablar del ahorro, del estudio o del valor de los pequeños hábitos diarios.",
+    },
+  },
+  "ja:人間万事塞翁が馬": {
+    translation: "El viejo de la frontera perdió su caballo: ¿quién sabe si no fue una bendición?",
+    details: {
+      authorBio: "Refrán japonés sin autor conocido, tomado de un relato del clásico chino Huainanzi.",
+      analysis: "La fortuna y la desgracia no se pueden prever: lo que al principio parece una desventura puede después resultar una bendición.",
+      background: "Procede de la historia del viejo sabio Sai Weng: su caballo se escapó, volvió con un buen corcel y su hijo se rompió una pierna al montarlo.",
+      story: "Se usa para recordar que no hay que oscilar entre la alegría y la desesperación ante las noticias, sino recibir ambas con serenidad.",
+    },
+  },
   "ko:고생 끝에 낙이 온다.": {
     translation: "Después del sufrimiento llega la alegría.",
     details: {
@@ -334,6 +397,42 @@ const es: Record<string, LocalizedQuoteEntry> = {
       story: "Se usa a menudo al hablar de la cortesía en la conversación entre familiares o amigos.",
     },
   },
+  "ko:공든 탑이 무너지랴.": {
+    translation: "Una torre construida con dedicación no se derrumba.",
+    details: {
+      authorBio: "Refrán coreano de uso común, sin autor conocido.",
+      analysis: "Una torre levantada con esmero no se derrumba fácilmente: el esfuerzo entregado por completo nunca se pierde.",
+      background: "Encierra la sabiduría popular de que lo construido con larga dedicación y sinceridad no se tambalea ante la dificultad.",
+      story: "Se dice para tranquilizar a quien afronta una gran tarea y animarle a confiar en el esfuerzo ya realizado.",
+    },
+  },
+  "ko:열 번 찍어 안 넘어가는 나무 없다.": {
+    translation: "No hay árbol que resista diez hachazos.",
+    details: {
+      authorBio: "Refrán coreano de uso común, sin autor conocido.",
+      analysis: "Por duro que sea el árbol, diez golpes lo derriban: quien persevera acaba logrando su propósito.",
+      background: "Sabiduría popular nacida del trabajo duro, que subraya la fuerza de la constancia y la repetición.",
+      story: "Se cita a menudo para animar a no rendirse después de varios fracasos.",
+    },
+  },
+  "ko:돌다리도 두들겨 보고 건너라.": {
+    translation: "Hasta un puente de piedra, tócalo antes de cruzarlo.",
+    details: {
+      authorBio: "Refrán coreano transmitido desde antiguo, sin autor conocido.",
+      analysis: "Hasta un puente de piedra que parece firme conviene golpearlo y comprobarlo antes de cruzar: por familiar o seguro que parezca algo, actúa con prudencia.",
+      background: "Sabiduría cotidiana que valora la seguridad y recuerda revisar con tanto más cuidado cuanto más importante es el asunto.",
+      story: "Se emplea a menudo para pedir a alguien que repase lo básico antes de un examen o de una tarea importante.",
+    },
+  },
+  "ko:하늘은 스스로 돕는 자를 돕는다.": {
+    translation: "El cielo ayuda a quien se ayuda a sí mismo.",
+    details: {
+      authorBio: "Máxima de origen occidental muy usada también en Corea, sin un autor único conocido.",
+      analysis: "La suerte y la ayuda acompañan a quien se esfuerza por sí mismo: no esperes a que otros te echen una mano, da tú el primer paso.",
+      background: "La máxima se remonta a tradiciones griegas y judías antiguas y se ha convertido también en Corea en una frase habitual de ánimo.",
+      story: "Se usa para animar a quien afronta una tarea difícil a actuar primero en lugar de esperar ayuda ajena.",
+    },
+  },
   "fr:On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.": {
     translation: "Solo se ve bien con el corazón. Lo esencial es invisible a los ojos.",
     details: {
@@ -370,6 +469,78 @@ const es: Record<string, LocalizedQuoteEntry> = {
       story: "La fórmula se ha convertido en una invitación al trabajo útil y a la paciencia.",
     },
   },
+  "fr:Rien ne se perd, rien ne se crée, tout se transforme.": {
+    translation: "Nada se pierde, nada se crea, todo se transforma.",
+    details: {
+      authorBio: "Antoine Lavoisier (1743–1794), químico francés, es considerado el padre de la química moderna por establecer la ley de conservación de la masa.",
+      analysis: "Nada desaparece de verdad y nada surge de la nada: todo lo que existe no deja de transformarse, una fórmula que resume la conservación de la materia.",
+      background: "La célebre fórmula, citada a menudo así, condensa la idea expuesta en 1789 en su Tratado elemental de química.",
+      story: "Hoy se usa mucho más allá de la química para decir que todo se transforma, en la naturaleza y en la vida.",
+    },
+  },
+  "fr:Rien ne sert de courir ; il faut partir à point.": {
+    translation: "De nada sirve correr; hay que salir a tiempo.",
+    details: {
+      authorBio: "Jean de La Fontaine (1621–1695), fabulista francés, llevó la fábula a su cumbre con sus Fábulas, en las que los animales hablan para instruir a los hombres.",
+      analysis: "Correr deprisa no sirve de nada si se sale tarde: más vale salir a tiempo, aunque sin prisas, que apresurarse después.",
+      background: "Es la moraleja de «La liebre y la tortuga», en la que la tortuga, que salió a tiempo, vence a la liebre confiada.",
+      story: "La fórmula es conocida por todos y se cita a menudo para destacar que la constancia y un buen comienzo valen más que la simple velocidad.",
+    },
+  },
+  "fr:Que sais-je ?": {
+    translation: "¿Qué sé yo?",
+    details: {
+      authorBio: "Michel de Montaigne (1533–1592), escritor y filósofo francés, inventó el ensayo con sus Ensayos, en los que cuestiona sin cesar sus propias certezas.",
+      analysis: "«¿Qué sé yo?» expresa la duda metódica de Montaigne: reconocer la propia ignorancia es el primer paso hacia la sabiduría.",
+      background: "La divisa, según la tradición grabada en medallas y vigas de su torre, resume el escepticismo sereno de los Ensayos.",
+      story: "La frase se convirtió en emblema del pensamiento crítico y de la humildad intelectual en la cultura francesa.",
+    },
+  },
+  "fr:Rien n'est plus fort qu'une idée dont l'heure est venue.": {
+    translation: "Nada hay más fuerte que una idea a la que le ha llegado su hora.",
+    details: {
+      authorBio: "Victor Hugo (1802–1885), gran escritor francés del siglo XIX, autor de Los miserables y Nuestra Señora de París, unió poesía, novela y compromiso público.",
+      analysis: "Una idea madurada por su época acaba imponiéndose: su fuerza no viene de la violencia, sino del momento en que se vuelve inevitable.",
+      background: "La frase se atribuye habitualmente a Victor Hugo, en cuya obra se encuentran reflexiones parecidas sobre el poder de las ideas y del progreso.",
+      story: "Se cita a menudo en debates sobre reformas e ideas nuevas, pues recuerda que, llegada la hora, ninguna fuerza puede detener una idea.",
+    },
+  },
+  "fr:Il n'y a pas de vent favorable pour celui qui ne sait où il va.": {
+    translation: "No hay viento favorable para quien no sabe adónde va.",
+    details: {
+      authorBio: "Séneca (c. 4 a. C.–65 d. C.), filósofo estoico y hombre de Estado romano, autor de las Cartas a Lucilio, predicó el dominio de sí mismo y la constancia.",
+      analysis: "Sin un rumbo claro, ningún viento es favorable: saber adónde se va es lo que convierte las circunstancias en ayuda y no en obstáculo.",
+      background: "La máxima se atribuye tradicionalmente a Séneca; autores anteriores como Montaigne ofrecen formulaciones parecidas.",
+      story: "Se ha convertido en lema de la estrategia y del crecimiento personal, y recuerda que la dirección va antes que la velocidad.",
+    },
+  },
+  "fr:Petit à petit, l'oiseau fait son nid.": {
+    translation: "Poco a poco, el pájaro hace su nido.",
+    details: {
+      authorBio: "Refrán francés anónimo, transmitido de boca en boca de generación en generación.",
+      analysis: "El pájaro construye su nido ramita a ramita: la paciencia y los pequeños pasos repetidos acaban dando un gran resultado.",
+      background: "El dicho popular se apoya en una imagen cercana para animar a la perseverancia en las tareas largas.",
+      story: "Se dice para consolar o animar a quienes sienten que su avance es demasiado lento.",
+    },
+  },
+  "fr:Il faut battre le fer pendant qu'il est chaud.": {
+    translation: "Hay que batir el hierro mientras está caliente.",
+    details: {
+      authorBio: "Refrán francés anónimo, muy antiguo, nacido entre los herreros.",
+      analysis: "El hierro debe forjarse mientras está caliente: hay que actuar en el momento oportuno, antes de que se enfríe la ocasión.",
+      background: "El dicho procede del oficio de herrero, en el que el metal pierde maleabilidad al enfriarse.",
+      story: "Se emplea para invitar a aprovechar la ocasión sin esperar.",
+    },
+  },
+  "fr:Pour ce qui est de l'avenir, il ne s'agit pas de le prévoir, mais de le rendre possible.": {
+    translation: "Por lo que respecta al futuro, no se trata de preverlo, sino de hacerlo posible.",
+    details: {
+      authorBio: "Antoine de Saint-Exupéry (1900–1944), aviador y escritor francés, autor de El principito y Vuelo nocturno, buscó en la acción y la responsabilidad el sentido de la vida.",
+      analysis: "El futuro no se adivina, se construye: lo importante no es acertar el mañana, sino crear hoy las condiciones que lo hagan posible.",
+      background: "El pensamiento procede de Ciudadela, obra meditativa publicada póstumamente en 1948.",
+      story: "Hoy se cita en reflexiones sobre prospectiva e iniciativa, para recordar que el futuro lo moldean nuestros actos.",
+    },
+  },
   "de:Die Grenzen meiner Sprache bedeuten die Grenzen meiner Welt.": {
     translation: "Los límites de mi lenguaje significan los límites de mi mundo.",
     details: {
@@ -404,6 +575,78 @@ const es: Record<string, LocalizedQuoteEntry> = {
       analysis: "La destreza nace de la práctica repetida, no solo del talento.",
       background: "El dicho destaca el papel de la paciencia y la práctica constante.",
       story: "Se usa a menudo al estudiar, practicar un instrumento o hacer deporte.",
+    },
+  },
+  "de:Wer nichts wagt, der nichts gewinnt.": {
+    translation: "Quien nada arriesga, nada gana.",
+    details: {
+      authorBio: "Viejo refrán alemán sin autor conocido.",
+      analysis: "Quien no se arriesga no logra nada: los grandes logros exigen el valor de intentarlo.",
+      background: "El refrán circula en los países germanoparlantes desde hace siglos y suele servir de breve ánimo.",
+      story: "Se dice a quien duda en empezar una nueva tarea o dar un paso importante.",
+    },
+  },
+  "de:Der Weg ist das Ziel.": {
+    translation: "El camino es la meta.",
+    details: {
+      authorBio: "Frase atribuida en alemán al filósofo chino Confucio.",
+      analysis: "No cuenta solo llegar a la meta, sino el camino que lleva a ella: el trayecto tiene sentido por sí mismo.",
+      background: "La expresión se atribuye en alemán desde el siglo XX a una frase de Confucio y se ha vuelto un dicho muy citado.",
+      story: "Se usa para recordar que hay que valorar el proceso y la experiencia del camino.",
+    },
+  },
+  "de:Was mich nicht umbringt, macht mich stärker.": {
+    translation: "Lo que no me mata me hace más fuerte.",
+    details: {
+      authorBio: "Friedrich Nietzsche (1844–1900), filósofo alemán, cuestionó el pensamiento de su tiempo en escritos sobre la moral, el arte y la voluntad de poder.",
+      analysis: "Lo que no te destruye te endurece y te fortalece: la resistencia se convierte en fuente de nueva fuerza.",
+      background: "La frase aparece en El crepúsculo de los ídolos (1889), en la sección «Máximas y flechas».",
+      story: "Es una de las frases más citadas de Nietzsche y se invoca a menudo como ánimo en tiempos difíciles.",
+    },
+  },
+  "de:Morgenstund hat Gold im Mund.": {
+    translation: "La mañana tiene oro en la boca.",
+    details: {
+      authorBio: "Viejo refrán alemán sin autor conocido.",
+      analysis: "Quien madruga y empieza temprano tiene de su parte el día y sus oportunidades.",
+      background: "El dicho rimado se transmite en los países germanoparlantes desde la Edad Media.",
+      story: "Se dice para animar a alguien a empezar temprano el trabajo o un proyecto.",
+    },
+  },
+  "de:Wo ein Wille ist, ist auch ein Weg.": {
+    translation: "Querer es poder.",
+    details: {
+      authorBio: "Refrán alemán sin autor conocido.",
+      analysis: "Donde hay voluntad firme, también hay camino: la decisión despeja los obstáculos en lugar de retroceder ante ellos.",
+      background: "El refrán enlaza con ideas afines de siglos anteriores y se ha convertido en un dicho fijo en alemán.",
+      story: "Se dice para animar a quien cree que una meta está fuera de su alcance.",
+    },
+  },
+  "de:Die Zeit heilt alle Wunden.": {
+    translation: "El tiempo cura todas las heridas.",
+    details: {
+      authorBio: "Refrán alemán sin autor conocido.",
+      analysis: "Lo que hoy duele pierde fuerza con el tiempo: la paciencia deja que cicatricen heridas que en el momento parecen insoportables.",
+      background: "El dicho se remonta a una máxima de la antigua Roma y es habitual en alemán desde hace siglos.",
+      story: "Se dice para consolar a quien aún no ha superado una pérdida o una ofensa.",
+    },
+  },
+  "de:Es ist nicht wenig Zeit, die wir haben, sondern es ist viel Zeit, die wir nicht nutzen.": {
+    translation: "No es que tengamos poco tiempo, sino que perdemos mucho.",
+    details: {
+      authorBio: "Séneca (c. 4 a. C.–65 d. C.), filósofo estoico y hombre de Estado romano, exhortaba al uso consciente del tiempo en sus Cartas a Lucilio.",
+      analysis: "No tenemos poco tiempo: derrochamos demasiado. La frase llama la atención sobre el descuido con que tratamos este bien precioso.",
+      background: "El pensamiento aparece en las Cartas a Lucilio, dedicadas al uso del tiempo y al arte de vivir bien.",
+      story: "Hoy se cita a menudo al hablar de gestión del tiempo y del valor del presente.",
+    },
+  },
+  "de:Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.": {
+    translation: "Quien no conoce lenguas extranjeras no sabe nada de la suya.",
+    details: {
+      authorBio: "Johann Wolfgang von Goethe (1749–1832), el mayor poeta alemán, unió literatura, ciencias naturales y reflexión sobre la lengua y la formación.",
+      analysis: "Quien solo conoce su propia lengua no puede ver de verdad sus rasgos: solo la comparación con otras lenguas revela lo que la distingue.",
+      background: "La frase procede de las Máximas y reflexiones, recopiladas tras la muerte de Goethe.",
+      story: "Hoy se cita con gusto en la enseñanza de idiomas y en los debates sobre el multilingüismo.",
     },
   },
   "es:Caminante, no hay camino, se hace camino al andar.": {
@@ -444,6 +687,62 @@ const es: Record<string, LocalizedQuoteEntry> = {
       analysis: "Incluso un contratiempo puede traer después un beneficio inesperado.",
       background: "Forma parte de la sabiduría popular transmitida de generación en generación.",
       story: "Se cita para consolar y mirar con optimismo una situación adversa.",
+    },
+  },
+  "es:La vida es sueño, y los sueños, sueños son.": {
+    details: {
+      authorBio: "Pedro Calderón de la Barca (1600–1681) fue el gran dramaturgo del Siglo de Oro español, autor de La vida es sueño y de dramas filosóficos y religiosos.",
+      analysis: "La vida se parece a un sueño, y hasta los sueños se disuelven como sueños: todo es pasajero y conviene no tomarse las glorias ni las penas como definitivas.",
+      background: "Son los versos finales del monólogo de Segismundo al final del segundo acto de La vida es sueño.",
+      story: "Es el verso más famoso del teatro español y resume el tema barroco del desengaño.",
+    },
+  },
+  "es:Quien lee mucho y anda mucho, ve mucho y sabe mucho.": {
+    details: {
+      authorBio: "Miguel de Cervantes (1547–1616) es el autor más universal de la literatura española y creador de Don Quijote de la Mancha.",
+      analysis: "Leer amplía el entendimiento y viajar ensancha la experiencia: quien cultiva ambas cosas acaba viendo y sabiendo mucho más.",
+      background: "Es una frase de don Quijote en la segunda parte de la novela, publicada en 1615.",
+      story: "Se cita a menudo como elogio de la lectura y de los viajes como dos escuelas de la vida.",
+    },
+  },
+  "es:No dejes para mañana lo que puedas hacer hoy.": {
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "Aplazar lo que se puede realizar ahora suele costar más esfuerzo después: hacerlo hoy evita que las tareas se acumulen.",
+      background: "Es uno de los refranes más conocidos del español cotidiano, transmitido de generación en generación.",
+      story: "Se usa para animar a empezar sin excusas y a vencer la pereza.",
+    },
+  },
+  "es:El saber no ocupa lugar.": {
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "Aprender nunca estorba: por mucho que se sepa, siempre cabe un conocimiento más, y nada pesa tanto como la ignorancia.",
+      background: "Es un dicho muy extendido en España y América Latina, usado desde hace siglos.",
+      story: "Se dice para animar a estudiar o a aprender algo nuevo a cualquier edad.",
+    },
+  },
+  "es:Poco a poco se anda lejos.": {
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "No hace falta correr: avanzar con constancia, aunque sea despacio, lleva más lejos que cualquier prisa pasajera.",
+      background: "Es un dicho de la sabiduría popular que anima a la paciencia y a la perseverancia.",
+      story: "Se emplea para alentar a quien empieza un camino largo o un proyecto que requiere tiempo.",
+    },
+  },
+  "es:Al mal tiempo, buena cara.": {
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "Ante las circunstancias adversas, lo mejor es responder con buen ánimo: la actitud serena no cambia el problema, pero ayuda a afrontarlo.",
+      background: "Es uno de los refranes más usados del habla cotidiana en España y América Latina.",
+      story: "Se dice para levantar el ánimo de alguien que atraviesa un mal momento.",
+    },
+  },
+  "es:El que algo quiere, algo le cuesta.": {
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "Todo lo que vale la pena conseguir tiene un precio: no hay logro sin esfuerzo ni sacrificio.",
+      background: "Es un refrán extendido por todo el mundo hispano, usado para recordar que las metas exigen renuncia.",
+      story: "Se dice cuando alguien desea algo sin estar dispuesto a esforzarse o a esperar.",
     },
   },
 };
