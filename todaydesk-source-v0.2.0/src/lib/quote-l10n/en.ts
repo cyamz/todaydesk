@@ -127,6 +127,48 @@ const en: Record<string, LocalizedQuoteEntry> = {
         "The lines are often cited to explain the importance of the unity of knowledge and action (知行合一).",
     },
   },
+  "zh:欲穷千里目，更上一层楼。": {
+    translation:
+      "To see a thousand miles farther, climb one more storey.",
+    details: {
+      authorBio:
+        "Wang Zhihuan (688–742) was a High Tang poet, ranked alongside Gao Shi and Wang Changling. Only a handful of his poems survive, yet \"On the Stork Tower\" and \"Song of Liangzhou\" are treasured to this day.",
+      analysis:
+        "If you wish to take in scenery a thousand miles away, you must climb one more storey: the higher you stand, the farther you see, and greater rewards call for greater effort.",
+      background:
+        "Standing atop the Stork Tower in Puzhou, the poet gazed out over the Yellow River and the Zhongtiao Mountains and composed this five-character quatrain.",
+      story:
+        "Just twenty characters long, it paints a scene in the first two lines and draws a lesson in the last two, a model of reasoning through scenery in Tang verse that has been recited for centuries.",
+    },
+  },
+  "zh:路漫漫其修远兮，吾将上下而求索。": {
+    translation:
+      "The road ahead is long and far, yet I will search high and low.",
+    details: {
+      authorBio:
+        "Qu Yuan (c. 340–278 BCE) was a poet and statesman of the state of Chu during the Warring States period and the founder of the Chu ci tradition, best known for \"Li Sao\", \"Nine Songs\" and \"Heavenly Questions\".",
+      analysis:
+        "The way before me is long and distant, yet I will keep searching high and low: a vow to hold fast to one's ideals and never give up, however hard the road.",
+      background:
+        "From \"Li Sao\" (\"On Encountering Sorrow\"), a long lyric poem Qu Yuan wrote after his political ideals were thwarted and he was slandered and sidelined.",
+      story:
+        "The line has been passed down for more than two thousand years and is often quoted today to describe an unflagging pursuit of ideals and truth.",
+    },
+  },
+  "zh:沉舟侧畔千帆过，病树前头万木春。": {
+    translation:
+      "Past the sunken boat, a thousand sails go by; ahead of the sick tree, ten thousand trees are in spring.",
+    details: {
+      authorBio:
+        "Liu Yuxi (772–842) was a Mid-Tang poet and philosopher known as the \"Poet Hero\", paired with Bai Juyi as \"Liu and Bai\".",
+      analysis:
+        "Beside the sunken boat a thousand sails still pass, and before the withered tree ten thousand trees greet spring: the new will replace the old, and a temporary setback is no reason for despair.",
+      background:
+        "Recalled to the capital after more than twenty years in exile, Liu met Bai Juyi in Yangzhou; when Bai wrote a poem lamenting his misfortunes, Liu replied with this one.",
+      story:
+        "Bai Juyi praised these two lines as \"divinely wondrous\", and later generations have quoted them to describe new life rising out of hard times.",
+    },
+  },
   "en:Stay hungry, stay foolish.": {
     details: {
       authorBio:
@@ -375,6 +417,62 @@ const en: Record<string, LocalizedQuoteEntry> = {
         "It is used to help people relax when they feel down or cannot see what lies ahead.",
     },
   },
+  "ja:井の中の蛙大海を知らず": {
+    translation:
+      "A frog in a well knows nothing of the great sea.",
+    details: {
+      authorBio:
+        "An old Japanese idiom of unknown authorship, traditionally traced to the \"frog in the well\" parable in the Zhuangzi.",
+      analysis:
+        "A warning that someone who stays in a narrow world knows nothing of the wider one, and a reminder to keep an open horizon.",
+      background:
+        "It stems from a Chinese parable in which a frog living in a well is astonished to hear a turtle who has seen the ocean describe how vast it is.",
+      story:
+        "Today it is often used as a self-reminder not to shut oneself inside one's own experience and knowledge, but to look out at the wider world.",
+    },
+  },
+  "ja:石の上にも三年": {
+    translation:
+      "Three years on a stone will warm it.",
+    details: {
+      authorBio:
+        "An old Japanese proverb with no known author.",
+      analysis:
+        "Even a cold stone grows warm if you sit on it for three years: patient persistence will surely bear fruit.",
+      background:
+        "It has been handed down as a teaching on patience and perseverance, repeated in places of training and apprenticeship.",
+      story:
+        "It is often quoted to encourage someone to keep going when study, sport or work shows no results yet.",
+    },
+  },
+  "ja:塵も積もれば山となる": {
+    translation:
+      "Pile up even dust, and it becomes a mountain.",
+    details: {
+      authorBio:
+        "An old Japanese proverb with no known author, said by some to come from Buddhist teachings.",
+      analysis:
+        "Dust piled up little by little becomes a mountain: even small things add up to great results when repeated.",
+      background:
+        "It echoes a line in the Laozi that a tree big enough to embrace grows from a tiny sprout, a piece of wisdom shared across East Asia.",
+      story:
+        "It is often quoted when speaking of saving money, studying, or the value of small daily habits.",
+    },
+  },
+  "ja:人間万事塞翁が馬": {
+    translation:
+      "The old man of the frontier lost his horse — who can say it was not a blessing?",
+    details: {
+      authorBio:
+        "A Japanese proverb with no known author, drawn from a tale in the Chinese classic Huainanzi.",
+      analysis:
+        "Fortune and misfortune in life cannot be foreseen: what looks like a misfortune at first may later turn out to be a blessing.",
+      background:
+        "It comes from the story of the old frontier sage Sai Weng: his horse ran away, then returned with a fine steed, and his son broke his leg riding it.",
+      story:
+        "It is widely used to remind people not to swing between joy and despair over good or bad news, but to take both calmly.",
+    },
+  },
   "ko:고생 끝에 낙이 온다.": {
     translation: "After hardship comes joy.",
     details: {
@@ -474,6 +572,62 @@ const en: Record<string, LocalizedQuoteEntry> = {
         "It is often used when discussing conversational manners between family members or friends.",
     },
   },
+  "ko:공든 탑이 무너지랴.": {
+    translation:
+      "A tower built with care will not easily fall.",
+    details: {
+      authorBio:
+        "A Korean proverb in common use, with no known author.",
+      analysis:
+        "A tower raised with wholehearted care does not easily collapse: effort poured in with full devotion is never wasted.",
+      background:
+        "It carries folk wisdom that results built on long effort and sincerity will not be shaken by hardship.",
+      story:
+        "It is often said to reassure someone facing a big task, urging them to trust the effort they have already made.",
+    },
+  },
+  "ko:열 번 찍어 안 넘어가는 나무 없다.": {
+    translation:
+      "No tree stands after ten chops.",
+    details: {
+      authorBio:
+        "A Korean proverb in common use, with no known author.",
+      analysis:
+        "However hard the tree, ten blows will bring it down: persevere and you will finally succeed.",
+      background:
+        "Folk wisdom born of hard labor, stressing the power of persistence and repetition.",
+      story:
+        "It is often cited to encourage someone not to give up after repeated failures.",
+    },
+  },
+  "ko:돌다리도 두들겨 보고 건너라.": {
+    translation:
+      "Even a stone bridge, tap it before you cross.",
+    details: {
+      authorBio:
+        "A Korean proverb handed down since long ago, with no known author.",
+      analysis:
+        "Even a stone bridge that looks solid should be tapped and tested before you cross: however familiar or certain something seems, act with care.",
+      background:
+        "A piece of everyday wisdom that values safety, reminding us to check carefully the bigger the matter.",
+      story:
+        "It is often used to urge someone to review the basics before an exam or an important task.",
+    },
+  },
+  "ko:하늘은 스스로 돕는 자를 돕는다.": {
+    translation:
+      "Heaven helps those who help themselves.",
+    details: {
+      authorBio:
+        "A saying rooted in a Western maxim and widely used in Korea as well, with no known single author.",
+      analysis:
+        "Fortune and help follow those who strive themselves: do not wait for others to lend a hand, but take the first step on your own.",
+      background:
+        "The maxim is traced to ancient Greek and Jewish traditions and has become a common word of encouragement in Korea too.",
+      story:
+        "It is used to urge someone facing a hard task not to wait for help from others but to act first.",
+    },
+  },
   "fr:On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.": {
     translation:
       "It is only with the heart that one can see rightly; what is essential is invisible to the eye.",
@@ -527,6 +681,118 @@ const en: Record<string, LocalizedQuoteEntry> = {
         "The phrase has become an invitation to useful work and patience.",
     },
   },
+  "fr:Rien ne se perd, rien ne se crée, tout se transforme.": {
+    translation:
+      "Nothing is lost, nothing is created, everything is transformed.",
+    details: {
+      authorBio:
+        "Antoine Lavoisier (1743–1794), French chemist, is regarded as the father of modern chemistry for establishing the law of conservation of mass.",
+      analysis:
+        "Nothing truly disappears and nothing comes from nothing: whatever exists keeps transforming, a formula that sums up the conservation of matter.",
+      background:
+        "The celebrated formula, usually quoted in this form, captures the idea set out in 1789 in his Elementary Treatise on Chemistry.",
+      story:
+        "Today it is used far beyond chemistry to say that everything transforms, in nature as in life.",
+    },
+  },
+  "fr:Rien ne sert de courir ; il faut partir à point.": {
+    translation:
+      "Running fast is no use; you must set out on time.",
+    details: {
+      authorBio:
+        "Jean de La Fontaine (1621–1695), French fabulist, raised the fable to its height in his Fables, in which animals speak to instruct humankind.",
+      analysis:
+        "Running fast is useless if you start too late: setting out on time, even without hurrying, is better than rushing after the fact.",
+      background:
+        "It is the moral of \"The Hare and the Tortoise\", in which the tortoise, setting out on time, beats the overconfident hare.",
+      story:
+        "The line is familiar to all and is often quoted to stress that steady consistency and a good start beat mere speed.",
+    },
+  },
+  "fr:Que sais-je ?": {
+    translation:
+      "What do I know?",
+    details: {
+      authorBio:
+        "Michel de Montaigne (1533–1592), French writer and philosopher, invented the essay with his Essays, in which he constantly questions his own certainties.",
+      analysis:
+        "\"What do I know?\" expresses Montaigne's methodical doubt: admitting one's ignorance is the first step toward wisdom.",
+      background:
+        "The motto, traditionally said to be carved on medals and beams in his tower, sums up the gentle scepticism of the Essays.",
+      story:
+        "The phrase became an emblem of critical thinking and intellectual humility in French culture.",
+    },
+  },
+  "fr:Rien n'est plus fort qu'une idée dont l'heure est venue.": {
+    translation:
+      "Nothing is stronger than an idea whose time has come.",
+    details: {
+      authorBio:
+        "Victor Hugo (1802–1885), a towering French writer of the nineteenth century, authored Les Misérables and Notre-Dame de Paris and united poetry, fiction and public engagement.",
+      analysis:
+        "An idea ripened by its age will prevail in the end: its power comes not from force, but from the moment when it becomes unavoidable.",
+      background:
+        "The line is commonly attributed to Victor Hugo, in whose work similar reflections on the power of ideas and progress can be found.",
+      story:
+        "It is often quoted in debates on reform and new ideas, reminding us that when the hour strikes, no force can stop an idea.",
+    },
+  },
+  "fr:Il n'y a pas de vent favorable pour celui qui ne sait où il va.": {
+    translation:
+      "There is no favorable wind for those who do not know where they are going.",
+    details: {
+      authorBio:
+        "Seneca (c. 4 BCE–65 CE), Roman Stoic philosopher and statesman, author of the Letters to Lucilius, preached self-mastery and constancy.",
+      analysis:
+        "With no clear destination, no wind is favorable: knowing where you are going is what turns circumstances into help rather than hindrance.",
+      background:
+        "The maxim is traditionally attributed to Seneca; earlier writers such as Montaigne offer similar formulations.",
+      story:
+        "It has become a motto of strategy and personal growth, quoted to remind us that direction comes before speed.",
+    },
+  },
+  "fr:Petit à petit, l'oiseau fait son nid.": {
+    translation:
+      "Little by little, the bird builds its nest.",
+    details: {
+      authorBio:
+        "An anonymous French proverb passed down orally from generation to generation.",
+      analysis:
+        "The bird builds its nest twig by twig: patience and repeated small steps lead to a great result.",
+      background:
+        "The popular saying draws on a familiar image to encourage perseverance in long tasks.",
+      story:
+        "It is said to comfort or encourage those who feel their progress is too slow.",
+    },
+  },
+  "fr:Il faut battre le fer pendant qu'il est chaud.": {
+    translation:
+      "Strike while the iron is hot.",
+    details: {
+      authorBio:
+        "An anonymous French proverb of great age, born among blacksmiths.",
+      analysis:
+        "Iron must be forged while it is hot: act at the right moment, before the opportunity cools.",
+      background:
+        "The saying goes back to the smith's craft, in which metal loses its malleability as it cools.",
+      story:
+        "It is used to urge people to seize the moment without delay.",
+    },
+  },
+  "fr:Pour ce qui est de l'avenir, il ne s'agit pas de le prévoir, mais de le rendre possible.": {
+    translation:
+      "As for the future, it is not a matter of foreseeing it, but of making it possible.",
+    details: {
+      authorBio:
+        "Antoine de Saint-Exupéry (1900–1944), French aviator and writer, author of The Little Prince and Night Flight, sought meaning in action and responsibility.",
+      analysis:
+        "The future is not to be predicted but built: what matters is not guessing tomorrow, but creating today the conditions that make it possible.",
+      background:
+        "The reflection comes from Citadelle (Wisdom of the Sands), a meditative work published posthumously in 1948.",
+      story:
+        "It is quoted today in discussions of foresight and initiative, reminding us that the future is shaped by what we do.",
+    },
+  },
   "de:Die Grenzen meiner Sprache bedeuten die Grenzen meiner Welt.": {
     translation:
       "The limits of my language mean the limits of my world.",
@@ -578,6 +844,118 @@ const en: Record<string, LocalizedQuoteEntry> = {
         "The saying stresses the role of patience and constant practice.",
       story:
         "It is often used when studying, practicing an instrument, or playing sports.",
+    },
+  },
+  "de:Wer nichts wagt, der nichts gewinnt.": {
+    translation:
+      "Nothing ventured, nothing gained.",
+    details: {
+      authorBio:
+        "An old German proverb with no known author.",
+      analysis:
+        "Whoever takes no risk gains nothing: great achievements require the courage to try.",
+      background:
+        "The saying has circulated in German-speaking lands for centuries and is often used as a brief word of encouragement.",
+      story:
+        "It is said when someone hesitates to start a new task or take an important step.",
+    },
+  },
+  "de:Der Weg ist das Ziel.": {
+    translation:
+      "The journey is the goal.",
+    details: {
+      authorBio:
+        "A German saying attributed in German tradition to the Chinese philosopher Confucius.",
+      analysis:
+        "It is not only reaching the goal that counts, but the road there itself: the journey is the meaning.",
+      background:
+        "The phrase has been credited in German since the twentieth century to a saying of Confucius and has become a familiar idiom.",
+      story:
+        "It is used to remind people to value the process and the experience along the way.",
+    },
+  },
+  "de:Was mich nicht umbringt, macht mich stärker.": {
+    translation:
+      "What does not kill me makes me stronger.",
+    details: {
+      authorBio:
+        "Friedrich Nietzsche (1844–1900), German philosopher, questioned the thinking of his age in writings on morality, art and the will to power.",
+      analysis:
+        "Whatever does not destroy you hardens and strengthens you: resistance becomes a source of new strength.",
+      background:
+        "The line appears in Twilight of the Idols (1889), in the section \"Maxims and Arrows\".",
+      story:
+        "It is among Nietzsche's most quoted lines and is often cited as encouragement in hard times.",
+    },
+  },
+  "de:Morgenstund hat Gold im Mund.": {
+    translation:
+      "The morning hour has gold in its mouth.",
+    details: {
+      authorBio:
+        "An old German proverb with no known author.",
+      analysis:
+        "Those who rise early and begin early have the day and its opportunities on their side.",
+      background:
+        "The rhyming saying has been handed down in German-speaking lands since the Middle Ages.",
+      story:
+        "It is said in encouragement when someone should get an early start on work or a project.",
+    },
+  },
+  "de:Wo ein Wille ist, ist auch ein Weg.": {
+    translation:
+      "Where there is a will, there is a way.",
+    details: {
+      authorBio:
+        "A German proverb with no known author.",
+      analysis:
+        "Where there is firm will, a way is found too: resolve clears the obstacles instead of shrinking before them.",
+      background:
+        "The proverb echoes kindred thoughts from earlier centuries and has become a fixed saying in German.",
+      story:
+        "It is said in encouragement when someone thinks a goal is out of reach.",
+    },
+  },
+  "de:Die Zeit heilt alle Wunden.": {
+    translation:
+      "Time heals all wounds.",
+    details: {
+      authorBio:
+        "A German proverb with no known author.",
+      analysis:
+        "What hurts today loses its power with time: patience lets wounds heal that seem unbearable in the moment.",
+      background:
+        "The saying goes back to an ancient Roman maxim and has been familiar in German for centuries.",
+      story:
+        "It is said in comfort when someone has not yet got over a loss or a hurt.",
+    },
+  },
+  "de:Es ist nicht wenig Zeit, die wir haben, sondern es ist viel Zeit, die wir nicht nutzen.": {
+    translation:
+      "It is not that we have too little time, but that we waste a great deal of it.",
+    details: {
+      authorBio:
+        "Seneca (c. 4 BCE–65 CE), Roman Stoic philosopher and statesman, urged a mindful use of time in his Letters to Lucilius.",
+      analysis:
+        "We do not have too little time; we squander too much of it: the line turns our attention to how carelessly we treat this precious good.",
+      background:
+        "The thought appears in Seneca's Letters to Lucilius, which deal with the use of time and the right way to live.",
+      story:
+        "It is often quoted today when the talk turns to time management and the value of the present.",
+    },
+  },
+  "de:Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.": {
+    translation:
+      "He who knows no foreign languages knows nothing of his own.",
+    details: {
+      authorBio:
+        "Johann Wolfgang von Goethe (1749–1832), Germany's greatest poet, united literature, natural science and reflection on language and education.",
+      analysis:
+        "Whoever knows only one's own language cannot truly see its character: only comparison with other languages reveals what makes it distinctive.",
+      background:
+        "The line comes from Goethe's posthumously collected Maxims and Reflections.",
+      story:
+        "It is often quoted today in language teaching and debates about multilingualism.",
     },
   },
   "es:Caminante, no hay camino, se hace camino al andar.": {
@@ -644,6 +1022,104 @@ const en: Record<string, LocalizedQuoteEntry> = {
         "It is part of folk wisdom passed down from generation to generation.",
       story:
         "It is quoted to console and to look at an adverse situation with optimism.",
+    },
+  },
+  "es:La vida es sueño, y los sueños, sueños son.": {
+    translation:
+      "Life is a dream, and dreams are nothing but dreams.",
+    details: {
+      authorBio:
+        "Pedro Calderón de la Barca (1600–1681) was the great playwright of the Spanish Golden Age, author of Life Is a Dream and of philosophical and religious dramas.",
+      analysis:
+        "Life is like a dream, and even dreams dissolve like dreams: everything passes, and glories and sorrows should not be taken as lasting.",
+      background:
+        "These are the closing lines of Segismundo's monologue at the end of Act II of Life Is a Dream.",
+      story:
+        "It is the most famous verse in Spanish theater and sums up the Baroque theme of disillusionment.",
+    },
+  },
+  "es:Quien lee mucho y anda mucho, ve mucho y sabe mucho.": {
+    translation:
+      "He who reads much and travels much sees much and knows much.",
+    details: {
+      authorBio:
+        "Miguel de Cervantes (1547–1616) is the most universal author of Spanish literature and creator of Don Quixote.",
+      analysis:
+        "Reading broadens understanding and travel widens experience: whoever cultivates both ends up seeing and knowing far more.",
+      background:
+        "It is a line spoken by Don Quixote in the second part of the novel, published in 1615.",
+      story:
+        "It is often quoted as praise of reading and travel as two schools of life.",
+    },
+  },
+  "es:No dejes para mañana lo que puedas hacer hoy.": {
+    translation:
+      "Do not leave for tomorrow what you can do today.",
+    details: {
+      authorBio:
+        "A popular Spanish proverb of anonymous authorship.",
+      analysis:
+        "Putting off what can be done now usually costs more effort later: doing it today keeps tasks from piling up.",
+      background:
+        "It is one of the best-known proverbs of everyday Spanish, passed down from generation to generation.",
+      story:
+        "It is used to encourage starting without excuses and overcoming laziness.",
+    },
+  },
+  "es:El saber no ocupa lugar.": {
+    translation:
+      "Knowledge takes up no room.",
+    details: {
+      authorBio:
+        "A popular Spanish proverb of anonymous authorship.",
+      analysis:
+        "Learning is never in the way: however much one knows, there is always room for more, and nothing weighs heavier than ignorance.",
+      background:
+        "The saying has spread widely in Spain and Latin America for centuries.",
+      story:
+        "It is used to encourage studying or learning something new at any age.",
+    },
+  },
+  "es:Poco a poco se anda lejos.": {
+    translation:
+      "Little by little one goes far.",
+    details: {
+      authorBio:
+        "A popular Spanish proverb of anonymous authorship.",
+      analysis:
+        "There is no need to rush: advancing steadily, however slowly, takes you farther than any passing hurry.",
+      background:
+        "It is a piece of folk wisdom encouraging patience and perseverance.",
+      story:
+        "It is used to cheer on someone starting a long road or a project that takes time.",
+    },
+  },
+  "es:Al mal tiempo, buena cara.": {
+    translation:
+      "In bad weather, keep a good face.",
+    details: {
+      authorBio:
+        "A popular Spanish proverb of anonymous authorship.",
+      analysis:
+        "When circumstances turn adverse, the best response is good cheer: a calm attitude does not change the problem, but it helps you face it.",
+      background:
+        "It is one of the most used proverbs in everyday speech in Spain and Latin America.",
+      story:
+        "It is said to lift the spirits of someone going through a bad patch.",
+    },
+  },
+  "es:El que algo quiere, algo le cuesta.": {
+    translation:
+      "If you want something, it costs you something.",
+    details: {
+      authorBio:
+        "A popular Spanish proverb of anonymous authorship.",
+      analysis:
+        "Everything worth gaining has a price: there is no achievement without effort or sacrifice.",
+      background:
+        "The proverb is widespread throughout the Spanish-speaking world, reminding people that goals demand giving something up.",
+      story:
+        "It is said when someone wants something without being willing to make an effort or wait.",
     },
   },
 };

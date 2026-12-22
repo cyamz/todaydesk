@@ -163,6 +163,45 @@ export const BUILTIN_CURATED: CuratedQuote[] = [
       story: "这两句常被引用来说明「知行合一」的重要性。",
     },
   },
+  {
+    lang: "zh",
+    text: "欲穷千里目，更上一层楼。",
+    author: "王之涣",
+    title: "登鹳雀楼",
+    dynasty: "唐",
+    details: {
+      authorBio: "王之涣（688—742），盛唐诗人，与高适、王昌龄齐名；传世诗作仅数首，却以《登鹳雀楼》《凉州词》流芳千古。",
+      analysis: "若想望见千里之外的风光，就要再登上一层楼；既写登高望远，也比喻想有更大的收获，就要付出更多的努力。",
+      background: "诗人登上蒲州鹳雀楼，远眺黄河与中条山，写下这首五言绝句。",
+      story: "全诗只有二十个字，前两句写景、后两句说理，是唐诗中以景寓理的典范，千百年来广为传诵。",
+    },
+  },
+  {
+    lang: "zh",
+    text: "路漫漫其修远兮，吾将上下而求索。",
+    author: "屈原",
+    title: "离骚",
+    dynasty: "战国",
+    details: {
+      authorBio: "屈原（约前340—前278），战国时期楚国诗人、政治家，楚辞的开创者，代表作有《离骚》《九歌》《天问》。",
+      analysis: "前方的道路漫长而遥远，但我仍将上天入地、不懈追寻；表达了在困境中坚持理想、百折不挠的执着。",
+      background: "出自《离骚》，是屈原在政治理想受挫、遭谗被疏后写下的长篇抒情诗。",
+      story: "这句诗流传两千余年，今天常被用来形容对理想与真理的不懈追求。",
+    },
+  },
+  {
+    lang: "zh",
+    text: "沉舟侧畔千帆过，病树前头万木春。",
+    author: "刘禹锡",
+    title: "酬乐天扬州初逢席上见赠",
+    dynasty: "唐",
+    details: {
+      authorBio: "刘禹锡（772—842），中唐诗人、哲学家，有「诗豪」之称，与白居易并称「刘白」。",
+      analysis: "沉船旁边仍有千帆竞发，病树前头已是万木逢春；比喻新事物必将取代旧事物，也劝人不必为一时失意消沉。",
+      background: "刘禹锡被贬二十余年后奉召回京，途经扬州与白居易重逢；白居易赠诗为他鸣不平，他写下此诗作答。",
+      story: "白居易读后赞叹这两句「神妙」，后世也常借它形容困境中生生不息的新气象。",
+    },
+  },
 
   // ===== English =====
   {
@@ -410,6 +449,50 @@ export const BUILTIN_CURATED: CuratedQuote[] = [
       story: "落ち込んだときや先が見えないときに、肩の力を抜く言葉として使われます。",
     },
   },
+  {
+    lang: "ja",
+    text: "井の中の蛙大海を知らず",
+    translation: "井底之蛙，不知大海。",
+    details: {
+      authorBio: "古くから伝わる日本の故事成語で、特定の作者はいません。『荘子』の「井蛙」の寓話に由来するとされます。",
+      analysis: "狭い世界だけにいては、広い世界のことを知らないという戒めです。視野を広く持つ大切さを説いています。",
+      background: "井戸の中に住む蛙が、海を見たことのある亀から大海の広さを聞いて驚くという中国の寓話が源とされます。",
+      story: "現代では、自分の経験や知識に閉じこもらず、外の世界に目を向けようと自戒するときによく使われます。",
+    },
+  },
+  {
+    lang: "ja",
+    text: "石の上にも三年",
+    translation: "石上坐三年，功到自然成。",
+    details: {
+      authorBio: "日本に古くから伝わることわざで、特定の作者はいません。",
+      analysis: "冷たい石の上でも三年座り続ければ温まるということから、辛抱強く続ければ必ず成果が出るという教えです。",
+      background: "修行や奉公の場で、忍耐と継続の大切さを説く言葉として受け継がれてきました。",
+      story: "勉強や部活動、仕事でなかなか結果が出ないとき、続ける背中を押す言葉としてよく使われます。",
+    },
+  },
+  {
+    lang: "ja",
+    text: "塵も積もれば山となる",
+    translation: "积少成多，聚沙成塔。",
+    details: {
+      authorBio: "日本に古くから伝わることわざで、仏教の教えに由来するともいわれます。",
+      analysis: "ちりも積もり積もれば山のようになる、つまり小さなことでも積み重ねれば大きな成果になるという教えです。",
+      background: "中国の『老子』の「合抱の木も毫末より生じる」に通じる、東アジアで広く共有される知恵です。",
+      story: "貯金や勉強、毎日の小さな習慣の大切さを語るときによく引かれます。",
+    },
+  },
+  {
+    lang: "ja",
+    text: "人間万事塞翁が馬",
+    translation: "塞翁失马，焉知非福。",
+    details: {
+      authorBio: "中国の『淮南子』にある故事に由来する日本のことわざで、特定の作者はいません。",
+      analysis: "人生の幸不幸は予測できず、一見不幸な出来事が後に幸運につながることもあるという教えです。",
+      background: "辺境の老人・塞翁の馬が逃げたが、やがて良馬を連れ戻し、その馬に乗った息子が足を折るという逸話に基づきます。",
+      story: "良いことにも悪いことにも一喜一憂せず、落ち着いて受け止めようという言葉として広く使われます。",
+    },
+  },
 
   // ===== 한국어 =====
   {
@@ -500,6 +583,50 @@ export const BUILTIN_CURATED: CuratedQuote[] = [
       story: "가족이나 친구 사이의 대화 예절을 이야기할 때 자주 사용됩니다.",
     },
   },
+  {
+    lang: "ko",
+    text: "공든 탑이 무너지랴.",
+    translation: "诚心筑起的塔岂会倒塌。",
+    details: {
+      authorBio: "한국에 널리 쓰이는 속담으로, 특정한 작가는 없습니다.",
+      analysis: "정성을 다해 쌓은 탑은 쉽게 무너지지 않는다는 뜻으로, 최선을 다한 노력은 결코 헛되지 않음을 일깨웁니다.",
+      background: "오랜 노력과 정성이 담긴 결과는 어떤 어려움에도 흔들리지 않는다는 민간의 지혜가 담겨 있습니다.",
+      story: "큰일을 앞두고 불안할 때, 그동안 기울인 노력을 믿으라고 격려할 때 자주 건네는 말입니다.",
+    },
+  },
+  {
+    lang: "ko",
+    text: "열 번 찍어 안 넘어가는 나무 없다.",
+    translation: "砍上十次，没有砍不倒的树。",
+    details: {
+      authorBio: "한국에서 널리 쓰이는 속담으로, 특정한 작가는 없습니다.",
+      analysis: "아무리 단단한 나무도 열 번 찍으면 넘어진다는 뜻으로, 끈기 있게 도전하면 결국 이루어 낸다는 가르침입니다.",
+      background: "고된 노동 속에서 끈기와 반복의 힘을 강조하며 생겨난 민간의 지혜입니다.",
+      story: "여러 번 실패한 뒤에도 포기하지 말라고 격려할 때 자주 인용됩니다.",
+    },
+  },
+  {
+    lang: "ko",
+    text: "돌다리도 두들겨 보고 건너라.",
+    translation: "过石桥也要先敲敲再走。",
+    details: {
+      authorBio: "한국에 오래 전해지는 속담으로, 특정한 작가는 없습니다.",
+      analysis: "튼튼해 보이는 돌다리도 두드려 확인한 뒤 건너라는 뜻으로, 아무리 익숙하고 확실해 보여도 신중을 기하라는 가르침입니다.",
+      background: "안전을 중시하는 생활의 지혜가 담긴 속담으로, 큰일일수록 꼼꼼히 살피라고 일깨웁니다.",
+      story: "시험이나 중요한 업무를 앞두고 기본을 다시 점검하라고 당부할 때 자주 쓰입니다.",
+    },
+  },
+  {
+    lang: "ko",
+    text: "하늘은 스스로 돕는 자를 돕는다.",
+    translation: "天助自助者。",
+    details: {
+      authorBio: "서양 격언에서 비롯되어 한국에서도 널리 쓰이는 말로, 특정한 작가는 없습니다.",
+      analysis: "스스로 노력하는 사람에게 운도 따르고 도움도 온다는 뜻으로, 남의 도움만 기다리지 말고 먼저 자신이 움직이라고 일깨웁니다.",
+      background: "'하늘은 스스로 돕는 자를 돕는다'는 고대 그리스·유대 격언으로 알려져 있으며, 한국에서도 격려의 말로 자리 잡았습니다.",
+      story: "어려운 일을 앞두고 누군가의 도움만 바라지 말고 먼저 행동하라고 북돋울 때 쓰입니다.",
+    },
+  },
 
   // ===== Français =====
   {
@@ -554,6 +681,104 @@ export const BUILTIN_CURATED: CuratedQuote[] = [
       story: "La formule est devenue une invitation au travail utile et à la patience.",
     },
   },
+  {
+    lang: "fr",
+    text: "Rien ne se perd, rien ne se crée, tout se transforme.",
+    translation: "没有什么会消失，没有什么会凭空产生，一切都在转化。",
+    author: "Antoine Lavoisier",
+    title: "Traité élémentaire de chimie",
+    details: {
+      authorBio: "Antoine Lavoisier (1743–1794), chimiste français, est considéré comme le père de la chimie moderne pour avoir établi la loi de conservation de la masse.",
+      analysis: "Rien ne disparaît vraiment et rien ne surgit de rien : tout ce qui existe ne cesse de se transformer, formule qui résume la conservation de la matière.",
+      background: "Cette formule célèbre, souvent citée sous cette forme, résume la pensée exposée en 1789 dans le Traité élémentaire de chimie.",
+      story: "Elle est aujourd'hui reprise bien au-delà de la chimie pour dire que tout se transforme, dans la nature comme dans la vie.",
+    },
+  },
+  {
+    lang: "fr",
+    text: "Rien ne sert de courir ; il faut partir à point.",
+    translation: "光跑得快没有用，关键要出发得及时。",
+    author: "Jean de La Fontaine",
+    title: "Le Lièvre et la Tortue",
+    details: {
+      authorBio: "Jean de La Fontaine (1621–1695), fabuliste français, a porté la fable à son sommet avec ses Fables, où les animaux parlent pour instruire les hommes.",
+      analysis: "Courir vite ne sert à rien si l'on part trop tard : mieux vaut partir à temps, même sans se presser, que se dépêcher après coup.",
+      background: "C'est la morale de « Le Lièvre et la Tortue », où la tortue partie à point bat le lièvre trop confiant.",
+      story: "Chacun connaît la formule, souvent citée pour souligner que régularité et bon départ l'emportent sur la vitesse.",
+    },
+  },
+  {
+    lang: "fr",
+    text: "Que sais-je ?",
+    translation: "我知道什么呢？",
+    author: "Michel de Montaigne",
+    title: "Essais",
+    details: {
+      authorBio: "Michel de Montaigne (1533–1592), écrivain et philosophe français, invente l'essai avec ses Essais, où il interroge sans cesse ses propres certitudes.",
+      analysis: "« Que sais-je ? » exprime le doute méthodique de Montaigne : reconnaître son ignorance est le premier pas vers la sagesse.",
+      background: "Cette devise, inscrite selon la tradition sur des médailles et des poutres de sa tour, résume l'esprit de scepticisme bienveillant des Essais.",
+      story: "La formule est devenue l'emblème de l'esprit critique et de l'humilité intellectuelle dans la culture française.",
+    },
+  },
+  {
+    lang: "fr",
+    text: "Rien n'est plus fort qu'une idée dont l'heure est venue.",
+    translation: "没有什么比时机已到的思想更有力量。",
+    author: "Victor Hugo",
+    details: {
+      authorBio: "Victor Hugo (1802–1885), écrivain majeur du XIXe siècle, auteur des Misérables et de Notre-Dame de Paris, mêla poésie, roman et engagement politique.",
+      analysis: "Une idée mûrie par son temps finit toujours par s'imposer : sa force ne vient pas de la violence, mais du moment où elle devient inévitable.",
+      background: "Cette formule est attribuée à Victor Hugo, chez qui l'on trouve des pensées proches sur la puissance des idées et du progrès.",
+      story: "Elle est souvent citée dans les débats sur les réformes et les idées nouvelles, car elle rappelle que le moment venu, rien ne peut arrêter une idée.",
+    },
+  },
+  {
+    lang: "fr",
+    text: "Il n'y a pas de vent favorable pour celui qui ne sait où il va.",
+    translation: "对于不知道自己要去哪里的人，任何风都不是顺风。",
+    author: "Sénèque",
+    details: {
+      authorBio: "Sénèque (v. 4 av. J.-C. – 65 apr. J.-C.), philosophe stoïcien et homme d'État romain, auteur des Lettres à Lucilius, prêche la maîtrise de soi et la constance.",
+      analysis: "Sans but précis, aucun vent n'est favorable : savoir où l'on va est la condition pour que les circonstances deviennent une aide plutôt qu'un obstacle.",
+      background: "Cette maxime est traditionnellement attribuée à Sénèque ; on en trouve des formulations voisines chez des auteurs anciens comme Montaigne.",
+      story: "Elle est devenue une devise de la stratégie et du développement personnel, souvent citée pour rappeler que le cap précède la vitesse.",
+    },
+  },
+  {
+    lang: "fr",
+    text: "Petit à petit, l'oiseau fait son nid.",
+    translation: "小鸟一点点筑成巢；积少成多。",
+    details: {
+      authorBio: "Proverbe français anonyme, transmis oralement de génération en génération.",
+      analysis: "L'oiseau bâtit son nid brin par brin : la patience et les petits pas répétés permettent d'atteindre un grand résultat.",
+      background: "Ce dicton populaire s'appuie sur une image familière pour encourager la persévérance dans les tâches longues.",
+      story: "On le dit pour consoler ou encourager ceux qui trouvent leur progrès trop lent.",
+    },
+  },
+  {
+    lang: "fr",
+    text: "Il faut battre le fer pendant qu'il est chaud.",
+    translation: "趁热打铁。",
+    details: {
+      authorBio: "Proverbe français anonyme, très ancien, issu du monde des forgerons.",
+      analysis: "Le fer doit être forgé tant qu'il est encore chaud : il faut agir au bon moment, avant que l'occasion ne refroidisse.",
+      background: "Ce dicton remonte à l'art des forgerons, où le métal perd sa malléabilité en refroidissant.",
+      story: "On l'emploie pour inviter à saisir l'occasion sans attendre.",
+    },
+  },
+  {
+    lang: "fr",
+    text: "Pour ce qui est de l'avenir, il ne s'agit pas de le prévoir, mais de le rendre possible.",
+    translation: "对于未来，我们的任务不是去预见它，而是让它成为可能。",
+    author: "Antoine de Saint-Exupéry",
+    title: "Citadelle",
+    details: {
+      authorBio: "Antoine de Saint-Exupéry (1900–1944), aviateur et écrivain français, auteur du Petit Prince et de Vol de nuit, a cherché dans l'action et la responsabilité un sens à la vie.",
+      analysis: "L'avenir n'est pas à prédire mais à construire : ce qui importe n'est pas de deviner demain, mais de créer dès aujourd'hui les conditions pour qu'il advienne.",
+      background: "Cette pensée figure dans Citadelle, ouvrage posthume et méditatif publié en 1948.",
+      story: "Elle est aujourd'hui citée dans les réflexions sur la prospective et l'initiative, pour rappeler que l'avenir se façonne par nos actes.",
+    },
+  },
 
   // ===== Deutsch =====
   {
@@ -602,6 +827,100 @@ export const BUILTIN_CURATED: CuratedQuote[] = [
       analysis: "Können entsteht durch wiederholtes Üben, nicht durch bloße Begabung.",
       background: "Der Spruch betont die Rolle von Geduld und beständiger Praxis.",
       story: "Er wird oft beim Lernen, Üben eines Instruments oder Sport verwendet.",
+    },
+  },
+  {
+    lang: "de",
+    text: "Wer nichts wagt, der nichts gewinnt.",
+    translation: "不敢冒险，就一无所获。",
+    details: {
+      authorBio: "Ein altes deutsches Sprichwort ohne bekannten Verfasser.",
+      analysis: "Wer kein Risiko eingeht, kann auch nichts erreichen: Große Erfolge setzen den Mut voraus, etwas zu wagen.",
+      background: "Das Sprichwort ist im deutschen Sprachraum seit Jahrhunderten verbreitet und wird oft als kurze Ermutigung gebraucht.",
+      story: "Man sagt es, wenn jemand zögert, eine neue Aufgabe oder einen wichtigen Schritt zu beginnen.",
+    },
+  },
+  {
+    lang: "de",
+    text: "Der Weg ist das Ziel.",
+    translation: "路本身就是目标。",
+    details: {
+      authorBio: "Geflügeltes Wort, das im Deutschen dem chinesischen Philosophen Konfuzius zugeschrieben wird.",
+      analysis: "Nicht nur das Erreichen des Ziels zählt, sondern schon der Weg dorthin: Unterwegs zu sein ist selbst der Sinn.",
+      background: "Die Wendung wird seit dem 20. Jahrhundert im Deutschen einem Ausspruch des Konfuzius zugerechnet und ist zur geflügelten Redensart geworden.",
+      story: "Man sagt sie, um daran zu erinnern, den Prozess und die Erfahrung unterwegs wertzuschätzen.",
+    },
+  },
+  {
+    lang: "de",
+    text: "Was mich nicht umbringt, macht mich stärker.",
+    translation: "杀不死我的，使我更强大。",
+    author: "Friedrich Nietzsche",
+    title: "Götzen-Dämmerung",
+    details: {
+      authorBio: "Friedrich Nietzsche (1844–1900), deutscher Philosoph, stellte mit seinen Schriften über Moral, Kunst und Willen zur Macht das Denken seiner Zeit infrage.",
+      analysis: "Was einen nicht zugrunde richtet, härtet und kräftigt: Widerstand wird zur Quelle neuer Stärke.",
+      background: "Der Satz steht in der „Götzen-Dämmerung“ von 1889, im Abschnitt „Sprüche und Pfeile“.",
+      story: "Er zählt zu den meistzitierten Sätzen Nietzsches und wird oft als Ermutigung in schweren Zeiten zitiert.",
+    },
+  },
+  {
+    lang: "de",
+    text: "Morgenstund hat Gold im Mund.",
+    translation: "一日之计在于晨。",
+    details: {
+      authorBio: "Ein altes deutsches Sprichwort ohne bekannten Verfasser.",
+      analysis: "Wer früh aufsteht und früh anfängt, hat den Tag und seine Gelegenheiten auf seiner Seite.",
+      background: "Der gereimte Spruch ist seit dem Mittelalter im deutschen Sprachraum überliefert.",
+      story: "Man sagt ihn ermunternd, wenn jemand früh mit der Arbeit oder mit einem Vorhaben beginnen soll.",
+    },
+  },
+  {
+    lang: "de",
+    text: "Wo ein Wille ist, ist auch ein Weg.",
+    translation: "有志者事竟成。",
+    details: {
+      authorBio: "Ein deutsches Sprichwort ohne bekannten Verfasser.",
+      analysis: "Wo fester Wille ist, findet sich auch ein Weg: Der Entschluss ebnet die Hindernisse, statt vor ihnen zu verzagen.",
+      background: "Das Sprichwort knüpft an verwandte Gedanken früherer Jahrhunderte an und ist im Deutschen zur festen Redensart geworden.",
+      story: "Man sagt es zur Ermutigung, wenn jemand ein Ziel für unerreichbar hält.",
+    },
+  },
+  {
+    lang: "de",
+    text: "Die Zeit heilt alle Wunden.",
+    translation: "时间会治愈一切创伤。",
+    details: {
+      authorBio: "Ein deutsches Sprichwort ohne bekannten Verfasser.",
+      analysis: "Was heute schmerzt, verliert mit der Zeit an Macht: Geduld lässt Wunden verheilen, die im Augenblick unerträglich scheinen.",
+      background: "Der Spruch geht auf eine alte römische Sentenz zurück und ist im Deutschen seit Jahrhunderten geläufig.",
+      story: "Man sagt ihn tröstend, wenn jemand einen Verlust oder eine Kränkung noch nicht überwunden hat.",
+    },
+  },
+  {
+    lang: "de",
+    text: "Es ist nicht wenig Zeit, die wir haben, sondern es ist viel Zeit, die wir nicht nutzen.",
+    translation: "我们并非时间太少，而是浪费的时间太多。",
+    author: "Seneca",
+    title: "Epistulae morales",
+    details: {
+      authorBio: "Seneca (um 4 v. Chr.–65 n. Chr.), römischer stoischer Philosoph und Staatsmann, mahnte in seinen Briefen an Lucilius zu einem bewussten Umgang mit der Zeit.",
+      analysis: "Wir haben nicht zu wenig Zeit, sondern vergeuden zu viel davon: Der Satz lenkt den Blick darauf, wie sorglos wir mit dem kostbaren Gut umgehen.",
+      background: "Der Gedanke steht in Senecas Briefen an Lucilius, die vom Umgang mit Zeit und vom rechten Leben handeln.",
+      story: "Der Satz wird heute oft zitiert, wenn es um Zeitmanagement und den Wert der Gegenwart geht.",
+    },
+  },
+  {
+    lang: "de",
+    text: "Wer fremde Sprachen nicht kennt, weiß nichts von seiner eigenen.",
+    translation: "不懂外语的人，对自己的语言也一无所知。",
+    author: "Johann Wolfgang von Goethe",
+    title: "Maximen und Reflexionen",
+    details: {
+      authorBio: "Johann Wolfgang von Goethe (1749–1832), der bedeutendste deutsche Dichter, verband Dichtung, Naturforschung und Reflexion über Sprache und Bildung.",
+      analysis: "Wer nur die eigene Sprache kennt, kann ihre Eigenheiten nicht wirklich erkennen: Erst der Vergleich mit anderen Sprachen zeigt, was die eigene ausmacht.",
+      background: "Der Satz stammt aus Goethes nachgelassenen „Maximen und Reflexionen“.",
+      story: "Er wird heute im Sprachunterricht und in Debatten über Mehrsprachigkeit gern zitiert.",
     },
   },
 
@@ -665,6 +984,87 @@ export const BUILTIN_CURATED: CuratedQuote[] = [
       analysis: "Incluso un contratiempo puede traer después un beneficio inesperado.",
       background: "Forma parte de la sabiduría popular transmitida de generación en generación.",
       story: "Se cita para consolar y mirar con optimismo una situación adversa.",
+    },
+  },
+  {
+    lang: "es",
+    text: "La vida es sueño, y los sueños, sueños son.",
+    translation: "人生如梦，而梦不过是梦。",
+    author: "Pedro Calderón de la Barca",
+    title: "La vida es sueño",
+    details: {
+      authorBio: "Pedro Calderón de la Barca (1600–1681) fue el gran dramaturgo del Siglo de Oro español, autor de La vida es sueño y de dramas filosóficos y religiosos.",
+      analysis: "La vida se parece a un sueño, y hasta los sueños se disuelven como sueños: todo es pasajero y conviene no tomarse las glorias ni las penas como definitivas.",
+      background: "Son los versos finales del monólogo de Segismundo al final del segundo acto de La vida es sueño.",
+      story: "Es el verso más famoso del teatro español y resume el tema barroco del desengaño.",
+    },
+  },
+  {
+    lang: "es",
+    text: "Quien lee mucho y anda mucho, ve mucho y sabe mucho.",
+    translation: "读书多、行路多的人，见得多也懂得多。",
+    author: "Miguel de Cervantes",
+    title: "Don Quijote de la Mancha",
+    details: {
+      authorBio: "Miguel de Cervantes (1547–1616) es el autor más universal de la literatura española y creador de Don Quijote de la Mancha.",
+      analysis: "Leer amplía el entendimiento y viajar ensancha la experiencia: quien cultiva ambas cosas acaba viendo y sabiendo mucho más.",
+      background: "Es una frase de don Quijote en la segunda parte de la novela, publicada en 1615.",
+      story: "Se cita a menudo como elogio de la lectura y de los viajes como dos escuelas de la vida.",
+    },
+  },
+  {
+    lang: "es",
+    text: "No dejes para mañana lo que puedas hacer hoy.",
+    translation: "今天能做的事，不要拖到明天。",
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "Aplazar lo que se puede realizar ahora suele costar más esfuerzo después: hacerlo hoy evita que las tareas se acumulen.",
+      background: "Es uno de los refranes más conocidos del español cotidiano, transmitido de generación en generación.",
+      story: "Se usa para animar a empezar sin excusas y a vencer la pereza.",
+    },
+  },
+  {
+    lang: "es",
+    text: "El saber no ocupa lugar.",
+    translation: "学问不占地方。",
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "Aprender nunca estorba: por mucho que se sepa, siempre cabe un conocimiento más, y nada pesa tanto como la ignorancia.",
+      background: "Es un dicho muy extendido en España y América Latina, usado desde hace siglos.",
+      story: "Se dice para animar a estudiar o a aprender algo nuevo a cualquier edad.",
+    },
+  },
+  {
+    lang: "es",
+    text: "Poco a poco se anda lejos.",
+    translation: "一步一步，也能走得很远。",
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "No hace falta correr: avanzar con constancia, aunque sea despacio, lleva más lejos que cualquier prisa pasajera.",
+      background: "Es un dicho de la sabiduría popular que anima a la paciencia y a la perseverancia.",
+      story: "Se emplea para alentar a quien empieza un camino largo o un proyecto que requiere tiempo.",
+    },
+  },
+  {
+    lang: "es",
+    text: "Al mal tiempo, buena cara.",
+    translation: "天气不好，也要笑脸相迎；逆境中也要保持好心态。",
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "Ante las circunstancias adversas, lo mejor es responder con buen ánimo: la actitud serena no cambia el problema, pero ayuda a afrontarlo.",
+      background: "Es uno de los refranes más usados del habla cotidiana en España y América Latina.",
+      story: "Se dice para levantar el ánimo de alguien que atraviesa un mal momento.",
+    },
+  },
+  {
+    lang: "es",
+    text: "El que algo quiere, algo le cuesta.",
+    translation: "想要有所得，就得有所付出。",
+    details: {
+      authorBio: "Refrán popular español de autor anónimo.",
+      analysis: "Todo lo que vale la pena conseguir tiene un precio: no hay logro sin esfuerzo ni sacrificio.",
+      background: "Es un refrán extendido por todo el mundo hispano, usado para recordar que las metas exigen renuncia.",
+      story: "Se dice cuando alguien desea algo sin estar dispuesto a esforzarse o a esperar.",
     },
   },
 ];
