@@ -12,6 +12,7 @@
 import { dateKey, relativeDayLabel } from "./dates";
 import type { Language } from "./i18n";
 import { BUILTIN_POETRY } from "./builtin-poetry";
+import { BUILTIN_ENGLISH } from "./builtin-english";
 import {
   BUILTIN_CURATED,
   BUILTIN_QUOTE_LANGS,
@@ -165,9 +166,10 @@ const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 type SeedQuote = Omit<Quote, "source" | "day" | "fetchedAt">;
 
 /**
- * 内置摘句分三部分：52 条手写中英短句；从 chinese-poetry 简体版（MIT）筛选的
- * 5000 条五言/七言古诗词摘句（builtin-poetry.ts）；从 c2p-cmd/Good-Quotes-Authors
- * （MIT）筛选的 5000 条英文名言（builtin-english.ts）。
+ * 内置摘句分三部分：各语言人工精选短句（builtin-curated.ts）；从 chinese-poetry
+ * 简体版（MIT）五家诗集与苏轼词中精选、逐条核验的古诗词名句（builtin-poetry.ts）；
+ * 从 c2p-cmd/Good-Quotes-Authors（MIT）按作者白名单与文本规则质量筛选后的英文名言
+ * （builtin-english.ts）。
  * 手写的英文条目与内置英文名言均带中文译文（后者为机器翻译，仅供参考）。
  */
 const BASE_QUOTES: SeedQuote[] = [
@@ -351,6 +353,12 @@ const BASE_QUOTES: SeedQuote[] = [
     author,
     title,
     dynasty,
+  })),
+  ...BUILTIN_ENGLISH.map(([text, author, translation]) => ({
+    lang: "en" as const,
+    text,
+    author,
+    translation,
   })),
 ];
 

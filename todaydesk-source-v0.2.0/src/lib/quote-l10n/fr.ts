@@ -1133,6 +1133,161 @@ const fr: Record<string, LocalizedQuoteEntry> = {
         "On le dit à quelqu'un qui désire quelque chose sans être prêt à faire l'effort ou à attendre.",
     },
   },
+  "zh:学而不思则罔，思而不学则殆。": {
+    translation:
+      "Apprendre sans réfléchir est vain ; réfléchir sans apprendre est périlleux.",
+    details: {
+      authorBio:
+        "Confucius (551–479 av. J.-C.), de son nom Kong Qiu, penseur et éducateur de la période des Printemps et Automnes et fondateur du confucianisme ; ses propos furent recueillis par ses disciples dans les Entretiens.",
+      analysis:
+        "Lire sans réfléchir laisse l'esprit confus et vide ; réfléchir sans étudier le laisse inquiet et incertain. L'étude et la réflexion doivent aller de pair.",
+      background:
+        "Extrait des Entretiens, chapitre « Wei Zheng » (Gouverner), l'une des remarques célèbres de Confucius sur la manière d'étudier.",
+      story:
+        "Le commentaire de Zhu Xi explique : « Sans chercher en son cœur, on reste dans l'obscurité et l'on ne gagne rien ; sans pratiquer, on demeure inquiet et instable. » On cite souvent cette phrase pour inviter à penser en lisant.",
+    },
+  },
+  "zh:知人者智，自知者明。胜人者有力，自胜者强。": {
+    translation:
+      "Connaître les autres, c'est être intelligent ; se connaître soi-même, c'est être clairvoyant. Vaincre les autres, c'est avoir de la force ; se vaincre soi-même, c'est être vraiment fort.",
+    details: {
+      authorBio:
+        "Laozi, de son nom traditionnel Li Er, est un penseur de la période des Printemps et Automnes et le fondateur du taoïsme ; le Daodejing lui est attribué.",
+      analysis:
+        "Connaître autrui est intelligence, mais se connaître soi-même est véritable clarté ; vaincre autrui demande de la force, mais se vaincre soi-même est la vraie puissance.",
+      background:
+        "Chapitre 33 du Daodejing : Laozi progresse de l'extérieur vers l'intérieur pour parler de cultivation de soi et d'examen de conscience.",
+      story:
+        "On cite souvent ces deux formules pour encourager chacun à se regarder en face, car se vaincre soi-même est la victoire la plus difficile.",
+    },
+  },
+  "zh:千里之行，始于足下。": {
+    translation:
+      "Un voyage de mille lieues commence par un pas.",
+    details: {
+      authorBio:
+        "Laozi, de son nom traditionnel Li Er, est un penseur de la période des Printemps et Automnes et le fondateur du taoïsme ; le Daodejing lui est attribué.",
+      analysis:
+        "Un long voyage de mille lieues part du premier pas sous nos pieds ; les grands objectifs se construisent à partir des petites choses présentes.",
+      background:
+        "Chapitre 64 du Daodejing ; dans le texte, la phrase suit : « Un arbre à l'embrassement d'un homme naît d'une pousse ; une terrasse de neuf étages s'élève d'un tas de terre. »",
+      story:
+        "On l'emploie souvent pour encourager à garder les pieds sur terre sans mépriser les petits progrès quotidiens.",
+    },
+  },
+  "zh:天行健，君子以自强不息。": {
+    translation:
+      "Le ciel se meut avec vigueur : ainsi le sage se fortifie sans cesse.",
+    details: {
+      authorBio:
+        "Le Livre des Mutations (Zhouyi) est un ancien traité de divination, plus tard interprété par les lettrés confucéens comme le premier des classiques ; il n'est l'œuvre ni d'un seul auteur ni d'une seule époque.",
+      analysis:
+        "Le mouvement du ciel est vigoureux et ne s'arrête jamais ; l'homme de bien doit prendre ce modèle et s'efforcer sans cesse de progresser.",
+      background:
+        "Extrait du commentaire « Xiang » du trigramme Qian dans le Livre des Mutations, souvent associé à : « La terre est docile : l'homme de bien porte toutes choses par sa grande vertu. »",
+      story:
+        "« Se fortifier sans cesse » est devenu une expression majeure de l'esprit chinois et sert parfois de devise d'école.",
+    },
+  },
+  "zh:不积跬步，无以至千里；不积小流，无以成江海。": {
+    translation:
+      "Sans accumuler les demi-pas, on n'atteint pas mille lieues ; sans réunir les petits ruisseaux, on ne forme ni fleuves ni mers.",
+    details: {
+      authorBio:
+        "Xunzi (v. 313–238 av. J.-C.) fut un penseur et éducateur de la fin de la période des Royaumes combattants et un grand confucéen ; le Xunzi porte son nom.",
+      analysis:
+        "On ne parcourt pas mille lieues sans empiler les demi-pas, on ne forme pas fleuves et mers sans rassembler les ruisseaux : l'accumulation est essentielle.",
+      background:
+        "Extrait de l'essai « Encourager l'étude » du Xunzi, qui démontre par analogies que l'étude repose sur l'accumulation, la persévérance et la concentration.",
+      story:
+        "Un « kui » vaut un demi-pas ; on cite la phrase pour valoriser les petits progrès quotidiens.",
+    },
+  },
+  "zh:非淡泊无以明志，非宁静无以致远。": {
+    translation:
+      "Sans détachement de la gloire et du gain, on ne peut clarifier sa volonté ; sans calme intérieur, on ne peut atteindre au lointain.",
+    details: {
+      authorBio:
+        "Zhuge Liang (181–234) fut chancelier des Shu Han sous les Trois Royaumes, homme d'État et stratège, auteur du « Mémoire pour sortir en campagne » et de l'« Avertissement à son fils ».",
+      analysis:
+        "Si l'on ne prend pas la gloire et le profit avec légèreté, on ne peut clarifier ses desseins ; si l'on ne garde pas un esprit calme, on n'atteint pas des objectifs lointains.",
+      background:
+        "Extrait de l'« Avertissement à son fils » (Jie Zi Shu), lettre adressée par Zhuge Liang à son fils Zhuge Zhan.",
+      story:
+        "La phrase précédente énonce : « La conduite de l'homme de bien est de cultiver son corps dans le calme et de nourrir sa vertu par la frugalité » : conseils d'un père sur la vertu et l'étude.",
+    },
+  },
+  "zh:为天地立心，为生民立命，为往圣继绝学，为万世开太平。": {
+    translation:
+      "Établir un cœur pour le Ciel et la Terre, fixer un destin pour le peuple, poursuivre le savoir perdu des sages, ouvrir une paix durable pour les générations à venir.",
+    details: {
+      authorBio:
+        "Zhang Zai (1020–1077) fut un penseur et éducateur des Song du Nord, fondateur de l'école de Guan, appelé maître Hengqu.",
+      analysis:
+        "Établir le cœur inépuisable du Ciel et de la Terre, assurer la vie du peuple, continuer l'enseignement menacé des sages et ouvrir aux siècles futurs une paix durable.",
+      background:
+        "Tel était le but que Zhang Zai assignait à son étude et à sa vie ; résumé par la postérité en « Quatre phrases de Hengqu », souvent tenu pour l'idéal des intellectuels chinois.",
+      story:
+        "Ces quatre phrases élargissent progressivement le regard du Ciel et la Terre au peuple, aux sages et à tous les siècles ; elles sont encore largement citées.",
+    },
+  },
+  "zh:读万卷书，行万里路。": {
+    translation:
+      "Lire dix mille volumes et parcourir dix mille lieues.",
+    details: {
+      authorBio:
+        "Dong Qichang (1555–1636) fut peintre, calligraphe et théoricien des Ming, originaire de Huating (Songjiang), promoteur de la théorie des « écoles du Nord et du Sud ».",
+      analysis:
+        "Il faut lire beaucoup, mais aussi voyager et pratiquer beaucoup, afin d'unir le savoir des livres à l'expérience directe.",
+      background:
+        "Extrait du Huazhi (But de la peinture) de Dong Qichang : « Lire dix mille volumes, parcourir dix mille lieues, se débarrasser de la poussière du monde dans son cœur : les monts et les vallées se formeront naturellement au-dedans. »",
+      story:
+        "La formule est devenue une maxime courante en faveur de l'unité du savoir et de l'action.",
+    },
+  },
+  "zh:其实地上本没有路，走的人多了，也便成了路。": {
+    translation:
+      "Au fond, il n'y avait pas de chemin sur la terre ; mais lorsque beaucoup de gens y passent, il s'en fait un.",
+    details: {
+      authorBio:
+        "Lu Xun (1881–1936), de son vrai nom Zhou Shuren, fut un écrivain et penseur chinois moderne, figure majeure du Mouvement de la nouvelle culture.",
+      analysis:
+        "Les chemins se font en marchant : l'espérance et l'avenir doivent être ouverts en commun, non attendus.",
+      background:
+        "Extrait de la fin de la nouvelle « Mon vieux pays » (Guxiang) de Lu Xun, lorsque le narrateur réfléchit à l'espoir en quittant son pays natal.",
+      story:
+        "Le texte qui précède dit : « L'espoir n'est ni quelque chose ni rien » ; l'image de la route est devenue l'une des citations les plus célèbres de Lu Xun.",
+    },
+  },
+  "zh:路遥知马力，日久见人心。": {
+    translation:
+      "Un long chemin révèle la force du cheval ; un long commerce révèle le cœur de l'homme.",
+    details: {
+      authorBio:
+        "Le Zengguang Xianwen est un recueil de proverbes et de maximes populaires compilé sous les Ming ; son auteur est inconnu.",
+      analysis:
+        "Il faut un long voyage pour connaître l'endurance d'un cheval, et une longue fréquentation pour voir le cœur véritable d'une personne.",
+      background:
+        "Proverbe populaire très répandu, recueilli dans le Zengguang Xianwen et d'autres anciens manuels.",
+      story:
+        "On l'emploie pour rappeler que connaître quelqu'un prend du temps et qu'il ne faut pas juger trop vite.",
+    },
+  },
+  "zh:生于忧患，死于安乐。": {
+    translation:
+      "On naît dans l'adversité et l'on périt dans le confort.",
+    details: {
+      authorBio:
+        "Mencius (v. 372–289 av. J.-C.), de son nom Meng Ke, fut un penseur et éducateur de la période des Royaumes combattants, grand confucéen honoré comme le « Second Sage ».",
+      analysis:
+        "L'adversité pousse les hommes à se dépasser et à survivre, tandis que le confort et la jouissance les mènent à la décadence.",
+      background:
+        "Extrait du Mencius, chapitre « Gaozi II », dans le passage où Mencius parle du Ciel s'apprêtant à confier une grande charge à quelqu'un.",
+      story:
+        "On cite souvent cette phrase comme avertissement : rester vigilant dans le calme.",
+    },
+  },
+
 };
 
 export default fr;

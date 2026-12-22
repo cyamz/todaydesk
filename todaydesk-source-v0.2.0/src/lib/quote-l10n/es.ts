@@ -745,6 +745,161 @@ const es: Record<string, LocalizedQuoteEntry> = {
       story: "Se dice cuando alguien desea algo sin estar dispuesto a esforzarse o a esperar.",
     },
   },
+  "zh:学而不思则罔，思而不学则殆。": {
+    translation:
+      "Aprender sin pensar es inútil; pensar sin aprender es peligroso.",
+    details: {
+      authorBio:
+        "Confucio (551–479 a. C.), de nombre Kong Qiu, fue un pensador y educador del periodo de Primavera y Otoño, fundador del confucianismo; sus palabras fueron recogidas por sus discípulos en las Analectas.",
+      analysis:
+        "Leer sin reflexionar deja la mente confusa y vacía; pensar sin estudiar la deja inquieta e insegura. El estudio y la reflexión deben ir juntos.",
+      background:
+        "Procede de las Analectas, capítulo «Wei Zheng» (El gobierno), una de las máximas conocidas de Confucio sobre el método de estudio.",
+      story:
+        "El comentario de Zhu Xi explica: «Sin buscarlo en el corazón, uno queda a oscuras y no gana nada; sin practicarlo, se queda inquieto e inseguro». Hoy se cita a menudo para invitar a pensar mientras se lee.",
+    },
+  },
+  "zh:知人者智，自知者明。胜人者有力，自胜者强。": {
+    translation:
+      "Quien conoce a los demás es sabio; quien se conoce a sí mismo es lúcido. Quien vence a los demás tiene fuerza; quien se vence a sí mismo es verdaderamente fuerte.",
+    details: {
+      authorBio:
+        "Laozi, de nombre tradicional Li Er, fue un pensador del periodo de Primavera y Otoño y fundador del taoísmo; se le atribuye el Daodejing.",
+      analysis:
+        "Conocer a los demás es inteligencia, pero conocerse a uno mismo es verdadera claridad; vencer a los demás requiere fuerza, pero vencerse a uno mismo es la fuerza auténtica.",
+      background:
+        "Del capítulo 33 del Daodejing, donde Laozi avanza de lo exterior hacia lo interior para hablar de la formación personal y el examen de sí mismo.",
+      story:
+        "Con frecuencia se citan estas frases para animar a mirarse con honestidad, pues la victoria más difícil es la que se obtiene sobre uno mismo.",
+    },
+  },
+  "zh:千里之行，始于足下。": {
+    translation:
+      "Un viaje de mil millas empieza por un paso.",
+    details: {
+      authorBio:
+        "Laozi, de nombre tradicional Li Er, fue un pensador del periodo de Primavera y Otoño y fundador del taoísmo; se le atribuye el Daodejing.",
+      analysis:
+        "Un viaje de mil millas comienza justo bajo los pies; las metas grandes se alcanzan atendiendo a lo pequeño que tenemos delante.",
+      background:
+        "Del capítulo 64 del Daodejing; en el texto original sigue a: «Un árbol que apenas se abarca nace de un brote diminuto; una terraza de nueve pisos se levanta de un montón de tierra».",
+      story:
+        "Se usa a menudo para animar a mantener los pies en la tierra y no despreciar ningún pequeño avance.",
+    },
+  },
+  "zh:天行健，君子以自强不息。": {
+    translation:
+      "El cielo se mueve con vigor: así el noble se fortalece sin cesar.",
+    details: {
+      authorBio:
+        "El Libro de los Cambios (Zhouyi) es un antiguo tratado de adivinación que más tarde los confucianos interpretaron como el primero de los clásicos; no es obra de un solo autor ni de una sola época.",
+      analysis:
+        "El movimiento del cielo es vigoroso y nunca se detiene; el noble debe tomarlo como modelo y esforzarse sin cesar por elevarse.",
+      background:
+        "Procede del comentario «Xiang» del hexagrama Qian en el Libro de los Cambios; suele citarse junto a: «La tierra es receptiva: el noble sostiene todas las cosas con su gran virtud».",
+      story:
+        "La expresión «fortalecerse sin cesar» (ziqiang buxi) se convirtió después en una de las formulaciones clave del espíritu chino y se usa a menudo como lema escolar.",
+    },
+  },
+  "zh:不积跬步，无以至千里；不积小流，无以成江海。": {
+    translation:
+      "Sin acumular medio paso tras medio paso no se llega a mil millas; sin reunir los pequeños arroyos no se forman ríos y mares.",
+    details: {
+      authorBio:
+        "Xunzi (c. 313–238 a. C.) fue un pensador y educador del final del periodo de los Reinos Combatientes y un destacado confuciano; el libro Xunzi lleva su nombre.",
+      analysis:
+        "No se recorren mil millas sin acumular medio paso tras medio paso, ni se forman ríos y mares sin reunir los pequeños arroyos: la acumulación es esencial.",
+      background:
+        "Del ensayo de Xunzi «Animar al estudio», que encadena analogías para mostrar que el aprendizaje depende de la acumulación, la constancia y la concentración.",
+      story:
+        "Un «kui» es medio paso; la frase se usa para animar a valorar los pequeños avances de cada día.",
+    },
+  },
+  "zh:非淡泊无以明志，非宁静无以致远。": {
+    translation:
+      "Sin desapego de la fama y la ganancia no se puede aclarar la propia voluntad; sin serenidad interior no se puede llegar lejos.",
+    details: {
+      authorBio:
+        "Zhuge Liang (181–234) fue canciller de Shu Han durante el periodo de los Tres Reinos, estadista y estratega, autor del «Memorial para salir de campaña» y de la «Amonestación a su hijo».",
+      analysis:
+        "Si no se toma a la ligera la fama y el provecho, no se pueden tener claros los propósitos; si no se conserva la calma interior, no se alcanzan metas lejanas.",
+      background:
+        "Procede de la «Amonestación a su hijo» (Jie Zi Shu), carta que Zhuge Liang escribió a su hijo Zhuge Zhan.",
+      story:
+        "La frase anterior dice: «La conducta del noble es cultivar su persona en la quietud y nutrir su virtud con la frugalidad»; se ve que era el consejo de un padre sobre carácter y estudio.",
+    },
+  },
+  "zh:为天地立心，为生民立命，为往圣继绝学，为万世开太平。": {
+    translation:
+      "Dar un corazón al Cielo y a la Tierra, dar sentido a la vida del pueblo, continuar la enseñanza perdida de los sabios y abrir una paz duradera para todas las generaciones.",
+    details: {
+      authorBio:
+        "Zhang Zai (1020–1077) fue un pensador y educador de los Song del Norte, fundador de la escuela de Guan y conocido como el maestro Hengqu.",
+      analysis:
+        "Establecer el corazón inagotable del Cielo y la Tierra, asegurar la vida del pueblo, continuar el saber en peligro de los sabios y abrir para las generaciones futuras una paz duradera.",
+      background:
+        "Era el propósito que Zhang Zai se fijó para su estudio y su vida; la posteridad lo resumió en las «Cuatro frases de Hengqu», a menudo vistas como el ideal de los intelectuales chinos.",
+      story:
+        "Las cuatro frases amplían la mirada del Cielo y la Tierra al pueblo, a los sabios y a todos los siglos; hoy siguen recitándose ampliamente.",
+    },
+  },
+  "zh:读万卷书，行万里路。": {
+    translation:
+      "Leer diez mil libros y recorrer diez mil millas.",
+    details: {
+      authorBio:
+        "Dong Qichang (1555–1636) fue pintor, calígrafo y teórico de la dinastía Ming, natural de Huating (Songjiang), y defendió la teoría de las «escuelas del Norte y del Sur» en pintura.",
+      analysis:
+        "Hay que leer mucho y también viajar y practicar mucho, uniendo el saber de los libros con la experiencia propia.",
+      background:
+        "De la obra Huazhi (Propósito de la pintura) de Dong Qichang; el pasaje completo dice: «Leer diez mil libros, recorrer diez mil millas, sacudir el polvo del mundo del pecho, y las montañas y los valles se formarán naturalmente dentro».",
+      story:
+        "La frase se convirtió después en una máxima frecuente que propugna la unidad entre el conocimiento y la acción.",
+    },
+  },
+  "zh:其实地上本没有路，走的人多了，也便成了路。": {
+    translation:
+      "En realidad, sobre la tierra no había camino alguno; pero cuando mucha gente lo transita, acaba por hacerse un camino.",
+    details: {
+      authorBio:
+        "Lu Xun (1881–1936), de nombre original Zhou Shuren, fue un escritor y pensador chino moderno y figura destacada del Movimiento de la Nueva Cultura.",
+      analysis:
+        "Los caminos se hacen al andarlos; la frase sugiere que la esperanza y el futuro deben abrirse entre todos, no esperar sentados.",
+      background:
+        "Procede del final del relato «Mi viejo hogar» (Guxiang) de Lu Xun, cuando el narrador reflexiona sobre la esperanza al abandonar su pueblo natal.",
+      story:
+        "Justo antes, el texto dice: «La esperanza no es algo ni nada»; la imagen del camino se ha convertido en una de las citas más célebres de Lu Xun.",
+    },
+  },
+  "zh:路遥知马力，日久见人心。": {
+    translation:
+      "En camino largo se conoce la fuerza del caballo; con el tiempo se conoce el corazón de la persona.",
+    details: {
+      authorBio:
+        "El Zengguang Xianwen es una colección de proverbios y máximas populares compilada en la dinastía Ming; se desconoce su autor.",
+      analysis:
+        "Solo un largo viaje muestra la resistencia de un caballo, y solo un trato prolongado revela lo que de verdad hay en el corazón de una persona.",
+      background:
+        "Proverbio popular muy difundido, recogido en el Zengguang Xianwen y en otros antiguos libros de lectura elemental.",
+      story:
+        "Se emplea a menudo para recordar que conocer a alguien lleva tiempo y que no conviene juzgar con prisa.",
+    },
+  },
+  "zh:生于忧患，死于安乐。": {
+    translation:
+      "Se nace en la adversidad y se perece en la comodidad.",
+    details: {
+      authorBio:
+        "Mencius (c. 372–289 a. C.), de nombre Meng Ke, fue un pensador y educador del periodo de los Reinos Combatientes y un gran confuciano venerado como el «Segundo Sabio».",
+      analysis:
+        "La adversidad impulsa a las personas a esforzarse y sobrevivir, mientras que la comodidad y el placer las llevan a la decadencia.",
+      background:
+        "Procede del Mencio, capítulo «Gaozi II», en el pasaje donde Mencio habla de cuando el Cielo está por imponer una gran carga a alguien.",
+      story:
+        "Suele usarse como advertencia para permanecer atentos al peligro incluso en tiempos de calma.",
+    },
+  },
+
 };
 
 export default es;
