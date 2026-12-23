@@ -7,10 +7,11 @@ import { translate, type Language } from "@/lib/i18n";
 import { useLanguage, useT } from "@/hooks/use-i18n";
 import { useTodayKey } from "@/hooks/use-today";
 import { setState, useAppState, patchSettings } from "@/lib/storage";
+import { useFocusRequest } from "@/lib/focus-request";
 
 type Mode = "focus" | "break";
 
-const FOCUS_OPTIONS = [15, 25, 45, 60];
+const FOCUS_OPTIONS = [15, 25, 30, 45, 60];
 const BREAK_OPTIONS = [5, 10, 15];
 const RING_SIZE = 168;
 const STROKE_WIDTH = 6;
@@ -200,6 +201,19 @@ export function FocusTimer() {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [running, mode, totalFor, advance]);
+
+  // 聚光灯的「开始 30 分钟」：以请求的时长重置锚点并立即开始一段专注
+  const focusReq = useFocusRequest();
+  const handledReq = useRef(0);
+  useEffect(() => {
+    if (!focusReq || focusReq.nonce === handledReq.current) return;
+    handledReq.current = focusReq.nonce;
+    patchSettings({ focusMinutes: focusReq.minutes });
+    anchorRef.current = Date.now();
+    setMode("focus");
+    setRemaining(focusReq.minutes * 60);
+    setRunning(true);
+  }, [focusReq]);
 
   const total = totalFor(mode);
   const progress = total > 0 ? Math.min(1, Math.max(0, remaining / total)) : 0;

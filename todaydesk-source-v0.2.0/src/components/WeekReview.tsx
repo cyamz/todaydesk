@@ -10,6 +10,7 @@ import { dayMetaOfKey } from "@/lib/holidays";
 import { useTodayKey } from "@/hooks/use-today";
 import { useLanguage, useT } from "@/hooks/use-i18n";
 import { setState, useAppState } from "@/lib/storage";
+import { isCooling } from "@/lib/commander";
 
 /** ISO 风格周序号：该年包含周四的那一周为第 1 周 */
 function isoWeekNumber(d: Date): number {
@@ -53,8 +54,10 @@ export function WeekReview() {
   const t = useT();
   const lang = useLanguage();
   const state = useAppState();
-  const { todos, focusLog, dayNotes } = state;
+  const { todos, focusLog, dayNotes, ideas } = state;
   const showTimer = state.settings.showTimer;
+  const showCommander = state.settings.showCommander;
+  const readyIdeas = ideas.filter((idea) => !isCooling(idea)).length;
   const notes = dayNotes && typeof dayNotes === "object" ? dayNotes : {};
   const allTodos = todos?.length ? todos : [];
 
@@ -232,6 +235,14 @@ export function WeekReview() {
           </div>
         </dl>
         {!hasAnyData ? <p className="mt-2 text-[11px] text-muted-foreground">{t("本周还没有记录")}</p> : null}
+        {showCommander && ideas.length > 0 ? (
+          <p className="mt-2 border-t border-border/50 pt-2 text-[11px] leading-relaxed text-muted-foreground">
+            {t("捕获箱还有 {n} 条待评审，其中 {k} 条已可立项。周末统一翻一遍，其余继续留在箱底。", {
+              n: ideas.length,
+              k: readyIdeas,
+            })}
+          </p>
+        ) : null}
       </div>
 
       {/* 每日行；ul 四周留出内边距：今天的 ring 画在盒子外侧，不留白会被滚动容器裁掉（周一裁上边、周日裁下边） */}

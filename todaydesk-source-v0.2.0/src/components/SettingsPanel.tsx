@@ -110,6 +110,46 @@ function SwitchRow({ label, desc, checked, onChange }: { label: string; desc: st
   );
 }
 
+/** 宵禁时间行：开关控制是否启用，启用后可用时间输入调整到点时刻 */
+function CurfewRow() {
+  const t = useT();
+  const { settings } = useAppState();
+  const enabled = settings.curfew !== "";
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-xl px-1 py-2">
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-sm text-foreground">{t("宵禁")}</span>
+        <span className="text-xs text-muted-foreground">{t("到点后聚光灯换成封盘存盘提示，其他面板照常可用")}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-2">
+        {enabled ? (
+          <input
+            type="time"
+            value={settings.curfew}
+            aria-label={t("宵禁时间")}
+            onChange={(event) => {
+              if (event.target.value) patchSettings({ curfew: event.target.value });
+            }}
+            className="td-input td-inset h-8 w-[92px] rounded-lg px-2 text-xs tabular-nums"
+          />
+        ) : null}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          aria-label={t("启用宵禁")}
+          onClick={() => patchSettings({ curfew: enabled ? "" : "23:00" })}
+          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${enabled ? "bg-primary" : "bg-muted-foreground/30"}`}
+        >
+          <span
+            className={`absolute top-0.5 size-4 rounded-full bg-background shadow transition-all ${enabled ? "left-[18px]" : "left-0.5"}`}
+          />
+        </button>
+      </span>
+    </div>
+  );
+}
+
 function RefreshIntervalSelect({
   label,
   value,
@@ -890,8 +930,15 @@ export function SettingsPanel({ open, onClose }: Props) {
         {tab === "quote" ? <QuoteSourcePicker /> : null}
 
         {tab === "panels" ? (
+        <>
         <Section title={t("面板显示")} hint={t("关掉不需要的主区，界面会更聚焦")}>
           <div className="flex flex-col divide-y divide-border/40">
+            <SwitchRow
+              label={t("指挥官工作台")}
+              desc={t("状态带、聚光灯、捕获箱与手册入口")}
+              checked={settings.showCommander}
+              onChange={(next) => patchSettings({ showCommander: next })}
+            />
             <SwitchRow
               label={t("每日一句")}
               desc={t("页眉时钟旁的一句中英文短句或古诗词")}
@@ -930,6 +977,15 @@ export function SettingsPanel({ open, onClose }: Props) {
             />
           </div>
         </Section>
+        <Section title={t("宵禁与冷却")} hint={t("同一时间只养一条主线：新坑想进，先交付或冻结旧的；想法先进捕获箱冷静一下")}>
+          <div className="flex flex-col divide-y divide-border/40">
+            <CurfewRow />
+            <div className="px-1 py-2 text-xs leading-relaxed text-muted-foreground">
+              {t("手痒与冷却中的条目自动折叠，刚需条目不受冷却限制。")}
+            </div>
+          </div>
+        </Section>
+        </>
         ) : null}
 
         {tab === "data" ? (

@@ -1,7 +1,7 @@
 // 新标签页装配层：只负责壁纸、主题、栅格布局与设置面板开关。
 // 各面板的内部状态与交互都在各自文件内闭环，不在此透传业务数据。
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { Settings as SettingsIcon } from "lucide-react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { BookOpen, Settings as SettingsIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useAppState } from "@/lib/storage";
 import { getWallpaper } from "@/lib/wallpapers";
@@ -22,6 +22,10 @@ import { CalendarPanel } from "./CalendarPanel";
 import { WeekReview } from "./WeekReview";
 import { FocusTimer } from "./FocusTimer";
 import { SettingsPanel } from "./SettingsPanel";
+import { StatusBand } from "./StatusBand";
+import { SpotlightCard } from "./SpotlightCard";
+import { CapturePanel } from "./CapturePanel";
+import { CommanderDrawer } from "./CommanderDrawer";
 import { useT } from "@/hooks/use-i18n";
 
 function ProgressStat({ label, value, caption }: { label: string; value: number; caption: string }) {
@@ -76,6 +80,8 @@ export function NewTab() {
   const customWallpaper = useCustomWallpaper();
   const { resolvedTheme, setTheme } = useTheme();
   const [panelOpen, setPanelOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const todayKey = useTodayKey();
   const onlineSource =
     settings.wallpaperSource === "builtin" || settings.wallpaperSource === "custom" ? null : settings.wallpaperSource;
@@ -199,19 +205,35 @@ export function NewTab() {
               <QuoteOfDay className="lg:items-end lg:text-right" />
             </div>
           ) : null}
-          <button
-            type="button"
-            onClick={() => setPanelOpen(true)}
-            aria-label={t("打开设置")}
-            title={t("设置")}
-            className="td-btn td-inset absolute right-0 top-1 size-9 shrink-0 text-muted-foreground hover:text-foreground"
-          >
-            <SettingsIcon className="size-4" />
-          </button>
+          <div className="absolute right-0 top-1 flex items-center gap-1">
+            {settings.showCommander ? (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label={t("打开指挥官手册")}
+                title={t("指挥官手册")}
+                className="td-btn td-inset size-9 shrink-0 text-muted-foreground hover:text-foreground"
+              >
+                <BookOpen className="size-4" />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setPanelOpen(true)}
+              aria-label={t("打开设置")}
+              title={t("设置")}
+              className="td-btn td-inset size-9 shrink-0 text-muted-foreground hover:text-foreground"
+            >
+              <SettingsIcon className="size-4" />
+            </button>
+          </div>
         </header>
+
+        {settings.showCommander ? <StatusBand /> : null}
 
         <main className="grid flex-1 items-start gap-6 lg:grid-cols-12">
           <section className="flex flex-col gap-6 lg:col-span-7">
+            {settings.showCommander ? <SpotlightCard /> : null}
             {settings.showLinks ? <QuickLinks /> : null}
             {settings.showCalendar ? <CalendarPanel /> : null}
           </section>
@@ -219,6 +241,7 @@ export function NewTab() {
             {settings.showTodos ? <TodoPanel /> : null}
             {settings.showTimer ? <FocusTimer /> : null}
             {settings.showWeekReview ? <WeekReview /> : null}
+            {settings.showCommander ? <CapturePanel /> : null}
           </section>
         </main>
 
@@ -253,6 +276,7 @@ export function NewTab() {
       </div>
 
       <SettingsPanel open={panelOpen} onClose={() => setPanelOpen(false)} />
+      <CommanderDrawer open={drawerOpen} onClose={closeDrawer} />
     </div>
   );
 }
