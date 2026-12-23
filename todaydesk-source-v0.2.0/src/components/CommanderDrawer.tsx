@@ -107,11 +107,12 @@ export function CommanderDrawer({ open, onClose }: { open: boolean; onClose: () 
               {list.map((p, index) => (
                 <li key={p.id} className="td-inset group flex items-start gap-2 rounded-xl px-3 py-2">
                   <span className="mt-0.5 shrink-0 text-[10px] tabular-nums text-muted-foreground/70">{index + 1}</span>
-                  <p className="min-w-0 flex-1 break-words text-xs leading-relaxed text-foreground">{p.text}</p>
+                  {/* 默认心法有译文词条；用户自写内容原样显示 */}
+                  <p className="min-w-0 flex-1 break-words text-xs leading-relaxed text-foreground">{t(p.text)}</p>
                   <button
                     type="button"
                     onClick={() => remove(p.id)}
-                    aria-label={t("删除「{text}」", { text: p.text })}
+                    aria-label={t("删除「{text}」", { text: t(p.text) })}
                     className="td-btn size-6 shrink-0 text-muted-foreground/70 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-destructive"
                   >
                     <Trash2 className="size-3.5" />

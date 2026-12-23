@@ -42,6 +42,8 @@ export function StatusBand() {
     });
   }
 
+  // 默认心法文本走 t() 翻译；用户自写的句子没有对应词条，原样返回
+  const creedText = creed ? t(creed.text) : "";
   const untouched = !exercised && focusToday === 0;
 
   return (
@@ -82,8 +84,8 @@ export function StatusBand() {
       {creed ? (
         <span className="ml-auto flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground">
           <Quote className="size-3.5 shrink-0" />
-          <span className="truncate" title={creed.text}>
-            {creed.text}
+          <span className="truncate" title={creedText}>
+            {creedText}
           </span>
         </span>
       ) : null}
