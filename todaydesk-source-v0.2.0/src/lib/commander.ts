@@ -41,7 +41,7 @@ export const DEFAULT_PRINCIPLES: Principle[] = [
   { id: "p-creed-1", kind: "creed", text: "额度过期是赚了；别为了用满 Token 去造低价值工具。", createdAt: 0 },
   { id: "p-creed-2", kind: "creed", text: "同一时间只养 1 条主线：新坑想进，先交付或冻结旧的。", createdAt: 0 },
   { id: "p-creed-3", kind: "creed", text: "收藏 100 个技巧不等于学会；7 天内用不上的，不收藏。", createdAt: 0 },
-  { id: "p-creed-4", kind: "creed", text: "先啃 30 分钟主线，再刷视频；顺序反了，一天就废了。", createdAt: 0 },
+  { id: "p-creed-4", kind: "creed", text: "先啃主线，再刷视频；顺序反了，一天就废了。", createdAt: 0 },
   { id: "p-redline-1", kind: "redline", text: "当前选题没定稿前，不开新的 Deep Research。", createdAt: 0 },
   { id: "p-redline-2", kind: "redline", text: "Bug 没卡死今天的主线，不当场修，只记进捕获箱。", createdAt: 0 },
   { id: "p-redline-3", kind: "redline", text: "分享用的工具、Skill 检查页，不顺手改；统一记下，等评审时再排。", createdAt: 0 },

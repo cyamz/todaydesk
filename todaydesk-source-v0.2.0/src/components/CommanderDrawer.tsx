@@ -1,7 +1,7 @@
 // 指挥官手册抽屉：把心法、红线、复盘长期放在手边，平时隐身，乱了随时翻。
 // 内容随整份状态一起导出备份并随 Chrome 账号同步，不单独维护一份存储。
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { createId, setState, useAppState } from "@/lib/storage";
 import { useT } from "@/hooks/use-i18n";
 import { LIMITS, PRINCIPLE_KINDS } from "@/lib/commander";
@@ -24,6 +24,8 @@ export function CommanderDrawer({ open, onClose }: { open: boolean; onClose: () 
   const { principles } = useAppState();
   const [tab, setTab] = useState<PrincipleKind>("creed");
   const [draft, setDraft] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -39,6 +41,8 @@ export function CommanderDrawer({ open, onClose }: { open: boolean; onClose: () 
   useEffect(() => {
     if (!open) return;
     setDraft("");
+    setEditingId(null);
+    setEditDraft("");
     closeRef.current?.focus();
   }, [open]);
 
@@ -57,6 +61,28 @@ export function CommanderDrawer({ open, onClose }: { open: boolean; onClose: () 
 
   function remove(id: string): void {
     setState((prev) => ({ principles: prev.principles.filter((p) => p.id !== id) }));
+  }
+
+  /** 默认条目也能改：写回存储后就被当作自定义内容，不再套用默认译文 */
+  function startEdit(id: string, text: string): void {
+    setEditingId(id);
+    setEditDraft(text);
+  }
+
+  function commitEdit(id: string): void {
+    const text = editDraft.trim().slice(0, LIMITS.principle);
+    if (text) {
+      setState((prev) => ({
+        principles: prev.principles.map((p) => (p.id === id && p.text !== text ? { ...p, text } : p)),
+      }));
+    }
+    setEditingId(null);
+    setEditDraft("");
+  }
+
+  function cancelEdit(): void {
+    setEditingId(null);
+    setEditDraft("");
   }
 
   return (
@@ -90,7 +116,11 @@ export function CommanderDrawer({ open, onClose }: { open: boolean; onClose: () 
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setTab(k)}
+                onClick={() => {
+                  setTab(k);
+                  setEditingId(null);
+                  setEditDraft("");
+                }}
                 className={`flex-1 rounded-lg px-2 py-1.5 text-xs transition-colors ${
                   active ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 }`}
@@ -107,16 +137,56 @@ export function CommanderDrawer({ open, onClose }: { open: boolean; onClose: () 
               {list.map((p, index) => (
                 <li key={p.id} className="td-inset group flex items-start gap-2 rounded-xl px-3 py-2">
                   <span className="mt-0.5 shrink-0 text-[10px] tabular-nums text-muted-foreground/70">{index + 1}</span>
-                  {/* 默认心法有译文词条；用户自写内容原样显示 */}
-                  <p className="min-w-0 flex-1 break-words text-xs leading-relaxed text-foreground">{t(p.text)}</p>
-                  <button
-                    type="button"
-                    onClick={() => remove(p.id)}
-                    aria-label={t("删除「{text}」", { text: t(p.text) })}
-                    className="td-btn size-6 shrink-0 text-muted-foreground/70 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-destructive"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
+                  {editingId === p.id ? (
+                    <input
+                      autoFocus
+                      value={editDraft}
+                      maxLength={LIMITS.principle}
+                      aria-label={t("编辑「{text}」", { text: t(p.text) })}
+                      onFocus={(event) => event.currentTarget.select()}
+                      onChange={(event) => setEditDraft(event.target.value)}
+                      onBlur={() => commitEdit(p.id)}
+                      onKeyDown={(event) => {
+                        // 输入法组字时的回车是在选字，不能当成提交
+                        if (event.nativeEvent.isComposing) return;
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          commitEdit(p.id);
+                        } else if (event.key === "Escape") {
+                          event.preventDefault();
+                          cancelEdit();
+                        }
+                      }}
+                      className="td-input min-w-0 flex-1 rounded-md border border-border/70 bg-background/50 px-2 py-0.5 text-xs leading-relaxed focus:border-ring/60"
+                    />
+                  ) : (
+                    <>
+                      {/* 默认心法有译文词条；用户自写内容原样显示 */}
+                      <p
+                        onDoubleClick={() => startEdit(p.id, p.text)}
+                        title={t("双击编辑")}
+                        className="min-w-0 flex-1 break-words text-xs leading-relaxed text-foreground"
+                      >
+                        {t(p.text)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => startEdit(p.id, p.text)}
+                        aria-label={t("编辑「{text}」", { text: t(p.text) })}
+                        className="td-btn size-6 shrink-0 text-muted-foreground/70 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-foreground"
+                      >
+                        <Pencil className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => remove(p.id)}
+                        aria-label={t("删除「{text}」", { text: t(p.text) })}
+                        className="td-btn size-6 shrink-0 text-muted-foreground/70 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:text-destructive"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </>
+                  )}
                 </li>
               ))}
             </ol>

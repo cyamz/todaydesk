@@ -303,9 +303,11 @@ function ActiveCard({ branch, now, archived }: { branch: Branch; now: Date; arch
     }
   }
 
+  const focusStart = settings.focusStartMinutes;
+
   function startFocus(): void {
-    requestFocus(30);
-    toast.success(t("已启动 30 分钟专注，先别看别的"));
+    requestFocus(focusStart);
+    toast.success(t("已启动 {n} 分钟专注，先别看别的", { n: focusStart }));
   }
 
   return (
@@ -389,7 +391,7 @@ function ActiveCard({ branch, now, archived }: { branch: Branch; now: Date; arch
             className="td-btn gap-1.5 bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
           >
             <Play className="size-3.5" />
-            {t("开始 30 分钟")}
+            {t("开始 {n} 分钟", { n: focusStart })}
           </button>
         ) : null}
         <button

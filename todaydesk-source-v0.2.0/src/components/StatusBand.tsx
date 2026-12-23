@@ -78,7 +78,9 @@ export function StatusBand() {
       ) : null}
 
       {untouched ? (
-        <span className="text-muted-foreground/75">{t("基础盘未稳：运动与 30 分钟主线都还没开始")}</span>
+        <span className="text-muted-foreground/75">
+          {t("基础盘未稳：运动与 {n} 分钟主线都还没开始", { n: settings.focusStartMinutes })}
+        </span>
       ) : null}
 
       {creed ? (

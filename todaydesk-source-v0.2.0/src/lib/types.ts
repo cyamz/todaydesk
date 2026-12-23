@@ -112,6 +112,8 @@ export type Settings = {
   showCommander: boolean;
   /** 宵禁时间 HH:MM；空串表示关闭宵禁 */
   curfew: string;
+  /** 聚光灯「开始 N 分钟」与状态带提示使用的时长（分钟） */
+  focusStartMinutes: number;
   /** 捕获箱冷却小时数；刚需条目不受限 */
   cooldownHours: number;
   /** 活跃主线多少天没动静就提示 */

@@ -117,7 +117,7 @@ function CurfewRow() {
   const enabled = settings.curfew !== "";
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl px-1 py-2">
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm text-foreground">{t("宵禁")}</span>
         <span className="text-xs text-muted-foreground">{t("到点后聚光灯换成封盘存盘提示，其他面板照常可用")}</span>
       </span>
@@ -146,6 +146,123 @@ function CurfewRow() {
           />
         </button>
       </span>
+    </div>
+  );
+}
+
+/** 主线专注时长的可选档位；FocusTimer 会把预设档位与本值合并去重 */
+const MAINLINE_MINUTE_OPTIONS = [15, 25, 30, 45, 60];
+
+/** 档位选择行：主线专注时长 */
+function MinuteChoiceRow({
+  label,
+  desc,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  desc: string;
+  value: number;
+  options: number[];
+  onChange: (next: number) => void;
+}) {
+  const t = useT();
+  return (
+    <div className="flex items-center justify-between gap-4 px-1 py-2">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm text-foreground">{label}</span>
+        <span className="text-xs text-muted-foreground">{desc}</span>
+      </span>
+      <span role="group" aria-label={label} className="flex shrink-0 flex-wrap justify-end gap-1.5">
+        {options.map((opt) => {
+          const active = opt === value;
+          return (
+            <button
+              key={opt}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(opt)}
+              className={`td-btn h-7 min-w-[38px] px-2 text-xs tabular-nums ${
+                active ? "bg-primary text-primary-foreground hover:bg-primary" : "td-inset text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t("{n}分", { n: opt })}
+            </button>
+          );
+        })}
+      </span>
+    </div>
+  );
+}
+
+/** 数值设置行：失焦或回车提交，按上下限取整后写回设置 */
+function NumberRow({
+  label,
+  desc,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  desc: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (next: number) => void;
+}) {
+  const t = useT();
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  function commit(): void {
+    const parsed = Number(draft);
+    if (!Number.isFinite(parsed) || draft.trim() === "") {
+      setDraft(String(value));
+      return;
+    }
+    const clamped = Math.min(max, Math.max(min, Math.round(parsed)));
+    setDraft(String(clamped));
+    if (clamped !== value) onChange(clamped);
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-4 px-1 py-2">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm text-foreground">{label}</span>
+        <span className="text-xs text-muted-foreground">{desc}</span>
+      </span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        value={draft}
+        aria-label={label}
+        onChange={(event) => {
+          const next = event.target.value;
+          setDraft(next);
+          // 落在范围内的整数随输入立即生效，不必等失焦；越界或空值留到提交时夹回
+          const parsed = Number(next);
+          if (next.trim() !== "" && Number.isInteger(parsed) && parsed >= min && parsed <= max && parsed !== value) {
+            onChange(parsed);
+          }
+        }}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+        // td-input 自带 width: 100%，这里用内联宽度覆盖，避免输入框把整行撑开
+        style={{ width: 76 }}
+        className="td-input td-inset h-8 shrink-0 rounded-lg px-2 text-right text-xs tabular-nums"
+      />
     </div>
   );
 }
@@ -980,6 +1097,29 @@ export function SettingsPanel({ open, onClose }: Props) {
         <Section title={t("宵禁与冷却")} hint={t("同一时间只养一条主线：新坑想进，先交付或冻结旧的；想法先进捕获箱冷静一下")}>
           <div className="flex flex-col divide-y divide-border/40">
             <CurfewRow />
+            <MinuteChoiceRow
+              label={t("主线专注时长")}
+              desc={t("聚光灯「开始」按钮与状态带使用的分钟数")}
+              value={settings.focusStartMinutes}
+              options={MAINLINE_MINUTE_OPTIONS}
+              onChange={(next) => patchSettings({ focusStartMinutes: next })}
+            />
+            <NumberRow
+              label={t("冷却时长（小时）")}
+              desc={t("手痒与冷却中的念头多久后才能立项，1–168 小时")}
+              value={settings.cooldownHours}
+              min={1}
+              max={168}
+              onChange={(next) => patchSettings({ cooldownHours: next })}
+            />
+            <NumberRow
+              label={t("停滞提醒（天）")}
+              desc={t("活跃主线多少天没更新时提示继续或冻结，1–60 天")}
+              value={settings.staleDays}
+              min={1}
+              max={60}
+              onChange={(next) => patchSettings({ staleDays: next })}
+            />
             <div className="px-1 py-2 text-xs leading-relaxed text-muted-foreground">
               {t("手痒与冷却中的条目自动折叠，刚需条目不受冷却限制。")}
             </div>

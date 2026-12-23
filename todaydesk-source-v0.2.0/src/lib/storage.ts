@@ -75,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timerStyle: "plain",
   showCommander: true,
   curfew: "23:00",
+  focusStartMinutes: 30,
   cooldownHours: 48,
   staleDays: 7,
 };
@@ -145,6 +146,7 @@ function normalize(raw: unknown): AppState {
   // 宵禁允许显式关闭（空串）；其余非法值退回默认时刻，避免把整块状态读残
   if (typeof settings.curfew !== "string") settings.curfew = DEFAULT_SETTINGS.curfew;
   else if (settings.curfew !== "" && parseClock(settings.curfew) === null) settings.curfew = DEFAULT_SETTINGS.curfew;
+  settings.focusStartMinutes = clampInt(settings.focusStartMinutes, 5, 120, DEFAULT_SETTINGS.focusStartMinutes);
   settings.cooldownHours = clampInt(settings.cooldownHours, 1, 168, DEFAULT_SETTINGS.cooldownHours);
   settings.staleDays = clampInt(settings.staleDays, 1, 60, DEFAULT_SETTINGS.staleDays);
   settings.wallpaperRefreshSec = normalizeRefreshSeconds(settings.wallpaperRefreshSec);
