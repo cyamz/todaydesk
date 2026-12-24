@@ -7,10 +7,11 @@ import { translate, type Language } from "@/lib/i18n";
 import { useLanguage, useT } from "@/hooks/use-i18n";
 import { useTodayKey } from "@/hooks/use-today";
 import { setState, useAppState, patchSettings } from "@/lib/storage";
+import { useFocusRequest } from "@/lib/focus-request";
 
 type Mode = "focus" | "break";
 
-const FOCUS_OPTIONS = [15, 25, 45, 60];
+const FOCUS_OPTIONS = [15, 25, 30, 45, 60];
 const BREAK_OPTIONS = [5, 10, 15];
 const RING_SIZE = 168;
 const STROKE_WIDTH = 6;
@@ -201,6 +202,26 @@ export function FocusTimer() {
     };
   }, [running, mode, totalFor, advance]);
 
+  // 聚光灯的「开始 30 分钟」：以请求的时长重置锚点并立即开始一段专注
+  const focusReq = useFocusRequest();
+  const handledReq = useRef(0);
+  useEffect(() => {
+    if (!focusReq || focusReq.nonce === handledReq.current) return;
+    handledReq.current = focusReq.nonce;
+    patchSettings({ focusMinutes: focusReq.minutes });
+    anchorRef.current = Date.now();
+    setMode("focus");
+    setRemaining(focusReq.minutes * 60);
+    setRunning(true);
+  }, [focusReq]);
+
+  // 主线专注时长可在设置里自选；若备份里是预设之外的值，也补进可选列表
+  const focusOptions = useMemo(() => {
+    const list = [...FOCUS_OPTIONS];
+    if (!list.includes(settings.focusStartMinutes)) list.push(settings.focusStartMinutes);
+    return list.sort((a, b) => a - b);
+  }, [settings.focusStartMinutes]);
+
   const total = totalFor(mode);
   const progress = total > 0 ? Math.min(1, Math.max(0, remaining / total)) : 0;
   const dashOffset = CIRCUMFERENCE * (1 - progress);
@@ -294,7 +315,7 @@ export function FocusTimer() {
         <div className="mt-4 flex w-full flex-col gap-2">
           <LengthRow
             label={t("专注")}
-            options={FOCUS_OPTIONS}
+            options={focusOptions}
             value={settings.focusMinutes}
             disabled={running}
             onPick={(m) => pickLength("focus", m)}

@@ -18,7 +18,16 @@ import { isLanguage } from "./i18n";
 import { isBuiltinQuoteLang } from "./builtin-curated";
 import { isPanelBlur, isPanelTone } from "./panel-style";
 import { isTimerStyle } from "./timer-styles";
-import type { AppState, QuickLink, Settings, TodoItem } from "./types";
+import {
+  clampInt,
+  defaultPrinciples,
+  isBranchKind,
+  isIdeaNeed,
+  isPrincipleKind,
+  LIMITS,
+  parseClock,
+} from "./commander";
+import type { AppState, Branch, BranchStatus, Idea, Principle, QuickLink, Settings, TodoItem } from "./types";
 import { isWallpaperPhoto, isWallpaperSourceId } from "./wallpaper-sources";
 
 const KEY = "todaydesk.state.v1";
@@ -64,12 +73,21 @@ export const DEFAULT_SETTINGS: Settings = {
   focusMinutes: 25,
   breakMinutes: 5,
   timerStyle: "plain",
+  showCommander: true,
+  curfew: "23:00",
+  focusStartMinutes: 30,
+  cooldownHours: 48,
+  staleDays: 7,
 };
 
 export const DEFAULT_STATE: AppState = {
   links: DEFAULT_LINKS,
   todos: [],
   settings: DEFAULT_SETTINGS,
+  branches: [],
+  ideas: [],
+  principles: defaultPrinciples(),
+  habitLog: {},
   focusLog: {},
   dayNotes: {},
   wallpaperPhoto: null,
@@ -124,6 +142,13 @@ function normalize(raw: unknown): AppState {
     settings.builtinQuoteLangs = unique.length > 0 ? unique : ["zh"];
   }
   if (!isTimerStyle(settings.timerStyle)) settings.timerStyle = "plain";
+  if (typeof settings.showCommander !== "boolean") settings.showCommander = true;
+  // 宵禁允许显式关闭（空串）；其余非法值退回默认时刻，避免把整块状态读残
+  if (typeof settings.curfew !== "string") settings.curfew = DEFAULT_SETTINGS.curfew;
+  else if (settings.curfew !== "" && parseClock(settings.curfew) === null) settings.curfew = DEFAULT_SETTINGS.curfew;
+  settings.focusStartMinutes = clampInt(settings.focusStartMinutes, 5, 120, DEFAULT_SETTINGS.focusStartMinutes);
+  settings.cooldownHours = clampInt(settings.cooldownHours, 1, 168, DEFAULT_SETTINGS.cooldownHours);
+  settings.staleDays = clampInt(settings.staleDays, 1, 60, DEFAULT_SETTINGS.staleDays);
   settings.wallpaperRefreshSec = normalizeRefreshSeconds(settings.wallpaperRefreshSec);
   settings.quoteRefreshSec = normalizeRefreshSeconds(settings.quoteRefreshSec);
   const wallpaperPhoto = isWallpaperPhoto(o.wallpaperPhoto) ? o.wallpaperPhoto : null;
@@ -135,7 +160,116 @@ function normalize(raw: unknown): AppState {
   }
   const focusLog = o.focusLog && typeof o.focusLog === "object" ? (o.focusLog as Record<string, number>) : {};
   const dayNotes = o.dayNotes && typeof o.dayNotes === "object" ? (o.dayNotes as Record<string, string>) : {};
-  return { links, todos, settings, focusLog, dayNotes, wallpaperPhoto, quote };
+  const branches = normalizeBranches(o.branches);
+  const ideas = normalizeIdeas(o.ideas, settings.cooldownHours);
+  // 手册是用户内容：旧版本没有这个字段时补上默认手册；用户删空（空数组）时尊重空数组
+  const principles = Array.isArray(o.principles) ? normalizePrinciples(o.principles) : defaultPrinciples();
+  const habitLog = normalizeHabitLog(o.habitLog);
+  return { links, todos, settings, branches, ideas, principles, habitLog, focusLog, dayNotes, wallpaperPhoto, quote };
+}
+
+const BRANCH_STATUSES: BranchStatus[] = ["active", "frozen", "done"];
+
+function textOf(value: unknown, max: number): string {
+  return typeof value === "string" ? value.slice(0, max) : "";
+}
+
+function timestampOf(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/** 分支逐条清洗：字段缺失补空，active 多于一条时只保留最近更新的那条，其余转为冻结 */
+function normalizeBranches(raw: unknown): Branch[] {
+  if (!Array.isArray(raw)) return [];
+  const now = Date.now();
+  const list: Branch[] = [];
+  const seen = new Set<string>();
+  let activeKept = false;
+  const cleaned = raw
+    .filter((item): item is Partial<Branch> => !!item && typeof item === "object")
+    .map((item) => {
+      const id = typeof item.id === "string" && item.id && !seen.has(item.id) ? item.id : createId();
+      seen.add(id);
+      const createdAt = timestampOf(item.createdAt, now);
+      const status: BranchStatus = BRANCH_STATUSES.includes(item.status as BranchStatus)
+        ? (item.status as BranchStatus)
+        : "frozen";
+      return {
+        id,
+        title: textOf(item.title, LIMITS.title).trim() || "未命名主线",
+        kind: isBranchKind(item.kind) ? item.kind : ("topic" as const),
+        status,
+        blocker: textOf(item.blocker, LIMITS.blocker),
+        nextAction: textOf(item.nextAction, LIMITS.nextAction),
+        prompt: textOf(item.prompt, LIMITS.prompt),
+        createdAt,
+        updatedAt: timestampOf(item.updatedAt, createdAt),
+        frozenAt: status === "frozen" ? timestampOf(item.frozenAt, now) : null,
+        doneAt: status === "done" ? timestampOf(item.doneAt, now) : null,
+      } satisfies Branch;
+    })
+    // 活跃的那条排最前，保证「只留一条 active」时保留的是最新推进过的
+    .sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1) || b.updatedAt - a.updatedAt);
+  for (const branch of cleaned) {
+    if (branch.status === "active") {
+      if (activeKept) {
+        list.push({ ...branch, status: "frozen", frozenAt: now, doneAt: null });
+        continue;
+      }
+      activeKept = true;
+    }
+    list.push(branch);
+  }
+  return list;
+}
+
+function normalizeIdeas(raw: unknown, cooldownHours: number): Idea[] {
+  if (!Array.isArray(raw)) return [];
+  const now = Date.now();
+  const seen = new Set<string>();
+  const list: Idea[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const o = item as Partial<Idea>;
+    const text = textOf(o.text, LIMITS.idea).trim();
+    if (!text) continue;
+    const id = typeof o.id === "string" && o.id && !seen.has(o.id) ? o.id : createId();
+    seen.add(id);
+    const createdAt = timestampOf(o.createdAt, now);
+    list.push({
+      id,
+      text,
+      kind: isBranchKind(o.kind) ? o.kind : "topic",
+      need: isIdeaNeed(o.need) ? o.need : "itch",
+      createdAt,
+      cooldownUntil: timestampOf(o.cooldownUntil, createdAt + cooldownHours * 3_600_000),
+    });
+  }
+  return list;
+}
+
+function normalizePrinciples(raw: unknown[]): Principle[] {
+  const seen = new Set<string>();
+  const list: Principle[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const o = item as Partial<Principle>;
+    const text = textOf(o.text, LIMITS.principle).trim();
+    if (!text || !isPrincipleKind(o.kind)) continue;
+    const id = typeof o.id === "string" && o.id && !seen.has(o.id) ? o.id : createId();
+    seen.add(id);
+    list.push({ id, kind: o.kind, text, createdAt: timestampOf(o.createdAt, 0) });
+  }
+  return list;
+}
+
+function normalizeHabitLog(raw: unknown): Record<string, true> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: Record<string, true> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (value && /^\d{4}-\d{2}-\d{2}$/.test(key)) out[key] = true;
+  }
+  return out;
 }
 
 type Mirror = { state: AppState; stamp: number };
@@ -383,7 +517,14 @@ export function exportState(): string {
 function looksLikeBackup(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const o = value as Record<string, unknown>;
-  return Array.isArray(o.links) || Array.isArray(o.todos) || (!!o.settings && typeof o.settings === "object");
+  return (
+    Array.isArray(o.links) ||
+    Array.isArray(o.todos) ||
+    Array.isArray(o.branches) ||
+    Array.isArray(o.ideas) ||
+    Array.isArray(o.principles) ||
+    (!!o.settings && typeof o.settings === "object")
+  );
 }
 
 export function importState(text: string): { ok: boolean; error?: string } {

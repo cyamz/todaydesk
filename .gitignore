@@ -6,6 +6,7 @@ dist-extension/
 # 本机工具状态
 .codegraph/
 .video_agent/
+.workbuddy/
 
 # 系统与编辑器
 .DS_Store

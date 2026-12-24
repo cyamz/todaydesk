@@ -28,6 +28,54 @@ export type TodoItem = {
 
 export type ThemePref = "auto" | "light" | "dark";
 
+/** 分支的领域类型：自媒体选题 / Skill 制作 / 工具制作 / 长期学习 */
+export type BranchKind = "topic" | "skill" | "tool" | "learn";
+
+export type BranchStatus = "active" | "frozen" | "done";
+
+/** 一条主线分支。同一时间最多只有一条 active，由 storage 的 normalize 兜底 */
+export type Branch = {
+  id: string;
+  title: string;
+  kind: BranchKind;
+  status: BranchStatus;
+  /** 当前卡点，一句话 */
+  blocker: string;
+  /** 下次打开的唯一具体动作 */
+  nextAction: string;
+  /** 喂给 AI 的续接 Prompt，可为空 */
+  prompt: string;
+  createdAt: number;
+  /** 最近一次有进展的时间，用于僵尸分支提示 */
+  updatedAt: number;
+  frozenAt: number | null;
+  doneAt: number | null;
+};
+
+/** 捕获箱条目的性质：卡死主线的刚需可跳过冷却，手痒（想烧 Token）置灰折叠 */
+export type IdeaNeed = "blocker" | "itch";
+
+/** 捕获箱里的一条灵感，冷却期内不允许升为主线 */
+export type Idea = {
+  id: string;
+  text: string;
+  kind: BranchKind;
+  need: IdeaNeed;
+  createdAt: number;
+  /** 早于该时间戳不允许升为主线；刚需条目忽略此字段 */
+  cooldownUntil: number;
+};
+
+export type PrincipleKind = "creed" | "redline" | "review";
+
+/** 指挥官手册里的一条原则 */
+export type Principle = {
+  id: string;
+  kind: PrincipleKind;
+  text: string;
+  createdAt: number;
+};
+
 export type Settings = {
   /** 界面语言，默认简体中文 */
   language: Language;
@@ -60,12 +108,30 @@ export type Settings = {
   breakMinutes: number;
   /** 专注计时数字的艺术样式，见 lib/timer-styles */
   timerStyle: TimerStyleId;
+  /** 指挥官工作台：聚光灯、状态带、捕获箱与手册抽屉 */
+  showCommander: boolean;
+  /** 宵禁时间 HH:MM；空串表示关闭宵禁 */
+  curfew: string;
+  /** 聚光灯「开始 N 分钟」与状态带提示使用的时长（分钟） */
+  focusStartMinutes: number;
+  /** 捕获箱冷却小时数；刚需条目不受限 */
+  cooldownHours: number;
+  /** 活跃主线多少天没动静就提示 */
+  staleDays: number;
 };
 
 export type AppState = {
   links: QuickLink[];
   todos: TodoItem[];
   settings: Settings;
+  /** 分支列表：active 至多一条，frozen / done 归档保留 */
+  branches: Branch[];
+  /** 捕获箱：灵感、想造的工具、想修的 Bug 都进这里 */
+  ideas: Idea[];
+  /** 手册：心法 / 红线 / 复盘 */
+  principles: Principle[];
+  /** 日期键 YYYY-MM-DD → 当天是否已运动 */
+  habitLog: Record<string, true>;
   /** 日期键 YYYY-MM-DD → 当天完成的专注段数 */
   focusLog: Record<string, number>;
   /** 日期键 YYYY-MM-DD → 当天一句话备注（可在日历里编辑任意日期） */

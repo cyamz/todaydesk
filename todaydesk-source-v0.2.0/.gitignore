@@ -25,6 +25,7 @@ Thumbs.db
 # Node.js / JavaScript / TypeScript
 node_modules/
 *.tsbuildinfo
+.tanstack/
 dist/
 dist-extension/
 artifacts/
