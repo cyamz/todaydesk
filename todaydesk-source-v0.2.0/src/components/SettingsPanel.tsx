@@ -2,18 +2,45 @@
 // open=false 时整棵子树卸载，遮罩不会残留拦截页面点击。
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Check, Download, FileUp, ImagePlus, RefreshCw, RotateCcw, Trash2, X } from "lucide-react";
 import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Download,
+  FileUp,
+  ImagePlus,
+  LayoutGrid,
+  Star,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  SlidersHorizontal,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  baseSettingsOf,
+  blankProfileData,
+  createId,
+  createProfile,
+  deleteProfile,
   exportState,
+  getSnapshot,
   importState,
+  mergeSettings,
   patchSettings,
+  renameProfile,
   resetState,
   setState,
+  switchProfile,
   SYNC_ACTIVE,
   useAppState,
   useSyncIssue,
 } from "@/lib/storage";
-import type { ThemePref } from "@/lib/types";
+import type { BranchTemplate, KindTag, TemplateField, ThemePref } from "@/lib/types";
+import { defaultCards } from "@/lib/cards";
+import { addTemplateField, FIELD_LABEL_MAX, FIELD_MAX, renameField, syncTemplates, templateOf } from "@/lib/templates";
+import { TAG_LABEL_MAX, TAGS_MAX } from "@/lib/commander";
 import { WALLPAPERS } from "@/lib/wallpapers";
 import { useGoogleAccountName } from "@/lib/profile";
 import { TIMER_STYLES, timerStyleClass } from "@/lib/timer-styles";
@@ -55,6 +82,8 @@ import {
 type Props = {
   open: boolean;
   onClose: () => void;
+  /** 从设置里跳进主区的布局调整模式 */
+  onEditLayout: () => void;
 };
 
 const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
@@ -262,6 +291,270 @@ function NumberRow({
         // td-input 自带 width: 100%，这里用内联宽度覆盖，避免输入框把整行撑开
         style={{ width: 76 }}
         className="td-input td-inset h-8 shrink-0 rounded-lg px-2 text-right text-xs tabular-nums"
+      />
+    </div>
+  );
+}
+
+/** 分类标签行：直接改名；删掉的分类会把已有条目归到第一类，不让它们变成无标签 */
+function TagRow({ tag, canDelete, onFields }: { tag: KindTag; canDelete: boolean; onFields: () => void }) {
+  const t = useT();
+  const { settings, branches, ideas } = useAppState();
+  const [draft, setDraft] = useState(tag.label);
+  useEffect(() => {
+    setDraft(tag.label);
+  }, [tag.label]);
+
+  const used = branches.filter((b) => b.kind === tag.id).length + ideas.filter((i) => i.kind === tag.id).length;
+  // 这一类的模板可能还没存过（刚加的分类），templateOf 会给出通用的那套
+  const fields = templateOf(settings.templates, tag.id).fields;
+
+  function commit(): void {
+    const label = draft.trim().slice(0, TAG_LABEL_MAX);
+    if (!label) {
+      setDraft(tag.label);
+      return;
+    }
+    setDraft(label);
+    if (label === tag.label) return;
+    const tags = settings.tags.map((item) => (item.id === tag.id ? { ...item, label } : item));
+    // 模板名跟着分类走，不然两处会各叫各的
+    patchSettings({ tags, templates: syncTemplates(settings.templates, tags) });
+  }
+
+  function remove(): void {
+    const rest = settings.tags.filter((item) => item.id !== tag.id);
+    const fallback = rest[0];
+    if (!fallback) return;
+    patchSettings({ tags: rest, templates: syncTemplates(settings.templates, rest) });
+    // 已有条目当场改挂到第一类，界面上不会残留一个已经不存在的分类名
+    setState((prev) => ({
+      branches: prev.branches.map((b) => (b.kind === tag.id ? { ...b, kind: fallback.id } : b)),
+      ideas: prev.ideas.map((i) => (i.kind === tag.id ? { ...i, kind: fallback.id } : i)),
+    }));
+    toast.success(t("已删除分类「{name}」", { name: tag.label }));
+  }
+
+  return (
+    <div className="flex items-center gap-2 px-1 py-1.5">
+      <input
+        value={draft}
+        maxLength={TAG_LABEL_MAX}
+        aria-label={t("分类名")}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+        className="td-input td-inset h-8 min-w-0 flex-1 rounded-lg px-2 text-xs"
+      />
+      <button
+        type="button"
+        onClick={onFields}
+        aria-label={t("「{name}」记哪些内容", { name: tag.label })}
+        className="td-btn td-inset h-8 shrink-0 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+      >
+        <SlidersHorizontal className="size-3" />
+        {t("{n} 块", { n: fields.length })}
+      </button>
+      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">{t("{n} 条", { n: used })}</span>
+      <button
+        type="button"
+        onClick={remove}
+        disabled={!canDelete}
+        aria-label={t("删除分类「{name}」", { name: tag.label })}
+        className="td-btn size-8 shrink-0 text-muted-foreground/70 hover:text-destructive disabled:pointer-events-none disabled:opacity-30"
+      >
+        <Trash2 className="size-3.5" />
+      </button>
+    </div>
+  );
+}
+
+/** 一套模板写回设置：只替换这一类，其它分类的模板原样留着 */
+function writeTemplate(template: BranchTemplate): void {
+  const current = getSnapshot().settings.templates;
+  const exists = current.some((t) => t.id === template.id);
+  patchSettings({
+    templates: exists ? current.map((t) => (t.id === template.id ? template : t)) : [...current, template],
+  });
+}
+
+/** 一个分类的「记哪些内容」：改名、排序、加删、看它会变成什么样 */
+function TemplateEditor({ template, onClose }: { template: BranchTemplate; onClose: () => void }) {
+  const t = useT();
+  const fieldCount = template.fields.length;
+
+  function move(index: number, delta: number): void {
+    const to = index + delta;
+    if (to < 0 || to >= fieldCount) return;
+    const fields = [...template.fields];
+    const [item] = fields.splice(index, 1);
+    if (!item) return;
+    fields.splice(to, 0, item);
+    writeTemplate({ ...template, fields });
+  }
+
+  function updateField(index: number, patch: Partial<TemplateField>): void {
+    writeTemplate({
+      ...template,
+      fields: template.fields.map((field, i) => (i === index ? { ...field, ...patch } : field)),
+    });
+  }
+
+  return (
+    <div className="td-inset mt-2 rounded-xl px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-medium text-foreground">
+          {t("「{name}」记哪些内容", { name: template.label })}
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("收起")}
+          className="td-btn size-6 text-muted-foreground/70 hover:text-foreground"
+        >
+          <X className="size-3" />
+        </button>
+      </div>
+      <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground/80">
+        {t("每条主线都会按这个顺序列出这些块，填了就能看到进度；名字里带「清单 / 进度 / 步骤 / 框架 / 练习 / 待办」的按勾选算。")}
+      </p>
+      <ol className="mt-2 flex flex-col gap-1">
+        {template.fields.map((field, index) => (
+          <li key={field.id} className="flex items-center gap-1.5">
+            <input
+              key={`${field.id}-${field.label}`}
+              defaultValue={field.label}
+              maxLength={FIELD_LABEL_MAX}
+              aria-label={t("内容块名字")}
+              onBlur={(event) => {
+                const next = renameField(field, event.target.value);
+                if (next.label !== field.label || next.kind !== field.kind) updateField(index, { label: next.label, kind: next.kind });
+                else event.target.value = field.label;
+              }}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  event.currentTarget.blur();
+                }
+              }}
+              className="td-input td-inset h-7 min-w-0 flex-1 rounded-lg px-2 text-xs"
+            />
+            <button
+              type="button"
+              onClick={() => updateField(index, { kind: field.kind === "note" ? "checklist" : "note" })}
+              aria-label={t("切换「{name}」的类型", { name: field.label })}
+              className={`td-btn h-7 shrink-0 rounded-lg px-1.5 text-[10px] ${
+                field.kind === "checklist"
+                  ? "bg-primary/15 text-foreground"
+                  : "td-inset text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {field.kind === "checklist" ? t("清单") : t("笔记")}
+            </button>
+            <button
+              type="button"
+              onClick={() => move(index, -1)}
+              disabled={index === 0}
+              aria-label={t("上移「{name}」", { name: field.label })}
+              className="td-btn size-6 shrink-0 text-muted-foreground/70 hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+            >
+              <ArrowUp className="size-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => move(index, 1)}
+              disabled={index === fieldCount - 1}
+              aria-label={t("下移「{name}」", { name: field.label })}
+              className="td-btn size-6 shrink-0 text-muted-foreground/70 hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+            >
+              <ArrowDown className="size-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => writeTemplate({ ...template, fields: template.fields.filter((_, i) => i !== index) })}
+              aria-label={t("删掉「{name}」", { name: field.label })}
+              className="td-btn size-6 shrink-0 text-muted-foreground/70 hover:text-destructive"
+            >
+              <Trash2 className="size-3" />
+            </button>
+          </li>
+        ))}
+      </ol>
+      {fieldCount === 0 ? (
+        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground/80">
+          {t("这一类已经没有内容块了：主线卡上只剩标题。点下面的「加一块」就能再加回来。")}
+        </p>
+      ) : null}
+      <button
+        type="button"
+        onClick={() => writeTemplate({ ...template, fields: [...template.fields, addTemplateField(template)] })}
+        disabled={fieldCount >= FIELD_MAX}
+        className="td-btn td-inset mt-2 gap-1 px-2 py-1 text-[11px] disabled:pointer-events-none disabled:opacity-35"
+      >
+        <Plus className="size-3" />
+        {t("加一块")}
+      </button>
+    </div>
+  );
+}
+
+/** 文案行：改的是界面里的一句标签文字，失焦或回车提交 */
+function TextRow({
+  label,
+  desc,
+  value,
+  maxLength,
+  onChange,
+}: {
+  label: string;
+  desc: string;
+  value: string;
+  maxLength: number;
+  onChange: (next: string) => void;
+}) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => {
+    setDraft(value);
+  }, [value]);
+
+  function commit(): void {
+    const next = draft.trim().slice(0, maxLength);
+    if (!next) {
+      setDraft(value);
+      return;
+    }
+    setDraft(next);
+    if (next !== value) onChange(next);
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-4 px-1 py-2">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm text-foreground">{label}</span>
+        <span className="text-xs text-muted-foreground">{desc}</span>
+      </span>
+      <input
+        value={draft}
+        maxLength={maxLength}
+        aria-label={label}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+        style={{ width: 168 }}
+        className="td-input td-inset h-8 shrink-0 rounded-lg px-2 text-xs"
       />
     </div>
   );
@@ -731,14 +1024,236 @@ function CustomWallpaperPicker() {
   );
 }
 
-export function SettingsPanel({ open, onClose }: Props) {
-  const { settings } = useAppState();
+function ProfilesSection() {
+  const t = useT();
+  const { profiles, activeProfileId } = useAppState();
+  const [newName, setNewName] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  // 新建这套时是空配置还是把当前这套复制一份
+  const [copyCurrent, setCopyCurrent] = useState(false);
+  // 正在等用户确认清空的配置
+  const [clearId, setClearId] = useState<string | null>(null);
+
+  function add(): void {
+    const name = newName.trim().slice(0, 24);
+    if (!name) {
+      toast.error(t("先给新配置起个名字"));
+      return;
+    }
+    if (createProfile(name, !copyCurrent)) {
+      setNewName("");
+      setCopyCurrent(false);
+      toast.success(copyCurrent ? t("已按当前这套新建配置「{name}」", { name }) : t("已新建空白配置「{name}」", { name }));
+    }
+  }
+
+  function choose(id: string, name: string): void {
+    if (id === activeProfileId) return;
+    if (switchProfile(id)) toast.success(t("已切换到配置「{name}」", { name }));
+  }
+
+  function beginRename(id: string, name: string): void {
+    setEditingId(id);
+    setEditName(name);
+    setConfirmId(null);
+  }
+
+  function saveRename(id: string): void {
+    const name = editName.trim().slice(0, 24);
+    if (!name) {
+      toast.error(t("配置名称不能为空"));
+      return;
+    }
+    if (renameProfile(id, name)) {
+      setEditingId(null);
+      toast.success(t("已改名为「{name}」", { name }));
+    }
+  }
+
+  function remove(id: string, name: string): void {
+    if (deleteProfile(id)) {
+      setConfirmId(null);
+      toast.success(t("已删除配置「{name}」", { name }));
+    } else {
+      toast.error(t("至少保留一套配置"));
+    }
+  }
+
+  /** 清空某一套的内容，名字、分类和共享设置留着：换个地方重开一套，不用再配一遍 */
+  function clear(id: string, name: string): void {
+    const state = getSnapshot();
+    const fresh = blankProfileData(state.settings.language);
+    fresh.settings = mergeSettings(fresh.settings, baseSettingsOf(state.settings));
+    const wasActive = id === activeProfileId;
+    const profiles = state.profiles.map((p) =>
+      p.id === id ? { ...p, data: wasActive ? null : blankProfileData(fresh.settings.language), updatedAt: Date.now() } : p,
+    );
+    // 清的不是当前这套，就不用动顶层数据
+    setState((prev) => (wasActive ? { ...fresh, profiles } : { profiles, settings: prev.settings }));
+    setClearId(null);
+    toast.success(t("已清空「{name}」里的内容", { name }));
+  }
+
+  return (
+    <div className="flex flex-col gap-2 border-t border-border/50 pt-4">
+      <h4 className="text-xs font-semibold text-foreground">{t("配置")}</h4>
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        {t("配置是一整套互相独立的内容：快捷链接、待办、指挥官工作台和所有记录都在里面。切换配置只是换一套，不会互相覆盖。")}
+      </p>
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        {t("两台电脑可以各用一套（比如单位用「单位」、家里用「家」）；每台电脑记住自己上次用的是哪一套，两台机器的记录会一起随账号同步。")}
+      </p>
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        {t("分类、内容块模板、目标、版式这些设置，所有配置共用一份；界面语言、主题、壁纸这些只在当前这台电脑上生效。")}
+      </p>
+      <ul className="flex flex-col gap-1.5">
+        {profiles.map((p) => {
+          const active = p.id === activeProfileId;
+          return (
+            <li key={p.id} className="td-inset flex flex-col gap-1.5 rounded-xl px-3 py-2">
+              {editingId === p.id ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    value={editName}
+                    maxLength={24}
+                    onChange={(event) => setEditName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.nativeEvent.isComposing) saveRename(p.id);
+                    }}
+                    aria-label={t("配置名称")}
+                    className="td-input td-inset min-w-0 flex-1 rounded-lg px-2 py-1 text-xs"
+                  />
+                  <button type="button" onClick={() => saveRename(p.id)} className="td-btn px-2 py-1 text-[11px] text-foreground">
+                    {t("保存")}
+                  </button>
+                  <button type="button" onClick={() => setEditingId(null)} className="td-btn px-2 py-1 text-[11px] text-muted-foreground">
+                    {t("取消")}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">{p.name}</span>
+                  {active ? (
+                    <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] leading-none text-primary">{t("当前")}</span>
+                  ) : null}
+                  {/* 两组配置各盯一个地方时，两台电脑都可能显示「当前」，所以不能只看「当前」两个字 */}
+                  {active ? (
+                    <button type="button" onClick={() => choose(p.id, p.name)} className="td-btn shrink-0 px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground">
+                      {t("切换")}
+                    </button>
+                  ) : null}
+                  <button type="button" onClick={() => beginRename(p.id, p.name)} className="td-btn shrink-0 px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground">
+                    {t("改名")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClearId(p.id);
+                      setConfirmId(null);
+                    }}
+                    className="td-btn shrink-0 px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+                  >
+                    {t("清空")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmId(p.id)}
+                    aria-label={t("删除配置「{name}」", { name: p.name })}
+                    className="td-btn size-7 shrink-0 text-muted-foreground/70 hover:text-destructive"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              )}
+              {clearId === p.id ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background/60 px-2 py-1.5">
+                  <span className="text-[11px] text-foreground">
+                    {t("清空「{name}」里的链接、待办、主线和记录？名称、分类与设置会留下。", { name: p.name })}
+                  </span>
+                  <span className="flex gap-1.5">
+                    <button type="button" onClick={() => setClearId(null)} className="td-btn px-2 py-1 text-[11px] text-muted-foreground">
+                      {t("取消")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => clear(p.id, p.name)}
+                      className="rounded-full bg-destructive px-2 py-1 text-[11px] font-medium text-destructive-foreground hover:opacity-90"
+                    >
+                      {t("确认清空")}
+                    </button>
+                  </span>
+                </div>
+              ) : null}
+              {confirmId === p.id ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background/60 px-2 py-1.5">
+                  <span className="text-[11px] text-foreground">
+                    {t("确认删除配置「{name}」？其中的数据会一起删除。", { name: p.name })}
+                  </span>
+                  <span className="flex gap-1.5">
+                    <button type="button" onClick={() => setConfirmId(null)} className="td-btn px-2 py-1 text-[11px] text-muted-foreground">
+                      {t("取消")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => remove(p.id, p.name)}
+                      className="rounded-full bg-destructive px-2 py-1 text-[11px] font-medium text-destructive-foreground hover:opacity-90"
+                    >
+                      {t("确认删除")}
+                    </button>
+                  </span>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+        <input
+          type="checkbox"
+          checked={copyCurrent}
+          onChange={(event) => setCopyCurrent(event.target.checked)}
+          className="size-3.5 accent-primary"
+        />
+        {t("新建时把当前这套的内容也复制一份（链接、待办、主线、记录）")}
+      </label>
+      <div className="flex items-center gap-2">
+        <input
+          value={newName}
+          maxLength={24}
+          onChange={(event) => setNewName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) add();
+          }}
+          placeholder={t("比如 单位、家")}
+          aria-label={t("新配置名称")}
+          className="td-input td-inset min-w-0 flex-1 rounded-xl px-3 py-2 text-xs focus:border-ring/60"
+        />
+        <button
+          type="button"
+          onClick={add}
+          className="td-btn td-inset shrink-0 gap-1 px-3 py-2 text-xs text-muted-foreground hover:text-foreground"
+        >
+          <Plus className="size-3.5" />
+          {t("新建空白配置")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function SettingsPanel({ open, onClose, onEditLayout }: Props) {
+  const { settings, activeProfileId, profiles } = useAppState();
   const t = useT();
   const accountName = useGoogleAccountName();
   const syncIssue = useSyncIssue();
+  const activeProfileName = profiles.find((p) => p.id === activeProfileId)?.name ?? t("默认配置");
   const [tab, setTab] = useState<SettingsTab>("general");
   const [importError, setImportError] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  // 正在编辑哪一类的内容模板（null=没展开）
+  const [editingTag, setEditingTag] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -1094,9 +1609,113 @@ export function SettingsPanel({ open, onClose }: Props) {
             />
           </div>
         </Section>
+        <Section
+          title={t("卡片布局")}
+          hint={t("主区卡片可以自由摆放：进入调整模式后拖动卡片左上角的抓手换位置，或用宽度按钮把卡片改成窄、宽、整行")}
+        >
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onEditLayout} className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs">
+              <LayoutGrid className="size-3.5" />
+              {t("调整布局")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                patchSettings({ cardsDefault: getSnapshot().settings.cards });
+                toast.success(t("已设为默认版式"));
+              }}
+              className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <Star className="size-3.5" />
+              {t("设为默认版式")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                // 「默认」是用户自己定下的那套；没设过（老数据）才回到内置默认
+                const saved = getSnapshot().settings.cardsDefault;
+                patchSettings({ cards: saved.length > 0 ? saved : defaultCards() });
+                toast.success(t("已恢复默认布局"));
+              }}
+              className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <RotateCcw className="size-3.5" />
+              {t("恢复默认布局")}
+            </button>
+          </div>
+        </Section>
+        <Section
+          title={t("分类标签")}
+          hint={t("主线与捕获箱共用这套分类：改名字、加删都行；点右边的「N 块」决定这类主线记哪些内容")}
+        >
+          <div className="flex flex-col divide-y divide-border/40">
+            {settings.tags.map((tag) => (
+              <TagRow
+                key={tag.id}
+                tag={tag}
+                canDelete={settings.tags.length > 1}
+                onFields={() => setEditingTag((prev) => (prev === tag.id ? null : tag.id))}
+              />
+            ))}
+          </div>
+          {editingTag ? (
+            <TemplateEditor template={templateOf(settings.templates, editingTag)} onClose={() => setEditingTag(null)} />
+          ) : null}
+          <button
+            type="button"
+            onClick={() => {
+              // 新分类连同它那套默认内容块一起长出来，主线卡才不会一片空白
+              const tag = { id: createId(), label: t("新分类") };
+              const tags = [...settings.tags, tag];
+              patchSettings({ tags, templates: syncTemplates(settings.templates, tags) });
+              setEditingTag(tag.id);
+            }}
+            disabled={settings.tags.length >= TAGS_MAX}
+            className="td-btn td-inset gap-1.5 self-start px-3 py-1.5 text-xs disabled:pointer-events-none disabled:opacity-35"
+          >
+            <Plus className="size-3.5" />
+            {t("添加一类")}
+          </button>
+          <div className="flex flex-col divide-y divide-border/40">
+            <TextRow
+              label={t("刚需标签")}
+              desc={t("捕获箱里「卡死主线的刚需」那条副标签的文字")}
+              value={settings.needLabels.blocker}
+              maxLength={24}
+              onChange={(next) => patchSettings({ needLabels: { ...settings.needLabels, blocker: next } })}
+            />
+            <TextRow
+              label={t("手痒标签")}
+              desc={t("捕获箱里「手痒 · 想烧 Token」那条副标签的文字")}
+              value={settings.needLabels.itch}
+              maxLength={24}
+              onChange={(next) => patchSettings({ needLabels: { ...settings.needLabels, itch: next } })}
+            />
+          </div>
+        </Section>
+        <Section title={t("每日运动")} hint={t("状态带里的运动按钮按这个目标显示；设成 0 就只记打没打卡")}>
+          <div className="flex flex-col divide-y divide-border/40">
+            <NumberRow
+              label={t("运动目标（分钟）")}
+              desc={t("每天打算动多久，0–600 分钟")}
+              value={settings.exerciseMinutes}
+              min={0}
+              max={600}
+              onChange={(next) => patchSettings({ exerciseMinutes: next })}
+            />
+          </div>
+        </Section>
         <Section title={t("宵禁与冷却")} hint={t("同一时间只养一条主线：新坑想进，先交付或冻结旧的；想法先进捕获箱冷静一下")}>
           <div className="flex flex-col divide-y divide-border/40">
             <CurfewRow />
+            <NumberRow
+              label={t("封盘提示时长（分钟）")}
+              desc={t("宵禁到点后先显示「刚封盘」多少分钟，之后只留一句明早见，不再倒计时下一轮，5–240 分钟")}
+              value={settings.curfewSettleMinutes}
+              min={5}
+              max={240}
+              onChange={(next) => patchSettings({ curfewSettleMinutes: next })}
+            />
             <MinuteChoiceRow
               label={t("主线专注时长")}
               desc={t("聚光灯「开始」按钮与状态带使用的分钟数")}
@@ -1133,10 +1752,11 @@ export function SettingsPanel({ open, onClose }: Props) {
           title={t("数据")}
           hint={
             SYNC_ACTIVE
-              ? t("数据保存在本机；在 Chrome 登录 Google 账号并开启同步后，会随账号在各设备间保持一致")
-              : t("所有内容仅保存在本机浏览器，卸载扩展即随之清除")
+              ? t("所有内容都会随 Google 账号同步到登录了同一个账号的设备。这台电脑上次用的是「{name}」。", { name: activeProfileName })
+              : t("所有内容仅保存在本机浏览器，卸载扩展即随之清除。这台电脑上次用的是「{name}」。", { name: activeProfileName })
           }
         >
+          <ProfilesSection />
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={handleExport} className="td-btn td-inset gap-1.5 px-3 py-1.5 text-xs">
               <Download className="size-3.5" />
@@ -1173,7 +1793,7 @@ export function SettingsPanel({ open, onClose }: Props) {
           {importError ? <span className="text-xs text-red-400">{importError}</span> : null}
           {syncIssue === "quota" ? (
             <span className="text-xs text-amber-300">
-              {t("数据量已超过账号同步上限（约 100 KB），目前只保存在本机；清理已完成的待办后会自动恢复同步")}
+              {t("整套配置已超过 Google 账号的同步容量（约 100 KB），目前只保存在本机；删掉一些旧记录后会自动接着同步")}
             </span>
           ) : null}
           {syncIssue === "retry" ? (

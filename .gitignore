@@ -23,3 +23,17 @@ Thumbs.db
 .todo/
 .websearch/
 .verify-*.png
+
+# 本机排查脚本与数据快照（含个人内容，不入库）
+/*.cjs
+/chrome-backup-*/
+/scan*-out/
+/sync-out/
+/sync-chunks.txt
+/sync-cjk.txt
+/live-states.json
+/notes-recovery.md
+/Preferences.backup.json
+/todaydesk-restore-merged.json
+/todaydesk-旧数据备份-*.json
+/screenshots/

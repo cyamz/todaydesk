@@ -6,19 +6,9 @@ import { toast } from "sonner";
 import { nowDate, subscribeClock } from "@/lib/clock";
 import { createId, getSnapshot, setState, useAppState } from "@/lib/storage";
 import { useT } from "@/hooks/use-i18n";
-import {
-  BRANCH_KINDS,
-  coolingHoursLeft,
-  isCooling,
-  KIND_LABELS,
-  LIMITS,
-} from "@/lib/commander";
+import { coolingHoursLeft, isCooling, LIMITS, resolveKind, tagLabel } from "@/lib/commander";
+import { fieldLabel, templateOf } from "@/lib/templates";
 import type { Branch, BranchKind, Idea, IdeaNeed } from "@/lib/types";
-
-const NEED_LABELS: Record<IdeaNeed, string> = {
-  blocker: "卡死主线的刚需",
-  itch: "手痒 · 想烧 Token",
-};
 
 export function CapturePanel() {
   const t = useT();
@@ -30,7 +20,8 @@ export function CapturePanel() {
   const [open, setOpen] = useState(false);
   const [showFolded, setShowFolded] = useState(false);
   const [draft, setDraft] = useState("");
-  const [kind, setKind] = useState<BranchKind>("topic");
+  // 分类与两条副标签都在设置里自建，这里只负责把它们显示出来
+  const [kind, setKind] = useState<BranchKind>(() => resolveKind(settings.tags, null));
   const [need, setNeed] = useState<IdeaNeed>("itch");
 
   const hasActive = branches.some((b) => b.status === "active");
@@ -83,6 +74,8 @@ export function CapturePanel() {
       updatedAt: createdAt,
       frozenAt: null,
       doneAt: null,
+      records: [],
+      details: {},
     };
     setState((prev) => ({
       branches: [...prev.branches, branch],
@@ -100,9 +93,11 @@ export function CapturePanel() {
             {idea.text}
           </p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-muted-foreground">
-            <span>{t(KIND_LABELS[idea.kind])}</span>
+            <span>{tagLabel(settings.tags, idea.kind)}</span>
             {idea.need === "blocker" ? (
-              <span className="rounded-full bg-primary/15 px-1.5 py-0.5 leading-none text-primary">{t("刚需")}</span>
+              <span className="rounded-full bg-primary/15 px-1.5 py-0.5 leading-none text-primary">
+                {settings.needLabels.blocker}
+              </span>
             ) : null}
             {cooling ? <span className="tabular-nums">{t("冷却中 · 剩 {h} 小时", { h: coolingHoursLeft(idea, nowMs) })}</span> : null}
           </p>
@@ -183,21 +178,23 @@ export function CapturePanel() {
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {BRANCH_KINDS.map((k) => (
+            {settings.tags.map((tag) => (
               <button
-                key={k}
+                key={tag.id}
                 type="button"
-                aria-pressed={kind === k}
-                onClick={() => setKind(k)}
+                aria-pressed={kind === tag.id}
+                onClick={() => setKind(tag.id)}
                 className={`td-btn h-7 px-2.5 text-[11px] ${
-                  kind === k ? "bg-primary text-primary-foreground hover:bg-primary" : "td-inset text-muted-foreground hover:text-foreground"
+                  kind === tag.id
+                    ? "bg-primary text-primary-foreground hover:bg-primary"
+                    : "td-inset text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {t(KIND_LABELS[k])}
+                {tag.label}
               </button>
             ))}
             <span className="mx-1 text-muted-foreground/40">·</span>
-            {(Object.keys(NEED_LABELS) as IdeaNeed[]).map((n) => (
+            {(["blocker", "itch"] as IdeaNeed[]).map((n) => (
               <button
                 key={n}
                 type="button"
@@ -207,10 +204,26 @@ export function CapturePanel() {
                   need === n ? "bg-primary text-primary-foreground hover:bg-primary" : "td-inset text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {t(NEED_LABELS[n])}
+                {settings.needLabels[n]}
               </button>
             ))}
           </div>
+
+          {(() => {
+            // 记念头时就告诉人：立项之后这条会按哪几个块推进
+            const outline = templateOf(settings.templates, kind);
+            if (outline.fields.length === 0) return null;
+            return (
+              <p className="mt-2 flex flex-wrap items-center gap-1.5 px-1 text-[11px] leading-relaxed text-muted-foreground/75">
+                <span>{t("立项后按这几块推进：")}</span>
+                {outline.fields.map((field) => (
+                  <span key={field.id} className="rounded-full bg-muted/70 px-2 py-0.5 leading-none">
+                    {fieldLabel(t, field)}
+                  </span>
+                ))}
+              </p>
+            );
+          })()}
 
           {hasActive ? (
             <p className="mt-2 px-1 text-[11px] text-muted-foreground/80">

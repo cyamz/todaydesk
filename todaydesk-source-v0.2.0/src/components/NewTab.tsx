@@ -1,6 +1,6 @@
 // 新标签页装配层：只负责壁纸、主题、栅格布局与设置面板开关。
 // 各面板的内部状态与交互都在各自文件内闭环，不在此透传业务数据。
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { BookOpen, Settings as SettingsIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useAppState } from "@/lib/storage";
@@ -27,6 +27,8 @@ import { SpotlightCard } from "./SpotlightCard";
 import { CapturePanel } from "./CapturePanel";
 import { CommanderDrawer } from "./CommanderDrawer";
 import { useT } from "@/hooks/use-i18n";
+import type { CardId } from "@/lib/types";
+import { CardBoard } from "./CardBoard";
 
 function ProgressStat({ label, value, caption }: { label: string; value: number; caption: string }) {
   return (
@@ -81,6 +83,9 @@ export function NewTab() {
   const { resolvedTheme, setTheme } = useTheme();
   const [panelOpen, setPanelOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [layoutEdit, setLayoutEdit] = useState(false);
+  // 移动端：只开过「普通标签页」时，新标签页不会被扩展接管，得手动把默认页指过来
+  const [mobileHint, setMobileHint] = useState(false);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const todayKey = useTodayKey();
   const onlineSource =
@@ -93,6 +98,19 @@ export function NewTab() {
   useEffect(() => {
     setTheme(settings.theme === "auto" ? "system" : settings.theme);
   }, [settings.theme, setTheme]);
+
+  // 手机 Chrome 的扩展不接管新标签页：用别的方式打开本页时给一句用法提示，本机记住，别每次都弹
+  useEffect(() => {
+    if (typeof chrome === "undefined" || !chrome.runtime?.id) return;
+    if (!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return;
+    if (window.location.pathname.endsWith("/newtab.html")) return;
+    try {
+      if (localStorage.getItem("todaydesk.mobileHintDismissed") === "1") return;
+    } catch {
+      return;
+    }
+    setMobileHint(true);
+  }, []);
 
   // 在线壁纸订阅：当天还没有照片（刚订阅 / 跨天 / 上次失败）就补一张；
   // 设置了定时刷新时，按 fetchedAt 起算的间隔判断是否到期
@@ -163,6 +181,47 @@ export function NewTab() {
   const wallpaperVideo = prefersReducedMotion ? undefined : (customVideo ?? undefined);
   const photoUrl = remotePhoto?.url ?? customImage;
 
+  // 布局编辑只改顺序和宽度；可见性还是各自的开关说了算
+  function showCard(id: CardId): boolean {
+    switch (id) {
+      case "status":
+      case "spotlight":
+      case "capture":
+        return settings.showCommander;
+      case "links":
+        return settings.showLinks;
+      case "todo":
+        return settings.showTodos;
+      case "timer":
+        return settings.showTimer;
+      case "calendar":
+        return settings.showCalendar;
+      case "review":
+        return settings.showWeekReview;
+    }
+  }
+
+  function renderCard(id: CardId): ReactNode {
+    switch (id) {
+      case "status":
+        return <StatusBand />;
+      case "spotlight":
+        return <SpotlightCard />;
+      case "links":
+        return <QuickLinks />;
+      case "todo":
+        return <TodoPanel />;
+      case "timer":
+        return <FocusTimer />;
+      case "calendar":
+        return <CalendarPanel />;
+      case "review":
+        return <WeekReview />;
+      case "capture":
+        return <CapturePanel />;
+    }
+  }
+
   return (
     <div
       data-panel-tone={panelTone}
@@ -196,12 +255,36 @@ export function NewTab() {
         />
       ) : null}
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[1180px] flex-col gap-7 px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
+        {mobileHint ? (
+          <div className="td-panel flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-xs leading-relaxed text-foreground">
+            <span className="min-w-0 flex-1">
+              {t("手机上的 Chrome 不会把朝夕当新标签页用：在地址栏输入 chrome://newtab → 菜单 → 添加至主屏幕，之后从桌面打开就是这页。")}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileHint(false);
+                try {
+                  localStorage.setItem("todaydesk.mobileHintDismissed", "1");
+                } catch {
+                  // 存不下就只是下次再提示一次
+                }
+              }}
+              aria-label={t("知道了")}
+              className="td-btn td-inset shrink-0 px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+            >
+              {t("知道了")}
+            </button>
+          </div>
+        ) : null}
         <header className="td-page-header relative flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-end lg:gap-6">
           <div className="min-w-0 lg:col-span-7">
             <ClockGreeting />
           </div>
           {settings.showQuote ? (
-            <div className="min-w-0 lg:col-span-5 lg:pb-1 lg:pr-14">
+            // 右上角按钮是绝对定位的一排：手册按钮出现时这排更宽，摘句区要让出对应宽度，
+            // 否则右对齐的「换一句」会被手册按钮压住点不到
+            <div className={"min-w-0 lg:col-span-5 lg:pb-1 " + (settings.showCommander ? "lg:pr-[5.5rem]" : "lg:pr-14")}>
               <QuoteOfDay className="lg:items-end lg:text-right" />
             </div>
           ) : null}
@@ -229,20 +312,14 @@ export function NewTab() {
           </div>
         </header>
 
-        {settings.showCommander ? <StatusBand /> : null}
-
-        <main className="grid flex-1 items-start gap-6 lg:grid-cols-12">
-          <section className="flex flex-col gap-6 lg:col-span-7">
-            {settings.showCommander ? <SpotlightCard /> : null}
-            {settings.showLinks ? <QuickLinks /> : null}
-            {settings.showCalendar ? <CalendarPanel /> : null}
-          </section>
-          <section className="flex flex-col gap-6 lg:col-span-5">
-            {settings.showTodos ? <TodoPanel /> : null}
-            {settings.showTimer ? <FocusTimer /> : null}
-            {settings.showWeekReview ? <WeekReview /> : null}
-            {settings.showCommander ? <CapturePanel /> : null}
-          </section>
+        <main className="flex flex-1 flex-col">
+          <CardBoard
+            cards={settings.cards}
+            shown={showCard}
+            editMode={layoutEdit}
+            onExitEdit={() => setLayoutEdit(false)}
+            renderCard={renderCard}
+          />
         </main>
 
         <footer className="td-page-footer flex flex-wrap items-end justify-between gap-6 border-t border-border/50 pt-5">
@@ -275,7 +352,14 @@ export function NewTab() {
         </footer>
       </div>
 
-      <SettingsPanel open={panelOpen} onClose={() => setPanelOpen(false)} />
+      <SettingsPanel
+        open={panelOpen}
+        onClose={() => setPanelOpen(false)}
+        onEditLayout={() => {
+          setPanelOpen(false);
+          setLayoutEdit(true);
+        }}
+      />
       <CommanderDrawer open={drawerOpen} onClose={closeDrawer} />
     </div>
   );

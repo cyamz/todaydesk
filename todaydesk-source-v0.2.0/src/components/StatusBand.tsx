@@ -6,11 +6,13 @@ import { nowDate, subscribeClock } from "@/lib/clock";
 import { useTodayKey } from "@/hooks/use-today";
 import { setState, useAppState } from "@/lib/storage";
 import { useT } from "@/hooks/use-i18n";
-import { curfewState, habitStreak, pickCreed } from "@/lib/commander";
+import { curfewState, habitStreak, pickCreed, resolveKind } from "@/lib/commander";
+import { branchProgress } from "@/lib/branch-details";
+import { templateOf } from "@/lib/templates";
 
 export function StatusBand() {
   const t = useT();
-  const { settings, habitLog, principles, focusLog } = useAppState();
+  const { settings, habitLog, principles, focusLog, branches } = useAppState();
   const today = useTodayKey();
   const now = useSyncExternalStore(subscribeClock, nowDate, nowDate);
   // 每次打开新标签页随机换一条心法；原则内容变化时沿用同一种子，避免每敲一个字就跳
@@ -21,17 +23,35 @@ export function StatusBand() {
   const streak = habitStreak(habitLog, today);
   const focusToday = Number(focusLog?.[today] ?? 0);
   const creed = pickCreed(principles, seed);
+  // 当前主线走到哪儿了：状态带一行带过，不用滚回聚光灯
+  const active = branches.find((b) => b.status === "active") ?? null;
+  const activeTemplate = active ? templateOf(settings.templates, resolveKind(settings.tags, active.kind)) : null;
+  const activeProgress = active && activeTemplate ? branchProgress(active, activeTemplate) : null;
 
   let curfewText = "";
   if (curfew.enabled) {
     if (curfew.active) {
-      curfewText = t("已封盘");
+      // 到点后的前一段给「刚封盘」的缓冲提示，过了就只剩一句明早见，不再弹下一轮倒计时
+      curfewText =
+        curfew.sinceMinutes < settings.curfewSettleMinutes
+          ? t("已封盘 {n} 分钟", { n: curfew.sinceMinutes })
+          : t("已封盘 · 明早见");
     } else if (curfew.minutesLeft >= 60) {
       curfewText = t("距宵禁 {h} 小时 {m} 分", { h: Math.floor(curfew.minutesLeft / 60), m: curfew.minutesLeft % 60 });
     } else {
       curfewText = t("距宵禁 {m} 分钟", { m: curfew.minutesLeft });
     }
   }
+
+  // 运动目标分钟数可配置；设成 0 就只显示打卡状态，不提目标
+  const exerciseTarget = settings.exerciseMinutes;
+  const exerciseText = exercised
+    ? exerciseTarget > 0
+      ? t("今日已运动 · {n} 分钟", { n: exerciseTarget })
+      : t("今日已运动")
+    : exerciseTarget > 0
+      ? t("今日未运动 · 目标 {n} 分钟", { n: exerciseTarget })
+      : t("今日未运动");
 
   function toggleExercise(): void {
     setState((prev) => {
@@ -70,11 +90,30 @@ export function StatusBand() {
         }`}
       >
         <Activity className="size-3.5" />
-        {exercised ? t("今日已运动") : t("今日未运动")}
+        {exerciseText}
       </button>
 
       {streak > 0 ? (
         <span className="tabular-nums text-muted-foreground">{t("连续 {n} 天", { n: streak })}</span>
+      ) : null}
+
+      {active && activeProgress && activeTemplate ? (
+        <span
+          className="flex min-w-0 items-center gap-1.5 text-muted-foreground"
+          title={activeProgress.list.map((f) => `${t(f.label)} ${f.total === 0 ? "—" : `${f.done}/${f.total}`}`).join("\n")}
+        >
+          <span className="min-w-0 max-w-[13rem] truncate text-foreground/80">{active.title}</span>
+          <span className="h-1 w-16 shrink-0 overflow-hidden rounded-full bg-muted/80">
+            <span
+              className="block h-full rounded-full bg-primary/80"
+              style={{ width: `${activeProgress.percent}%` }}
+            />
+          </span>
+          <span className="shrink-0 tabular-nums">{t("进度 {n}%", { n: activeProgress.percent })}</span>
+          <span className="shrink-0 text-muted-foreground/70">
+            {t("{a}/{b} 块", { a: activeProgress.touched, b: activeProgress.total })}
+          </span>
+        </span>
       ) : null}
 
       {untouched ? (

@@ -18,16 +18,37 @@ import { isLanguage } from "./i18n";
 import { isBuiltinQuoteLang } from "./builtin-curated";
 import { isPanelBlur, isPanelTone } from "./panel-style";
 import { isTimerStyle } from "./timer-styles";
+import { defaultCards, normalizeCards } from "./cards";
+import { defaultTemplates, legacyDetails, normalizeTemplates, templateOf } from "./templates";
 import {
   clampInt,
+  DEFAULT_NEED_LABELS,
   defaultPrinciples,
-  isBranchKind,
+  defaultTags,
   isIdeaNeed,
   isPrincipleKind,
   LIMITS,
+  normalizeNeedLabels,
+  normalizeTags,
   parseClock,
+  resolveKind,
 } from "./commander";
-import type { AppState, Branch, BranchStatus, Idea, Principle, QuickLink, Settings, TodoItem } from "./types";
+import type {
+  AppState,
+  BaseSettings,
+  Branch,
+  BranchEntry,
+  BranchRecord,
+  BranchStatus,
+  Idea,
+  LibraryProject,
+  Principle,
+  Profile,
+  ProfileData,
+  QuickLink,
+  Settings,
+  TodoItem,
+} from "./types";
 import { isWallpaperPhoto, isWallpaperSourceId } from "./wallpaper-sources";
 
 const KEY = "todaydesk.state.v1";
@@ -52,6 +73,38 @@ const DEFAULT_LINKS: QuickLink[] = [
   { id: "l-cal", title: "日历", url: "https://calendar.google.com" },
 ];
 
+/** 设置里跨配置共享的那一半（分类、模板、目标、版式）：新建配置时原样带走 */
+const SHARED_KEYS = [
+  "panelTone",
+  "panelBlur",
+  "displayName",
+  "focusMinutes",
+  "breakMinutes",
+  "timerStyle",
+  "curfew",
+  "focusStartMinutes",
+  "cooldownHours",
+  "staleDays",
+  "tags",
+  "needLabels",
+  "exerciseMinutes",
+  "curfewSettleMinutes",
+  "templates",
+  "cards",
+  "cardsDefault",
+] as const;
+
+/** 取出一份设置里共享的那部分（深拷贝，之后各配置互不影响） */
+export function baseSettingsOf(settings: Settings): BaseSettings {
+  const out = {} as Record<string, unknown>;
+  for (const key of SHARED_KEYS) out[key] = clone(settings[key]);
+  return out as BaseSettings;
+}
+
+/** 把共享设置合并回完整设置：本机那部分（语言、主题、壁纸、显示哪些卡片、每日一句）保持原样 */
+export function mergeSettings(base: Settings, shared: BaseSettings): Settings {
+  return { ...base, ...clone(shared) };
+}
 export const DEFAULT_SETTINGS: Settings = {
   language: "zh-CN",
   panelTone: "auto",
@@ -78,6 +131,14 @@ export const DEFAULT_SETTINGS: Settings = {
   focusStartMinutes: 30,
   cooldownHours: 48,
   staleDays: 7,
+  tags: defaultTags(),
+  needLabels: { ...DEFAULT_NEED_LABELS },
+  exerciseMinutes: 30,
+  curfewSettleMinutes: 60,
+  cards: defaultCards(),
+  // 用户没改过就是内置默认；在布局编辑里点「设为默认版式」会换成他自己摆的那套
+  cardsDefault: defaultCards(),
+  templates: defaultTemplates(defaultTags()),
 };
 
 export const DEFAULT_STATE: AppState = {
@@ -87,11 +148,23 @@ export const DEFAULT_STATE: AppState = {
   branches: [],
   ideas: [],
   principles: defaultPrinciples(),
+  projects: [],
   habitLog: {},
   focusLog: {},
   dayNotes: {},
   wallpaperPhoto: null,
   quote: null,
+  activeProfileId: "profile-default",
+  profiles: [
+    {
+      id: "profile-default",
+      name: "默认配置",
+      createdAt: 0,
+      updatedAt: 0,
+      data: null,
+      settings: baseSettingsOf(DEFAULT_SETTINGS),
+    },
+  ],
 };
 
 function clone<T>(value: T): T {
@@ -105,6 +178,7 @@ const WEB_URL = /^https?:\/\//i;
 function normalize(raw: unknown): AppState {
   if (!raw || typeof raw !== "object") return clone(DEFAULT_STATE);
   const o = raw as Partial<AppState>;
+  const now = Date.now();
   const links = Array.isArray(o.links)
     ? o.links.filter(
         (l): l is QuickLink => !!l && typeof l.url === "string" && WEB_URL.test(l.url) && typeof l.title === "string",
@@ -143,6 +217,22 @@ function normalize(raw: unknown): AppState {
   }
   if (!isTimerStyle(settings.timerStyle)) settings.timerStyle = "plain";
   if (typeof settings.showCommander !== "boolean") settings.showCommander = true;
+  // 分类标签与捕获箱副标签都是用户内容：坏了就退回默认，但绝不写死显示文字
+  settings.tags = normalizeTags(settings.tags);
+  settings.needLabels = normalizeNeedLabels(settings.needLabels);
+  settings.exerciseMinutes = clampInt(settings.exerciseMinutes, 0, 600, DEFAULT_SETTINGS.exerciseMinutes);
+  settings.curfewSettleMinutes = clampInt(
+    settings.curfewSettleMinutes,
+    5,
+    240,
+    DEFAULT_SETTINGS.curfewSettleMinutes,
+  );
+  // 卡片顺序与宽度：旧版本没有这个字段，补默认版式；未知卡片 / 非法宽度由 normalizeCards 逐项兜底
+  settings.cards = normalizeCards(settings.cards);
+  settings.cardsDefault = normalizeCards(settings.cardsDefault);
+  // 主线模板：跟着分类走。旧版本没有这个字段就按分类生成默认模板；
+  // 新建分类还没配模板时补一套通用的，改名后模板名也跟着走
+  settings.templates = normalizeTemplates(settings.templates, settings.tags);
   // 宵禁允许显式关闭（空串）；其余非法值退回默认时刻，避免把整块状态读残
   if (typeof settings.curfew !== "string") settings.curfew = DEFAULT_SETTINGS.curfew;
   else if (settings.curfew !== "" && parseClock(settings.curfew) === null) settings.curfew = DEFAULT_SETTINGS.curfew;
@@ -160,15 +250,58 @@ function normalize(raw: unknown): AppState {
   }
   const focusLog = o.focusLog && typeof o.focusLog === "object" ? (o.focusLog as Record<string, number>) : {};
   const dayNotes = o.dayNotes && typeof o.dayNotes === "object" ? (o.dayNotes as Record<string, string>) : {};
-  const branches = normalizeBranches(o.branches);
-  const ideas = normalizeIdeas(o.ideas, settings.cooldownHours);
+  const branches = normalizeBranches(o.branches, settings.tags, settings.templates);
+  const ideas = normalizeIdeas(o.ideas, settings.cooldownHours, settings.tags);
   // 手册是用户内容：旧版本没有这个字段时补上默认手册；用户删空（空数组）时尊重空数组
   const principles = Array.isArray(o.principles) ? normalizePrinciples(o.principles) : defaultPrinciples();
   const habitLog = normalizeHabitLog(o.habitLog);
-  return { links, todos, settings, branches, ideas, principles, habitLog, focusLog, dayNotes, wallpaperPhoto, quote };
+  const projects = normalizeProjects(o.projects, settings.tags);
+  const data: ProfileData = { links, todos, settings, branches, ideas, principles, projects, habitLog, focusLog, dayNotes, wallpaperPhoto, quote };
+
+  // 多套「配置」：每套是一整份数据，再搭一份共享的设置。旧数据没有这个字段，就补一套「默认配置」。
+  const profiles: Profile[] = [];
+  if (Array.isArray(o.profiles)) {
+    for (const item of o.profiles) {
+      if (!item || typeof item !== "object") continue;
+      const p = item as Partial<Profile>;
+      const name = typeof p.name === "string" ? p.name.trim().slice(0, 24) : "";
+      if (!name) continue;
+      const id = typeof p.id === "string" && p.id ? p.id : createId();
+      if (profiles.some((x) => x.id === id)) continue;
+      const createdAt = timestampOf(p.createdAt, now);
+      const snapshot = p.data && typeof p.data === "object" ? profileDataOf(normalize(p.data)) : null;
+      profiles.push({
+        id,
+        name,
+        createdAt,
+        updatedAt: timestampOf(p.updatedAt, createdAt),
+        data: snapshot,
+      });
+    }
+  }
+  let activeProfileId = typeof o.activeProfileId === "string" ? o.activeProfileId : "";
+  if (profiles.length === 0) {
+    profiles.push({ id: "profile-default", name: "默认配置", createdAt: 0, updatedAt: 0, data: null });
+    activeProfileId = "profile-default";
+  } else if (!profiles.some((p) => p.id === activeProfileId)) {
+    activeProfileId = profiles[0]!.id;
+  }
+  // 当前生效的配置以顶层字段为准，不存多余快照
+  const active = profiles.find((p) => p.id === activeProfileId);
+  if (active) {
+    active.data = null;
+    // 共享设置全系统只留当前这份：分类、模板、目标、版式改一次，所有配置一起变
+    active.settings = baseSettingsOf(settings);
+  }
+  for (const p of profiles) if (p.id !== activeProfileId) delete p.settings;
+  return { ...data, activeProfileId, profiles };
 }
 
-const BRANCH_STATUSES: BranchStatus[] = ["active", "frozen", "done"];
+/** 从一份完整状态里取出「配置数据」部分（去掉配置列表自身） */
+function profileDataOf(state: AppState): ProfileData {
+  const { activeProfileId: _activeProfileId, profiles: _profiles, ...data } = state;
+  return data;
+}const BRANCH_STATUSES: BranchStatus[] = ["active", "frozen", "done"];
 
 function textOf(value: unknown, max: number): string {
   return typeof value === "string" ? value.slice(0, max) : "";
@@ -178,8 +311,84 @@ function timestampOf(value: unknown, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
+/** 推进记录逐条清洗：只留文字非空的，按时间升序排 */
+function normalizeRecords(raw: unknown): BranchRecord[] {
+  if (!Array.isArray(raw)) return [];
+  const now = Date.now();
+  const seen = new Set<string>();
+  const out: BranchRecord[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const r = item as Partial<BranchRecord>;
+    const text = typeof r.text === "string" ? r.text.trim().slice(0, LIMITS.record) : "";
+    if (!text) continue;
+    let id = typeof r.id === "string" && r.id ? r.id : createId();
+    while (seen.has(id)) id = createId();
+    seen.add(id);
+    out.push({ id, text, createdAt: timestampOf(r.createdAt, now) });
+  }
+  return out.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/** 项目库逐条清洗：标题为空的丢弃，分类退回可用标签，记录复用推进记录的清洗规则 */
+function normalizeProjects(raw: unknown, tags: Settings["tags"]): LibraryProject[] {
+  if (!Array.isArray(raw)) return [];
+  const now = Date.now();
+  const list: LibraryProject[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const p = item as Partial<LibraryProject>;
+    const title = textOf(p.title, LIMITS.title).trim();
+    if (!title) continue;
+    let id = typeof p.id === "string" && p.id ? p.id : createId();
+    while (seen.has(id)) id = createId();
+    seen.add(id);
+    const createdAt = timestampOf(p.createdAt, now);
+    list.push({
+      id,
+      title,
+      kind: resolveKind(tags, p.kind),
+      createdAt,
+      updatedAt: timestampOf(p.updatedAt, createdAt),
+      records: normalizeRecords(p.records),
+    });
+  }
+  // 最近动过的排前面，和「多久没动」的提示对得上
+  return list.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/** 某块内容里的条目逐条清洗：文字非空的留着，按写的先后排 */
+function normalizeDetailsEntry(raw: unknown, at: number): BranchEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: BranchEntry[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const e = item as Partial<BranchEntry>;
+    const text = typeof e.text === "string" ? e.text.trim().slice(0, LIMITS.record * 4) : "";
+    if (!text) continue;
+    let id = typeof e.id === "string" && e.id ? e.id : createId();
+    while (seen.has(id)) id = createId();
+    seen.add(id);
+    out.push({ id, text, done: e.done === true, createdAt: timestampOf(e.createdAt, at) });
+  }
+  return out.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/** 整份 details：只认当前模板里存在的块，其余（换过分类留下的旧块）丢掉，避免无限长 */
+function normalizeDetails(raw: unknown, fieldIds: string[], at: number): Record<string, BranchEntry[]> {
+  const out: Record<string, BranchEntry[]> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const fieldId of fieldIds) {
+    const entries = normalizeDetailsEntry((raw as Record<string, unknown>)[fieldId], at);
+    if (entries.length > 0) out[fieldId] = entries;
+  }
+  return out;
+}
+
 /** 分支逐条清洗：字段缺失补空，active 多于一条时只保留最近更新的那条，其余转为冻结 */
-function normalizeBranches(raw: unknown): Branch[] {
+function normalizeBranches(raw: unknown, tags: Settings["tags"], templates: Settings["templates"]): Branch[] {
   if (!Array.isArray(raw)) return [];
   const now = Date.now();
   const list: Branch[] = [];
@@ -194,18 +403,31 @@ function normalizeBranches(raw: unknown): Branch[] {
       const status: BranchStatus = BRANCH_STATUSES.includes(item.status as BranchStatus)
         ? (item.status as BranchStatus)
         : "frozen";
+      const kind = resolveKind(tags, item.kind);
+      const template = templateOf(templates, kind);
+      const blocker = textOf(item.blocker, LIMITS.blocker);
+      const nextAction = textOf(item.nextAction, LIMITS.nextAction);
+      const prompt = textOf(item.prompt, LIMITS.prompt);
+      // 旧版本只存了卡点 / 下一步 / 一大段提示词：第一次读到时按语义搬进模板各块，
+      // 原字段也原样留着（导出备份、续接 Prompt 还要用），界面上只看 details
+      const details =
+        item.details && typeof item.details === "object"
+          ? normalizeDetails(item.details, template.fields.map((f) => f.id), timestampOf(item.createdAt, now))
+          : legacyDetails({ blocker, nextAction, prompt }, template);
       return {
         id,
         title: textOf(item.title, LIMITS.title).trim() || "未命名主线",
-        kind: isBranchKind(item.kind) ? item.kind : ("topic" as const),
+        kind,
         status,
-        blocker: textOf(item.blocker, LIMITS.blocker),
-        nextAction: textOf(item.nextAction, LIMITS.nextAction),
-        prompt: textOf(item.prompt, LIMITS.prompt),
+        blocker,
+        nextAction,
+        prompt,
+        details,
         createdAt,
         updatedAt: timestampOf(item.updatedAt, createdAt),
         frozenAt: status === "frozen" ? timestampOf(item.frozenAt, now) : null,
         doneAt: status === "done" ? timestampOf(item.doneAt, now) : null,
+        records: normalizeRecords(item.records),
       } satisfies Branch;
     })
     // 活跃的那条排最前，保证「只留一条 active」时保留的是最新推进过的
@@ -223,7 +445,7 @@ function normalizeBranches(raw: unknown): Branch[] {
   return list;
 }
 
-function normalizeIdeas(raw: unknown, cooldownHours: number): Idea[] {
+function normalizeIdeas(raw: unknown, cooldownHours: number, tags: Settings["tags"]): Idea[] {
   if (!Array.isArray(raw)) return [];
   const now = Date.now();
   const seen = new Set<string>();
@@ -239,7 +461,7 @@ function normalizeIdeas(raw: unknown, cooldownHours: number): Idea[] {
     list.push({
       id,
       text,
-      kind: isBranchKind(o.kind) ? o.kind : "topic",
+      kind: resolveKind(tags, o.kind),
       need: isIdeaNeed(o.need) ? o.need : "itch",
       createdAt,
       cooldownUntil: timestampOf(o.cooldownUntil, createdAt + cooldownHours * 3_600_000),
@@ -288,6 +510,7 @@ function writeMirror(): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(cache));
     localStorage.setItem(STAMP_KEY, String(stamp));
+    localStorage.setItem(ACTIVE_KEY, cache.activeProfileId);
   } catch {
     // 配额异常时保持内存态可用，不让页面崩溃
   }
@@ -297,7 +520,57 @@ function writeMirror(): void {
 const remote = typeof chrome !== "undefined" ? (chrome.storage?.sync ?? null) : null;
 
 const initialMirror = readMirror();
-let cache: AppState = initialMirror ? initialMirror.state : clone(DEFAULT_STATE);
+/** 本机记住的那套配置。上次用着「单位」，电脑重启后打开新标签页还是「单位」 */
+const ACTIVE_KEY = "todaydesk.activeProfile";
+
+function readActiveKey(): string {
+  try {
+    return localStorage.getItem(ACTIVE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** 按本机记住的配置铺好顶层数据（共享设置随顶层走，所有配置共用一份） */
+function applyProfile(state: AppState): AppState {
+  const remembered = readActiveKey();
+  // 本机记住的那套优先：两台电脑各用一套时，对方上传的 activeProfileId 不该把本机拽过去
+  const mine = remembered ? state.profiles.find((p) => p.id === remembered) : undefined;
+  const target = mine && mine.id !== state.activeProfileId ? mine : null;
+  const active = target ?? state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0];
+  if (!active) return state;
+  const shared = active.settings;
+  // 当前生效这套的内容就放在顶层（normalize 时把它的 active.data 清空了），启动时必须用顶层那份；
+  // 否则每次刷新都会退回默认数据。只有「换成本机记住的另一套」时才没有顶层数据可用
+  const data: ProfileData = active.data
+    ? clone(active.data)
+    : active.id === state.activeProfileId
+      ? profileDataOf(clone(state))
+      : blankProfileData(state.settings.language);
+  if (!target) {
+    return {
+      ...data,
+      settings: shared ? mergeSettings(data.settings, shared) : data.settings,
+      activeProfileId: active.id,
+      profiles: state.profiles,
+    };
+  }
+  // 换了一套：上一层配置的数据还留在它自己的槽位里，不能跟着被覆盖
+  const profiles = state.profiles.map((p) => {
+    if (p.id === target.id) return { ...p, data: null };
+    if (p.id === state.activeProfileId && !p.data) {
+      return { ...p, data: clone(profileDataOf(state)), updatedAt: Date.now() };
+    }
+    return p;
+  });
+  return {
+    ...data,
+    settings: shared ? mergeSettings(data.settings, shared) : data.settings,
+    activeProfileId: active.id,
+    profiles,
+  };
+}
+let cache: AppState = applyProfile(initialMirror ? initialMirror.state : clone(DEFAULT_STATE));
 /** cache 对应的写入时间戳（毫秒）；0 表示来自旧版本数据，写入时间未知 */
 let stamp = initialMirror ? initialMirror.stamp : 0;
 const listeners = new Set<(snapshot: AppState) => void>();
@@ -399,7 +672,9 @@ function adopt(next: AppState, nextStamp: number): void {
   cancelUpload();
   revision += 1;
   stamp = nextStamp;
-  cache = next;
+  // 另一台电脑可能正用着别的配置：采用它的数据后仍按本机记住的那套铺开，
+  // 不跟着对方的 activeProfileId 跳过去（两台电脑各用一套时要的就是这个）
+  cache = applyProfile(next);
   writeMirror();
   setIssue(null);
   retryDelayMs = 1000;
@@ -489,7 +764,14 @@ export function subscribe(listener: (snapshot: AppState) => void): () => void {
 /** 所有写入的统一出口：同步更新内存态与镜像，再择机上传到账号存储 */
 function commit(next: AppState): void {
   revision += 1;
-  cache = next;
+  // 配置表里只留当前生效这套的共享设置（分类、模板、目标、版式、卡片），
+  // 别的配置留着旧副本的话，下次切过去会把它又铺回顶层
+  const shared = baseSettingsOf(next.settings);
+  const profiles = next.profiles.map((p) => {
+    const { settings: _settings, ...rest } = p;
+    return p.id === next.activeProfileId ? { ...rest, settings: shared } : rest;
+  });
+  cache = { ...next, profiles };
   stamp = Date.now();
   writeMirror();
   emit();
@@ -503,6 +785,104 @@ export function setState(patch: Partial<AppState> | ((prev: AppState) => Partial
 
 export function patchSettings(delta: Partial<Settings>): void {
   setState((prev) => ({ settings: { ...prev.settings, ...delta } }));
+}
+
+/** 新建空白配置时的数据：不带走任何链接 / 待办 / 主线，只留界面语言 */
+export function blankProfileData(language: Settings["language"]): ProfileData {
+  const base = profileDataOf(clone(DEFAULT_STATE));
+  return {
+    ...base,
+    links: [],
+    todos: [],
+    branches: [],
+    ideas: [],
+    principles: [],
+    habitLog: {},
+    focusLog: {},
+    dayNotes: {},
+    wallpaperPhoto: null,
+    quote: null,
+    settings: { ...base.settings, language },
+  };
+}
+
+/**
+ * 把当前生效这套配置的顶层数据存回它自己的槽位，准备切到别的配置。
+ * 槽位里不存共享设置（分类、模板、目标、版式全局只有一份）：留着旧副本的话，
+ * 下次切回来会把过时的目标又铺回顶层。
+ */
+function stashActive(state: AppState): Profile[] {
+  const data = clone(profileDataOf(state));
+  return state.profiles.map((p) => (p.id === state.activeProfileId ? { ...p, data, updatedAt: Date.now() } : p));
+}
+
+/** 切换配置：先存好当前这套，再把目标那套的数据铺到顶层 */
+export function switchProfile(id: string): boolean {
+  if (id === cache.activeProfileId) return true;
+  const target = cache.profiles.find((p) => p.id === id);
+  if (!target) return false;
+  // 共享设置不跟着数据走：铺开之后仍然是顶层那一份（分类、模板、目标、版式全局只有一套）
+  const data: ProfileData = target.data ? clone(target.data) : blankProfileData(cache.settings.language);
+  data.settings = mergeSettings(data.settings, baseSettingsOf(cache.settings));
+  const profiles = stashActive(cache).map((p) => (p.id === id ? { ...p, data: null } : p));
+  commit({ ...data, activeProfileId: id, profiles });
+  return true;
+}
+
+/**
+ * 新建一套配置并立刻切过去；名字为空返回 null。
+ * blank=true 只建一套空配置；blank=false 把当前这套的分类、共享设置和全部内容复制一份
+ * （换来一处地方接着用），随后可以直接清空内容。
+ */
+export function createProfile(name: string, blank = true): string | null {
+  const label = name.trim().slice(0, 24);
+  if (!label) return null;
+  const id = createId();
+  const now = Date.now();
+  const profiles = stashActive(cache);
+  profiles.push({ id, name: label, createdAt: now, updatedAt: now, data: null });
+  // 分类、模板、目标、版式这些习惯所有配置共用，新建时自然就带着（见 commit）
+  if (!blank) {
+    commit({ ...clone(profileDataOf(cache)), activeProfileId: id, profiles });
+    return id;
+  }
+  // 空配置只清内容：分类、模板、目标、版式、卡片顺序这些习惯仍然沿用当前这份
+  const data = blankProfileData(cache.settings.language);
+  data.settings = mergeSettings(data.settings, baseSettingsOf(cache.settings));
+  commit({ ...data, activeProfileId: id, profiles });
+  return id;
+}
+
+export function renameProfile(id: string, name: string): boolean {
+  const label = name.trim().slice(0, 24);
+  const target = cache.profiles.find((p) => p.id === id);
+  if (!target || !label) return false;
+  commit({
+    ...cache,
+    profiles: cache.profiles.map((p) => (p.id === id ? { ...p, name: label, updatedAt: Date.now() } : p)),
+  });
+  return true;
+}
+
+/** 删除一套配置（至少留一套）；删的是当前生效的，就切到剩下的第一套 */
+export function deleteProfile(id: string): boolean {
+  if (cache.profiles.length <= 1) return false;
+  const target = cache.profiles.find((p) => p.id === id);
+  if (!target) return false;
+  if (id !== cache.activeProfileId) {
+    commit({ ...cache, profiles: cache.profiles.filter((p) => p.id !== id) });
+    return true;
+  }
+  const rest = cache.profiles.filter((p) => p.id !== id);
+  const next = rest.find((p) => p.data !== null) ?? rest[0]!;
+  const data: ProfileData = next.data ? clone(next.data) : blankProfileData(cache.settings.language);
+  data.settings = mergeSettings(data.settings, baseSettingsOf(cache.settings));
+  commit({
+    ...data,
+    activeProfileId: next.id,
+    profiles: rest.map((p) => (p.id === next.id ? { ...p, data: null } : p)),
+  });
+  return true;
 }
 
 export function resetState(): void {

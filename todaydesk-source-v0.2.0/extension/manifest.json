@@ -3,6 +3,7 @@
   "name": "朝夕 · 效率新标签页",
   "short_name": "朝夕",
   "version": "0.10.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzWaAh604Tq7ZJl0kmn8LzfrC1f7zJsaorI+HnqWnhojZqhSxZTgd7Y3yNYHEb99ESr0bglJcx4d8NX2B9D7CJfCndeiDOz8tEOn6pP8G+sc3islQOt4IiBWTSaUWHgr2yT/sk8wQldZ25xNzfgF14+fE6YW8go54i0xFAPzcCl2NpxDmIWHmKjlW7dNUNxUnSp4y6rLFOCRs1kLnBUOMcFYdnDLckf3yDCKuajerLMqvQ/+NyW3a/oszKVFTc07xrcnaXu5aPLATv9EnpCKvfePERdZgj3FV+OD9dyqK6x7egX66FE5asLeFAGfn3ddWPPqK/EdfLWGWMEv3ui24BwIDAQAB",
   "description": "把新标签页变成今天的一页：指挥官工作台（单槽主线、捕获箱、宵禁与手册）、快捷入口、今日待办、专注计时与聚合搜索，还可上传自定义背景、订阅每日随机壁纸（可定时刷新），或在页眉读一句中英金句与古诗词（英文金句可悬停看译文）。数据存本机，可随 Google 账号同步。",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
