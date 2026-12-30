@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DragEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Check, GripVertical, Pencil, Plus, X } from "lucide-react";
 import { toast } from "sonner";
-import { createId, setState, useAppState } from "@/lib/storage";
+import { createId, isAllowedLinkUrl, setState, useAppState } from "@/lib/storage";
 import { useT } from "@/hooks/use-i18n";
 import type { QuickLink } from "@/lib/types";
 
@@ -162,6 +162,12 @@ function LinkTile({
           if (editing) {
             e.preventDefault();
             onEdit(link);
+            return;
+          }
+          // 扩展页里直接跳转 chrome:// 会被浏览器拦下，改交给 tabs 接口打开
+          if (/^chrome:\/\//i.test(link.url) && typeof chrome !== "undefined" && chrome.tabs?.create) {
+            e.preventDefault();
+            chrome.tabs.create({ url: link.url });
           }
         }}
         title={editing ? t("编辑 {title}", { title: link.title }) : link.url}
@@ -318,8 +324,8 @@ export function QuickLinks() {
       nameRef.current?.focus();
       return;
     }
-    // 只收网页地址：与读取数据时的过滤保持一致，否则加了也会在下次加载时被丢掉
-    if (!/^https?:\/\//i.test(target) || !hostOf(target)) {
+    // 只收网页地址与 chrome:// 内置页面：与读取数据时的过滤保持一致，否则加了也会在下次加载时被丢掉
+    if (!isAllowedLinkUrl(target) || !hostOf(target)) {
       toast.error(t("地址格式不正确，例如 github.com 或 https://example.com"));
       return;
     }

@@ -25,6 +25,7 @@ import { SettingsPanel } from "./SettingsPanel";
 import { StatusBand } from "./StatusBand";
 import { SpotlightCard } from "./SpotlightCard";
 import { CapturePanel } from "./CapturePanel";
+import { TranslatePanel } from "./TranslatePanel";
 import { CommanderDrawer } from "./CommanderDrawer";
 import { useT } from "@/hooks/use-i18n";
 import type { CardId } from "@/lib/types";
@@ -190,6 +191,8 @@ export function NewTab() {
         return settings.showCommander;
       case "links":
         return settings.showLinks;
+      case "translate":
+        return settings.showTranslate;
       case "todo":
         return settings.showTodos;
       case "timer":
@@ -209,6 +212,8 @@ export function NewTab() {
         return <SpotlightCard />;
       case "links":
         return <QuickLinks />;
+      case "translate":
+        return <TranslatePanel />;
       case "todo":
         return <TodoPanel />;
       case "timer":

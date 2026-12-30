@@ -21,6 +21,12 @@ import { isTimerStyle } from "./timer-styles";
 import { defaultCards, normalizeCards } from "./cards";
 import { defaultTemplates, legacyDetails, normalizeTemplates, templateOf } from "./templates";
 import {
+  DEFAULT_TRANSLATE_FROM,
+  DEFAULT_TRANSLATE_TO,
+  EXTRA_TRANSLATE_LANGS,
+  isKnownTranslateLang,
+} from "./translation";
+import {
   clampInt,
   DEFAULT_NEED_LABELS,
   defaultPrinciples,
@@ -115,6 +121,10 @@ export const DEFAULT_SETTINGS: Settings = {
   wallpaperSource: "builtin",
   wallpaperRefreshSec: 0,
   showLinks: true,
+  showTranslate: true,
+  translateFrom: DEFAULT_TRANSLATE_FROM,
+  translateTo: DEFAULT_TRANSLATE_TO,
+  translateExtraLangs: [],
   showTodos: true,
   showCalendar: true,
   showWeekReview: true,
@@ -171,8 +181,13 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-/** 只接受网页地址。导入的备份、旧数据里可能混着 javascript: 这类协议，不能让它们进到快捷入口里 */
-const WEB_URL = /^https?:\/\//i;
+/** 快捷入口接受的地址：网页地址，以及 chrome:// 浏览器内置页面（如 chrome://extensions）。
+ *  导入的备份、旧数据里可能混着 javascript: 这类协议，不能让它们进到快捷入口里 */
+const ALLOWED_LINK_URL = /^(https?:\/\/|chrome:\/\/)/i;
+
+export function isAllowedLinkUrl(url: string): boolean {
+  return ALLOWED_LINK_URL.test(url);
+}
 
 /** 兼容旧版本数据：逐字段兜底，缺什么补什么，不整体覆盖 */
 function normalize(raw: unknown): AppState {
@@ -181,7 +196,7 @@ function normalize(raw: unknown): AppState {
   const now = Date.now();
   const links = Array.isArray(o.links)
     ? o.links.filter(
-        (l): l is QuickLink => !!l && typeof l.url === "string" && WEB_URL.test(l.url) && typeof l.title === "string",
+        (l): l is QuickLink => !!l && typeof l.url === "string" && ALLOWED_LINK_URL.test(l.url) && typeof l.title === "string",
       )
     : clone(DEFAULT_LINKS);
   // 旧版本待办没有 day 字段：按创建时间回填归属日期，保证历史数据仍可编辑
@@ -217,6 +232,29 @@ function normalize(raw: unknown): AppState {
   }
   if (!isTimerStyle(settings.timerStyle)) settings.timerStyle = "plain";
   if (typeof settings.showCommander !== "boolean") settings.showCommander = true;
+  // 快捷翻译：只认目录里的额外语言；语言对坏了就退回默认中英
+  if (typeof settings.showTranslate !== "boolean") settings.showTranslate = true;
+  const extraTranslateCatalog = new Set(EXTRA_TRANSLATE_LANGS.map((lang) => lang.id));
+  const rawExtraTranslate = Array.isArray(settings.translateExtraLangs) ? settings.translateExtraLangs : [];
+  settings.translateExtraLangs = Array.from(
+    new Set(rawExtraTranslate.filter((code): code is string => typeof code === "string" && extraTranslateCatalog.has(code))),
+  );
+  if (
+    typeof settings.translateFrom !== "string" ||
+    !isKnownTranslateLang(settings.translateFrom, settings.translateExtraLangs)
+  ) {
+    settings.translateFrom = DEFAULT_TRANSLATE_FROM;
+  }
+  if (
+    typeof settings.translateTo !== "string" ||
+    !isKnownTranslateLang(settings.translateTo, settings.translateExtraLangs)
+  ) {
+    settings.translateTo = DEFAULT_TRANSLATE_TO;
+  }
+  if (settings.translateFrom === settings.translateTo) {
+    settings.translateFrom = DEFAULT_TRANSLATE_FROM;
+    settings.translateTo = DEFAULT_TRANSLATE_TO;
+  }
   // 分类标签与捕获箱副标签都是用户内容：坏了就退回默认，但绝不写死显示文字
   settings.tags = normalizeTags(settings.tags);
   settings.needLabels = normalizeNeedLabels(settings.needLabels);

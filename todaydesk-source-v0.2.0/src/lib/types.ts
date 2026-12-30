@@ -145,7 +145,7 @@ export type Principle = {
 };
 
 /** 主区卡片 id，顺序与宽度规则见 lib/cards */
-export type CardId = "status" | "spotlight" | "links" | "calendar" | "todo" | "timer" | "review" | "capture";
+export type CardId = "status" | "spotlight" | "links" | "translate" | "calendar" | "todo" | "timer" | "review" | "capture";
 
 /** 12 栏栅格里的占位：窄 5 栏、宽 7 栏、整行 12 栏 */
 export type CardSpan = 5 | 7 | 12;
@@ -168,6 +168,13 @@ export type Settings = {
   /** 在线壁纸自动刷新秒数；0 = 每天一次（保持旧行为） */
   wallpaperRefreshSec: number;
   showLinks: boolean;
+  /** 快捷翻译：两个输入框随输入自动互译 */
+  showTranslate: boolean;
+  /** 快捷翻译左侧（源）与右侧（目标）语言代码，见 lib/translation */
+  translateFrom: string;
+  translateTo: string;
+  /** 用户额外添加的翻译语言代码（来自 lib/translation 的 EXTRA_TRANSLATE_LANGS） */
+  translateExtraLangs: string[];
   showTodos: boolean;
   showCalendar: boolean;
   showWeekReview: boolean;
@@ -243,7 +250,7 @@ export type ProfileData = {
  * - 「这台电脑」的那部分（界面语言、主题、壁纸、显示哪些卡片、每日一句来源）留在每套数据自己身上，
  *   换个地方用可以不一样。
  */
-export type BaseSettings = Omit<Settings, "language" | "theme" | "wallpaper" | "wallpaperSource" | "wallpaperRefreshSec" | "showLinks" | "showTodos" | "showCalendar" | "showWeekReview" | "showTimer" | "showQuote" | "showCommander" | "quoteSource" | "builtinQuoteLangs" | "quoteRefreshSec">;
+export type BaseSettings = Omit<Settings, "language" | "theme" | "wallpaper" | "wallpaperSource" | "wallpaperRefreshSec" | "showLinks" | "showTranslate" | "translateFrom" | "translateTo" | "translateExtraLangs" | "showTodos" | "showCalendar" | "showWeekReview" | "showTimer" | "showQuote" | "showCommander" | "quoteSource" | "builtinQuoteLangs" | "quoteRefreshSec">;
 
 export type Profile = {
   id: string;

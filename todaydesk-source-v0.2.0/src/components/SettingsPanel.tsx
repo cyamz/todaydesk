@@ -1584,6 +1584,12 @@ export function SettingsPanel({ open, onClose, onEditLayout }: Props) {
               onChange={(next) => patchSettings({ showLinks: next })}
             />
             <SwitchRow
+              label={t("快捷翻译")}
+              desc={t("中英互译与多语言互转，自动切换多个免费接口")}
+              checked={settings.showTranslate}
+              onChange={(next) => patchSettings({ showTranslate: next })}
+            />
+            <SwitchRow
               label={t("今日待办")}
               desc={t("只列归属于今天的待办，其他日期在日历里编辑")}
               checked={settings.showTodos}

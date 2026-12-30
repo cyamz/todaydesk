@@ -366,6 +366,18 @@
   font: inherit;
 }
 
+/* 快捷翻译：桌面双列并排两个框，窄屏上下叠放 */
+.td-translate-pair {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .td-translate-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
 /* ===== 时间数字艺术样式（左上角时钟与设置页预览）=====
    全部基于本机字体与 CSS 绘制，不加载在线字体，保持离线可用。
    阴影与描边使用 em 单位，随字号自动缩放。 */
