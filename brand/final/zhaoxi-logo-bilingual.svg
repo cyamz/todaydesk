@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="128" viewBox="0 0 336 128" role="img" aria-label="朝夕 ZHAOXI — 双语横向组合标识，沙漏 X 动态字标">
+  <title>朝夕 · ZHAOXI · 双语横向组合</title><style>
+  .zx-top{transform-box:fill-box;transform-origin:50% 100%;animation:zx-drain 3.8s cubic-bezier(.4,0,.6,1) infinite}
+  .zx-bottom{transform-box:fill-box;transform-origin:50% 100%;animation:zx-fill 3.8s cubic-bezier(.4,0,.6,1) infinite}
+  .zx-stream-wrap{opacity:0;animation:zx-flow 3.8s linear infinite}
+  .zx-stream{animation:zx-dash .5s linear infinite}
+  .zx-grain{opacity:0;animation:zx-fall 1.05s linear infinite}
+  .zx-grain.g1{animation-delay:.05s}
+  .zx-grain.g2{animation-delay:.4s}
+  .zx-grain.g3{animation-delay:.75s}
+  @keyframes zx-drain{0%{transform:scaleY(1);opacity:1}70%{transform:scaleY(.1)}86%{transform:scaleY(.1);opacity:1}92%{opacity:0}93%{transform:scaleY(1);opacity:0}100%{transform:scaleY(1);opacity:1}}
+  @keyframes zx-fill{0%{transform:scaleY(0);opacity:1}70%{transform:scaleY(.9);opacity:1}86%{transform:scaleY(.9);opacity:1}92%{opacity:0}93%{transform:scaleY(0);opacity:0}100%{transform:scaleY(0);opacity:1}}
+  @keyframes zx-flow{0%{opacity:0}6%{opacity:1}68%{opacity:1}74%{opacity:0}100%{opacity:0}}
+  @keyframes zx-dash{to{stroke-dashoffset:-24}}
+  @keyframes zx-fall{0%{transform:translateY(60px);opacity:0}8%{opacity:1}78%{opacity:1}90%{transform:translateY(108px);opacity:0}100%{transform:translateY(108px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.zx-top,.zx-bottom,.zx-stream-wrap,.zx-stream,.zx-grain{animation:none}.zx-stream-wrap,.zx-grain{opacity:0}}
+</style>
+  <g transform="translate(8 8) scale(0.875)"><rect width="128" height="128" rx="29" fill="#141413"/><rect x="32" y="40" width="64" height="15" fill="#faf9f5"/><rect x="32" y="73" width="64" height="15" fill="#faf9f5"/><polygon points="84,55 96,55 44,73 32,73" fill="#faf9f5"/><path d="M54 40 a13 13 0 0 1 26 0 z" fill="#d97757"/></g><text x="144" y="60" font-size="42" letter-spacing="8" fill="#141413" style="font-family:'PingFang SC','Microsoft YaHei','Hiragino Sans GB','Noto Sans SC',sans-serif">朝夕</text><g transform="translate(145 80) scale(0.2679)"><path d="M0 0 H83 V23 L30 89 H83 V112 H0 V89 L53 23 H0 Z" fill="#141413"/><path d="M105 0 H129 V44.5 H168 V0 H192 V112 H168 V67.5 H129 V112 H105 Z" fill="#141413"/><path fill-rule="evenodd" d="M247 0 H278 L316 112 H291 L286 90 H239 L234 112 H209 Z M262.5 28 L245 68 H280 Z" fill="#141413"/><circle cx="380.5" cy="56" r="45.25" fill="none" stroke="#141413" stroke-width="24.5"/><rect x="570" y="0" width="25" height="112" fill="#141413"/><g transform="translate(458 -5)"><path fill-rule="evenodd" d="M0 0 H86 L48 61 L86 122 H0 L38 61 Z M10 11 H76 L45 61 L76 111 H10 L41 61 Z" fill="#141413"/><clipPath id="zxB-chamber"><path d="M10 11 H76 L45 61 L76 111 H10 L41 61 Z"/></clipPath><g clip-path="url(#zxB-chamber)"><polygon class="zx-top" points="10,11 76,11 45,61 41,61" fill="#d97757"/><polygon class="zx-bottom" points="41,61 45,61 76,111 10,111" fill="#d97757"/><g class="zx-stream-wrap"><line class="zx-stream" x1="43" y1="58" x2="43" y2="112" stroke="#d97757" stroke-width="4.2" stroke-dasharray="5 7"/></g><circle class="zx-grain g1" cx="43" cy="0" r="2.4" fill="#d97757"/><circle class="zx-grain g2" cx="43" cy="0" r="2.4" fill="#d97757"/><circle class="zx-grain g3" cx="43" cy="0" r="2.4" fill="#d97757"/></g></g></g>
+</svg>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>朝夕 × 沙漏 X · 组合标识（动态）</title>
+<style>
+  :root{--ink:#141413;--cream:#faf9f5;--mid:#b0aea5;--light:#e8e6dc;--orange:#d97757;--blue:#6a9bcc;--green:#788c5d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
+  .page{max-width:1160px;margin:0 auto;padding:52px 44px 84px}
+  .kicker{font-family:Poppins,Arial,sans-serif;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--mid);margin:0}
+  h1{font-family:Poppins,Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:600;font-size:42px;line-height:1.1;letter-spacing:-.01em;margin:14px 0 12px}
+  .lede{font-family:Lora,Georgia,"Songti SC",serif;font-size:16px;line-height:1.85;color:#3c3a37;max-width:800px;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{font-size:12px;border:1px solid var(--light);background:#fff;border-radius:999px;padding:6px 12px;display:inline-flex;align-items:center;gap:7px;color:#4a4843}
+  .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  section{margin-top:44px}
+  .lbl{font-family:Poppins,Arial,sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);margin:0 0 12px}
+  .hero{border-radius:22px;padding:48px 40px;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+  .hero.light{background:#fff;border:1px solid var(--light)}
+  .hero.dark{background:var(--ink);border:1px solid var(--ink)}
+  .hero img{display:block;width:620px;max-width:100%;height:auto}
+  .hero .tagline{width:100%;text-align:center;font-size:12px;letter-spacing:.06em;margin-top:8px}
+  .hero.light .tagline{color:#6a6860}
+  .hero.dark .tagline{color:#9c9a90}
+  .motion{background:#fff;border:1px solid var(--light);border-radius:18px;padding:34px 38px}
+  .motion img{display:block;width:100%;height:auto}
+  .motion .cap{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:24px;border-top:1px dashed var(--light);padding-top:20px}
+  .motion .cap b{display:block;font-family:Poppins,Arial,sans-serif;font-size:10px;letter-spacing:.18em;color:var(--orange);text-transform:uppercase;margin-bottom:6px;font-weight:500}
+  .motion .cap p{margin:0;font-size:13px;line-height:1.8;color:#4a4843}
+  .sizes{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap;background:#fff;border:1px solid var(--light);border-radius:18px;padding:28px 34px}
+  .sizes .item{text-align:center}
+  .sizes .item img{display:block;margin:0 auto}
+  .sizes .item span{display:block;font-family:Poppins,Arial,sans-serif;font-size:10px;letter-spacing:.1em;color:var(--mid);margin-top:10px}
+  .sizes .divider{width:1px;align-self:stretch;background:var(--light)}
+  .variants{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .v{background:#fff;border:1px solid var(--light);border-radius:18px;padding:26px 28px 22px}
+  .v.dark{background:var(--ink);border-color:var(--ink)}
+  .v h3{font-size:16px;margin:0 0 4px;font-weight:600}
+  .v.dark h3{color:var(--cream)}
+  .v .sub{font-size:12px;color:var(--mid);margin:0 0 16px;letter-spacing:.04em}
+  .v .stage{display:flex;justify-content:center;align-items:center;background:var(--cream);border-radius:12px;padding:22px 16px;min-height:150px}
+  .v.dark .stage{background:#1e1e1c}
+  .v .stage img{display:block;max-width:100%;height:auto}
+  .v p.note{font-size:13px;line-height:1.8;color:#4a4843;margin:16px 0 0}
+  .v.dark p.note{color:#b9b6ab}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .rulebox{background:#fff;border:1px solid var(--light);border-radius:16px;padding:24px 28px}
+  .rulebox h4{font-size:14px;margin:0 0 10px;font-weight:600}
+  .rulebox ul{margin:0;padding-left:18px;font-size:13px;line-height:1.95;color:#4a4843}
+  .rulebox code{font-family:Consolas,monospace;font-size:11.5px;background:#f1efe6;border:1px solid var(--light);border-radius:4px;padding:1px 5px}
+  .foot{margin-top:40px;padding-top:20px;border-top:1px solid #dcd8cc;font-size:12px;line-height:1.9;color:#6a6860}
+  .foot code{font-family:Consolas,monospace;font-size:11px;background:#f1efe6;border:1px solid var(--light);border-radius:4px;padding:1px 5px}
+  @media (max-width:860px){
+    .page{padding:32px 18px 60px}
+    h1{font-size:30px}
+    .variants,.rules{grid-template-columns:1fr}
+    .motion .cap{grid-template-columns:1fr 1fr}
+    .hero{padding:26px 18px}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="kicker">Final combination · 2026-12-31</p>
+  <h1>朝夕 × 沙漏 X</h1>
+  <p class="lede">按你的选择组合：图标用 <b>B06 Z·晨线</b>（墨底纸白 Z，顶部横杠上橙色朝阳），字标用 <b>Folio 05 沙漏 X</b> 的粗体几何 ZHAOXI，并将 X 重绘为竖向沙漏——上仓的砂面持续下降、砂流穿过颈部、下仓砂堆逐步升高，形成 3.8s 无缝循环的「时间正在流走」。</p>
+  <div class="chips">
+    <span class="chip"><i style="background:#141413"></i>Ink #141413</span>
+    <span class="chip"><i style="background:#faf9f5;border:1px solid #dcd8cc"></i>Cream #FAF9F5</span>
+    <span class="chip"><i style="background:#d97757"></i>Sand #D97757</span>
+    <span class="chip">Icon: B06 Z·晨线</span>
+    <span class="chip">Wordmark: 沙漏 X（动态）</span>
+  </div>
+
+  <section>
+    <p class="lbl">01 · 主组合 · 横向（浅底）</p>
+    <div class="hero light">
+      <img src="zhaoxi-logo.svg" alt="朝夕 ZHAOXI 横向组合标识：Z·晨线图标加沙漏 X 字标，X 为正在漏砂的动态沙漏">
+      <div class="tagline">zhaoxi-logo.svg · 392 × 128 · 透明底 · 循环动态</div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lbl">02 · 反白版 · 深底</p>
+    <div class="hero dark">
+      <img src="zhaoxi-logo-inverse.svg" alt="朝夕 ZHAOXI 横向组合标识反白版：纸白图标底、墨色 Z、纸白字标与橙色砂流">
+      <div class="tagline">zhaoxi-logo-inverse.svg · 图标底与字标反白，砂仍为橙 #D97757</div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lbl">03 · 动态细节 · 沙漏 X 放大</p>
+    <div class="motion">
+      <img src="zhaoxi-wordmark.svg" alt="朝夕 ZHAOXI 字标动态放大：粗体几何字母 ZHAO 与 I 之间，X 为一枚竖向沙漏，橙色砂从上仓漏向下仓">
+      <div class="cap">
+        <div><b>Drain · 3.8s</b><p>上仓砂面按缓入缓出曲线下降，下仓砂堆同步升高；约 70% 周期漏完，停留片刻后淡出重置，重新装满再开始。</p></div>
+        <div><b>Stream · 0.5s / 1.05s</b><p>颈部一条 5/7 虚线以 0.5s 周期向下滚动表现砂流，三颗砂粒以 1.05s 周期错峰下落，穿过整个下仓。</p></div>
+        <div><b>Frame</b><p>沙漏外框与 ZHAO、I 同为墨色，仅砂用橙——品牌里的橙只留给「当下」与正在流逝的专注时间。</p></div>
+        <div><b>Reduced motion</b><p>检测到系统「减少动态」时动画停止，回落为静态满仓形态；静态交付件 <code>zhaoxi-logo-static.svg</code> 亦为漏到一半的定格。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lbl">04 · 尺寸检验</p>
+    <div class="sizes">
+      <div class="item"><img src="zhaoxi-icon.svg" width="128" height="128" alt="Z·晨线图标 128px"><span>ICON 128</span></div>
+      <div class="item"><img src="zhaoxi-icon.svg" width="64" height="64" alt="Z·晨线图标 64px"><span>64</span></div>
+      <div class="item"><img src="zhaoxi-icon.svg" width="48" height="48" alt="Z·晨线图标 48px"><span>48</span></div>
+      <div class="item"><img src="zhaoxi-icon.svg" width="32" height="32" alt="Z·晨线图标 32px"><span>32</span></div>
+      <div class="item"><img src="zhaoxi-icon.svg" width="24" height="24" alt="Z·晨线图标 24px"><span>24</span></div>
+      <div class="item"><img src="zhaoxi-icon.svg" width="16" height="16" alt="Z·晨线图标 16px"><span>16</span></div>
+      <div class="divider"></div>
+      <div class="item"><img src="zhaoxi-logo-static.svg" width="290" alt="横向组合标识缩小至 290px 预览"><span>LOCKUP 290</span></div>
+      <div class="item"><img src="zhaoxi-logo-static.svg" width="190" alt="横向组合标识缩小至 190px 预览"><span>190</span></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="lbl">05 · 变体</p>
+    <div class="variants">
+      <article class="v">
+        <h3>静态版</h3><p class="sub">zhaoxi-logo-static.svg · 无动画 / 打印 / 不支持动效的环境</p>
+        <div class="stage"><img src="zhaoxi-logo-static.svg" width="330" alt="静态版横向组合标识：沙漏 X 定格在漏到一半的状态"></div>
+        <p class="note">上仓约 56%、下仓约 36%，砂流与两颗砂粒悬停在中段；可直接用于图标字体、印刷或 SVG 转 PNG 的兜底。</p>
+      </article>
+      <article class="v">
+        <h3>双语版</h3><p class="sub">zhaoxi-logo-bilingual.svg · 图标 + 朝夕 + 字标</p>
+        <div class="stage"><img src="zhaoxi-logo-bilingual.svg" width="290" alt="双语横向组合：图标、朝夕中文、沙漏 X 字标"></div>
+        <p class="note">当需要中文名「朝夕」在场时使用：中文用系统黑体 42px、字距 8，字标缩小到 30px 大写高度，左对齐排在下方。</p>
+      </article>
+      <article class="v">
+        <h3>竖向堆叠</h3><p class="sub">zhaoxi-logo-stacked.svg · 图标在上、字标在下</p>
+        <div class="stage"><img src="zhaoxi-logo-stacked.svg" width="230" alt="竖向组合：Z·晨线图标居中在上，沙漏 X 字标居下"></div>
+        <p class="note">适合启动页、关于页、商店截图角标与方形版面；图标 112px 与字标 300px 宽居中对齐。</p>
+      </article>
+      <article class="v dark">
+        <h3>反白动态</h3><p class="sub">zhaoxi-logo-inverse.svg · 深色主题页脚 / 启动画面</p>
+        <div class="stage"><img src="zhaoxi-logo-inverse.svg" width="300" alt="深底反白组合标识动态版"></div>
+        <p class="note" style="color:#b9b6ab">图标底与 ZHAO/I 字标改为纸白，图标里的 Z 回到墨色，沙与朝阳保持橙色，昼夜两套主题只换墨与纸。</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <p class="lbl">06 · 使用规则</p>
+    <div class="rules">
+      <div class="rulebox">
+        <h4>可以</h4>
+        <ul>
+          <li>浅底用 <code>zhaoxi-logo.svg</code>，深底用 <code>zhaoxi-logo-inverse.svg</code></li>
+          <li>空间小于 240px 宽时只放 <code>zhaoxi-icon.svg</code>（最小 16px）</li>
+          <li>橙色 <code>#D97757</code> 只用于砂、朝阳与「当下」类状态</li>
+          <li>图标底圆角保持 29/128（22.7%），缩放时等比</li>
+          <li>动态在 <code>prefers-reduced-motion</code> 下自动停用</li>
+        </ul>
+      </div>
+      <div class="rulebox">
+        <h4>不要</h4>
+        <ul>
+          <li>不要给标识加渐变、投影、描边或 3D 效果</li>
+          <li>不要把沙漏 X 换成普通字母 X 或其他字形</li>
+          <li>不要把上仓与下仓同时装满，或让砂向上流</li>
+          <li>不要单独拉伸、旋转、改色字标或图标</li>
+          <li>不要在橙色大底上放标识（会与砂融在一起）</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">文件（均在 <code>brand/redesign-2026-12-31/final/</code>）：<code>zhaoxi-logo.svg</code> 主组合（动态）· <code>zhaoxi-logo-static.svg</code> 静态 · <code>zhaoxi-logo-inverse.svg</code> 反白动态 · <code>zhaoxi-wordmark.svg</code> 字标放大 · <code>zhaoxi-logo-bilingual.svg</code> 双语 · <code>zhaoxi-logo-stacked.svg</code> 竖向 · <code>zhaoxi-icon.svg</code> 图标 · <code>preview.html</code> 本页。生成脚本 <code>build_final.py</code>；字标 ZHAO / O / I 按 ledger 候选 Folio 05（Hy Image 3.5 生成）重绘为矢量，X 位改为竖向沙漏并加 CSS 动效，不依赖外部字体或位图。</p>
+</main>
+</body>
+</html>

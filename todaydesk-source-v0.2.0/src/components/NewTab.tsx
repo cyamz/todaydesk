@@ -67,12 +67,15 @@ function ProgressStats() {
   );
 }
 
-/** 页脚字标：旦（太阳出地平线）+ 朝夕。横线用 currentColor，随所处文字与主题取色。 */
+/** 页脚字标：Z·晨线（墨底圆角方形、纸白 Z、上横杠升起的橙色朝阳）+ 朝夕。与 brand/final/zhaoxi-icon.svg 同源。 */
 function BrandMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
-      <path d="M36 74 A28 28 0 0 1 92 74 Z" fill="#d97757" />
-      <rect x="24" y="74" width="80" height="12" rx="6" fill="currentColor" />
+      <rect width="128" height="128" rx="29" fill="#141413" />
+      <rect x="32" y="40" width="64" height="15" fill="#faf9f5" />
+      <rect x="32" y="73" width="64" height="15" fill="#faf9f5" />
+      <polygon points="84,55 96,55 44,73 32,73" fill="#faf9f5" />
+      <path d="M54 40 a13 13 0 0 1 26 0 z" fill="#d97757" />
     </svg>
   );
 }
@@ -330,7 +333,7 @@ export function NewTab() {
         <footer className="td-page-footer flex flex-wrap items-end justify-between gap-6 border-t border-border/50 pt-5">
           <div className="flex min-w-0 flex-col items-start gap-1.5">
             <span className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-muted-foreground">
-              <BrandMark className="size-3.5" />
+              <BrandMark className="size-4" />
               {t("朝夕")}
             </span>
             {remotePhoto ? (
