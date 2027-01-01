@@ -1,6 +1,7 @@
 # 「朝夕 · 效率新标签页」Chrome Web Store 上架全套资料与操作指南
 
 > 适用版本：**v1.0.0**（已换用 **I · 沙漏** 图标、已剥离本地开发 `key`、已校验零远程代码）
+> 正式扩展 ID：`amgoeifjdkbbiooinfejlnenofikmgkc`
 > 开发者后台：<https://chrome.google.com/webstore/devconsole>
 
 ---
@@ -36,7 +37,7 @@ Chrome Web Store 强制要求填写一个**公网可直接访问**的隐私政�
    - **Source**：`Deploy from a branch`
    - **Branch**：`main`，目录选 **`/docs`** → 点 **Save**
 3. 等待 1–2 分钟，浏览器打开确认可正常访问：
-   `https://cyamz.github.io/todaydesk/privacy.html`
+   `https://cyamz.top/todaydesk/privacy.html`
    （也可用语雀公开文档或 Notion 公开页粘贴其中文本作为替代。）
 
 ---
@@ -87,7 +88,7 @@ Chrome Web Store 强制要求填写一个**公网可直接访问**的隐私政�
   · 本地上传的自定义图片/视频壁纸仅保存在本机浏览器的 IndexedDB 中，不上传、不同步。
   · 为实现未填称呼时的默认问候语，本扩展仅在本地内存中读取当前 Chrome 账号邮箱前缀，绝不上传或共享。
 
-  隐私政策：https://cyamz.github.io/todaydesk/privacy.html
+  隐私政策：https://cyamz.top/todaydesk/privacy.html
   ```
 
 - **类别（Category）**：`效率工具`（`Productivity`）
@@ -120,7 +121,7 @@ Chrome Web Store 强制要求填写一个**公网可直接访问**的隐私政�
 
   PRIVACY FIRST
   Zhaoxi has no backend server, no ads, and no analytics. All settings sync strictly through your own Google Chrome Sync storage. Optional wallpaper/quote feeds and quick translation connect directly from your browser only when you choose to use them.
-  Privacy Policy: https://cyamz.github.io/todaydesk/privacy.html
+  Privacy Policy: https://cyamz.top/todaydesk/privacy.html
   ```
 
 ### 4.3 商店图片上传顺序
@@ -187,7 +188,7 @@ Zhaoxi replaces the Chrome New Tab page with a customizable personal productivit
    - [x] 我不会将用户数据用于与该商品单一用途无关的目的
    - [x] 我不会使用或转让用户数据以评估信用度或用于放贷
 3. **隐私政策网址（Privacy policy URL）**：
-   填入第二步部署好的公网链接，例如：`https://cyamz.github.io/todaydesk/privacy.html`
+   填入第二步部署好的公网链接，例如：`https://cyamz.top/todaydesk/privacy.html`
 
 > **审核兜底提示**：极少数情况下，人工审核员可能会认为「仅用于问候语默认值」不足以支撑 `identity.email` 的最小权限原则。如果审核反馈要求移除 `identity.email`，你只需从 `todaydesk-source-v0.2.0/extension/manifest.json` 删掉 `"identity"` 和 `"identity.email"` 两项（`src/lib/profile.ts` 已做好空安全降级，无需改任何业务代码），把版本号改成 `1.0.1` 后重跑 `pnpm pack:ext` 重新上传，并将隐私声明改为「不收集任何用户数据」即可快速过审。
 
