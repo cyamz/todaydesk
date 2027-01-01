@@ -67,15 +67,14 @@ function ProgressStats() {
   );
 }
 
-/** 页脚字标：Z·晨线（墨底圆角方形、纸白 Z、上横杠升起的橙色朝阳）+ 朝夕。与 brand/final/zhaoxi-icon.svg 同源。 */
+/** 页脚字标：沙漏（朝与夕上下两半，中间一粒橙为此刻）+ 朝夕。与 extension/icons 同源。 */
 function BrandMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
-      <rect width="128" height="128" rx="29" fill="#141413" />
-      <rect x="32" y="40" width="64" height="15" fill="#faf9f5" />
-      <rect x="32" y="73" width="64" height="15" fill="#faf9f5" />
-      <polygon points="84,55 96,55 44,73 32,73" fill="#faf9f5" />
-      <path d="M54 40 a13 13 0 0 1 26 0 z" fill="#d97757" />
+    <svg viewBox="0 0 256 256" className={className} aria-hidden="true">
+      <rect width="256" height="256" rx="58" fill="#141413" />
+      <path d="M76 50 A52 52 0 0 0 180 50 Z" fill="#d97757" />
+      <path d="M76 206 A52 52 0 0 1 180 206 Z" fill="#faf9f5" />
+      <circle cx="128" cy="128" r="14" fill="#d97757" />
     </svg>
   );
 }
